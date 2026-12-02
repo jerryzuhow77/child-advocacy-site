@@ -51,7 +51,11 @@
     return fetch(API, { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, clientId: payload.clientId || viewClientId, channel: "official-article", articleKey: item.key }) })
       .then(async response => {
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || words.error);
+        if (!response.ok) {
+          const problem = new Error(result.error || words.error);
+          problem.status = response.status;
+          throw problem;
+        }
         return result;
       });
   }
@@ -131,12 +135,19 @@
       button.disabled = true;
       output.textContent = words.submitting;
       try {
-        await request({ action: "comment", nickname: data.get("nickname"), content: data.get("content"), website: data.get("website"), title: item.title, url: item.url });
+        await request({ action: "comment", nickname: String(data.get("nickname") || "").trim(), content: String(data.get("content") || "").trim(), website: data.get("website"), title: item.title, url: item.url });
         form.reset();
         output.textContent = words.success;
         output.dataset.state = "success";
-      } catch (_) {
-        output.textContent = words.error;
+      } catch (problem) {
+        const feedback = {
+          "zh-Hant": { invalid: "送審資料未通過檢查。請確認顯示名稱與留言內容。", limited: "送出太頻繁，請稍後再試。" },
+          "zh-Hans": { invalid: "送审资料未通过检查。请确认显示名称与留言内容。", limited: "提交太频繁，请稍后再试。" },
+          en: { invalid: "The submission did not pass validation. Check the display name and comment.", limited: "Too many submissions. Please wait and try again." },
+          ja: { invalid: "送信内容を確認できませんでした。表示名とコメントを見直してください。", limited: "送信回数が多すぎます。しばらくしてからお試しください。" },
+        }[locale];
+        output.textContent = problem.status === 429 ? feedback.limited
+          : [400, 422].includes(problem.status) ? feedback.invalid : words.error;
         output.dataset.state = "error";
       } finally { button.disabled = false; }
     });
