@@ -23,13 +23,21 @@
     ja: { eyebrow: "ARTICLE COMMENTS · 記事コメント", title: "あなたの声をお寄せください", intro: "応援の言葉、意見、制度への提案をお寄せください。子どもと関係者のプライバシーを守るため、審査後に公開します。", list: "公開コメント", loading: "コメントを読み込み中…", empty: "公開コメントはまだありません。最初のメッセージをお寄せください。", unavailable: "コメントを一時的に読み込めません。しばらくしてからお試しください。", name: "表示名", visitor: "訪問者", content: "コメント", placeholder: "メッセージを入力してください……", note: "電話番号、住所、子どもの氏名などの個人情報は入力しないでください。", submit: "審査へ送信", submitting: "送信中…", success: "審査へ送信しました。承認後、このページに表示されます。", error: "現在送信できません。しばらくしてからお試しください。" },
   }[locale];
 
-  const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href.split("#")[0];
+  const canonical = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href);
+  // The shared moderation API accepts the Taiwan publication URL on both sites.
+  const submissionUrl = new URL(canonical);
+  if (submissionUrl.hostname === "cn.globalprotectionwall.com" &&
+      submissionUrl.pathname.startsWith("/child-advocacy-site/")) {
+    submissionUrl.protocol = "https:";
+    submissionUrl.host = "jerryzuhow77.github.io";
+  }
+  submissionUrl.hash = "";
   // Keep locale-prefixed routes aligned with the keys already used by homepage cards.
   const routeKey = neutralPath.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
   const item = {
     key: `official-${routeKey || "home"}`,
     title: (document.querySelector("h1")?.textContent || document.title || "官網文章").trim().replace(/\s+/g, " ").slice(0, 160),
-    url: canonical,
+    url: submissionUrl.href,
   };
 
   const ownScript = document.querySelector('script[data-cpa-site-layer="article-comments"]');
