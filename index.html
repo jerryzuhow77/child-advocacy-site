@@ -1002,13 +1002,37 @@ body.home-winter-20261119 #october-action-focus .upcoming-hearings-grid {
 
 body.home-winter-20261119 #october-action-focus .upcoming-hearing {
   display: grid;
-  grid-template-columns: minmax(9.5rem, .8fr) minmax(0, 1.7fr) minmax(0, 1.6fr);
+  grid-template-columns: minmax(8rem, .75fr) minmax(0, 1.35fr) minmax(0, 1.55fr) !important;
   column-gap: clamp(12px, 2.4vw, 32px);
   row-gap: 7px;
   align-items: center;
   min-height: 0;
   padding: 14px var(--winter-section-inset) !important;
   border-bottom: 1px solid var(--home-archive-rule) !important;
+}
+
+body.home-winter-20261119 #october-action-focus .upcoming-hearing:has(> .upcoming-hearing-poster-link) {
+  grid-template-columns: 64px minmax(8rem, .78fr) minmax(0, 1.35fr) minmax(0, 1.55fr) !important;
+}
+
+body.home-winter-20261119 #october-action-focus .upcoming-hearing > .upcoming-hearing-poster-link {
+  grid-column: 1 !important;
+  grid-row: 1 / 3 !important;
+  align-self: start;
+}
+
+body.home-winter-20261119 #october-action-focus .upcoming-hearing-thumb {
+  display: block;
+  width: 100% !important;
+  height: auto;
+}
+
+body.home-winter-20261119 #october-action-focus .upcoming-hearing:has(> .upcoming-hearing-poster-link) > :is(time, h3, p) {
+  grid-row: 1 !important;
+}
+
+body.home-winter-20261119 #october-action-focus .upcoming-hearing > :is(small, nav, a:not(.upcoming-hearing-poster-link)) {
+  grid-column: 2 / -1 !important;
 }
 
 body.home-winter-20261119 #october-action-focus .upcoming-hearing :is(h3, p) {
@@ -1167,11 +1191,24 @@ body.home-winter-20261119 :is(.pwa-install-dialog, .cinema-dialog) {
   }
 
   body.home-winter-20261119 #october-action-focus .upcoming-hearing {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  body.home-winter-20261119 #october-action-focus .upcoming-hearing-link {
-    grid-column: 1;
+  body.home-winter-20261119 #october-action-focus .upcoming-hearing:has(> .upcoming-hearing-poster-link) {
+    grid-template-columns: 60px minmax(0, 1fr) !important;
+  }
+
+  body.home-winter-20261119 #october-action-focus .upcoming-hearing > .upcoming-hearing-poster-link {
+    grid-row: 1 / span 3 !important;
+  }
+
+  body.home-winter-20261119 #october-action-focus .upcoming-hearing:has(> .upcoming-hearing-poster-link) > :is(time, h3, p) {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+  }
+
+  body.home-winter-20261119 #october-action-focus .upcoming-hearing:not(:has(> .upcoming-hearing-poster-link)) > :is(small, nav, a) {
+    grid-column: 1 !important;
   }
 
   body.home-winter-20261119 .cpa-latest-copy {
