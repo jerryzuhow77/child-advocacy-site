@@ -1,1 +1,41 @@
-(()=>{const slug='vote-for-children-future-20261128',item={href:'/child-advocacy-site/news/vote-for-children-future-20261128/',hansHref:'/child-advocacy-site/news/vote-for-children-future-20261128/zh-Hans/',title:'為下一代投票：別讓孩子的未來只能靠運氣',hansTitle:'为下一代投票：别让孩子的未来只能靠运气',date:'2026-11-28',image:'/child-advocacy-site/assets/images/vote-for-children-future-20261128.jpg'};let observing=false;function normalize(){const root=document.querySelector('#home-latest-25-20261118'),grid=root?.querySelector('.home-latest-25-grid');if(!grid)return;const hans=document.documentElement.lang==='zh-Hans'||new URLSearchParams(location.search).get('lang')==='zh-Hans';let cards=[...grid.querySelectorAll('a')].filter(a=>a.href.includes(slug));let card=cards.shift();cards.forEach(a=>a.remove());if(!card){card=document.createElement('a');card.className='home-latest-25-card';card.dataset.voteForChildren='1';card.innerHTML=`<img src="${item.image}" alt=""><time datetime="${item.date}">${item.date.replaceAll('-','.')}</time><strong></strong>`}card.href=hans?item.hansHref:item.href;card.setAttribute('aria-label',hans?item.hansTitle:item.title);card.querySelector('strong').textContent=hans?item.hansTitle:item.title;const first=[...grid.children].find(n=>n.classList.contains('home-latest-25-card')&&n!==card);if(card!==grid.firstElementChild&&card!==first?.previousElementSibling)grid.insertBefore(card,first||null);if(!observing){observing=true;new MutationObserver(()=>requestAnimationFrame(normalize)).observe(grid,{childList:true,subtree:true})}}function start(){normalize();new MutationObserver(normalize).observe(document.documentElement,{childList:true,subtree:true});setTimeout(normalize,1500);setTimeout(normalize,5000)}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start,{once:true}):start()})();
+(() => {
+  'use strict';
+  const titles = {
+    'zh-Hant': '為下一代投票：別讓孩子的未來只能靠運氣',
+    'zh-Hans': '为下一代投票：别让孩子的未来只能靠运气',
+    en: 'Vote with the next generation in mind',
+    ja: '次世代を思って投票する',
+  };
+  const grid = document.querySelector('#home-latest-25-20261118 .home-latest-25-grid, [data-weekly-latest]');
+  if (!grid) return;
+
+  const root = '/child-advocacy-site/';
+  const slug = 'vote-for-children-future-20261128';
+  const locale = document.documentElement.lang;
+  const title = titles[locale] || titles['zh-Hant'];
+  const card = document.createElement('a');
+  card.className = 'home-latest-25-card';
+  card.href = root + 'news/' + slug + '/' + (titles[locale] && locale !== 'zh-Hant' ? locale + '/' : '');
+  const image = document.createElement('img');
+  image.src = root + 'assets/images/' + slug + '.jpg';
+  image.alt = '';
+  image.loading = 'lazy';
+  const date = document.createElement('time');
+  date.dateTime = '2026-11-28';
+  date.textContent = '2026.11.28';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  card.append(image, date, heading);
+
+  function insert() {
+    if (grid.querySelector('a[href*="' + slug + '"]')) return;
+    const next = [...grid.children].find((entry) => {
+      const published = entry.querySelector('time')?.dateTime;
+      return !published || published < date.dateTime;
+    });
+    grid.insertBefore(card, next || null);
+  }
+
+  insert();
+  new MutationObserver(insert).observe(grid, { childList: true });
+})();
