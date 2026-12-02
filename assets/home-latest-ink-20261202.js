@@ -48,6 +48,59 @@
   const extraCards = [...list.children].slice(5);
   extraCards.forEach((item) => { item.hidden = true; });
 
+  const featuredCopy = {
+    'zh-Hant': ['首頁置頂專題・二審旁聽', '庭期與旁聽資訊'],
+    'zh-Hans': ['首页置顶专题・二审旁听', '庭期与旁听信息'],
+    en: ['Featured · Appeal hearing', 'Hearing and public attendance details'],
+    ja: ['注目記事・控訴審の傍聴', '期日と傍聴のご案内']
+  };
+  const [label, action] = featuredCopy[lang] || featuredCopy['zh-Hant'];
+  const featured = document.createElement('section');
+  featured.className = 'cpa-hearing-feature';
+  featured.setAttribute('aria-label', label);
+  const featuredLink = document.createElement('a');
+  featuredLink.href = link.href;
+  const posters = cover.cloneNode(true);
+  posters.className = 'cpa-hearing-posters';
+  posters.removeAttribute('style');
+  const caption = document.createElement('span');
+  const eyebrow = document.createElement('small');
+  eyebrow.textContent = label;
+  const headline = document.createElement('h2');
+  headline.textContent = title;
+  const read = document.createElement('span');
+  read.textContent = action;
+  caption.append(eyebrow, headline, read);
+  featuredLink.append(posters, caption);
+  featured.append(featuredLink);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .cpa-hearing-feature{width:min(1440px,calc(100% - 32px));margin:20px auto;background:#38201c;color:#fff4d6}
+    .cpa-hearing-feature>a{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;color:inherit;text-decoration:none}
+    .cpa-hearing-posters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    .cpa-hearing-posters img{display:block;width:100%;height:auto}
+    .cpa-hearing-feature>a>span:last-child{display:block;padding:clamp(20px,4vw,60px)}
+    .cpa-hearing-feature small{color:#f5cf73;font-weight:800}
+    .cpa-hearing-feature h2{margin:.25em 0 .55em;color:#ffe34f;font:900 clamp(28px,4vw,58px)/1.16 Georgia,"Noto Serif TC",serif}
+    .cpa-hearing-feature>a>span:last-child>span{display:inline-block;padding:8px 13px;border:1px solid #f5cf73}
+    @media(max-width:760px){.cpa-hearing-feature>a{grid-template-columns:1fr}}
+  `;
+  document.head.append(style);
+
+  const placeFeatured = () => {
+    const target = document.querySelector('[data-who-was-deceived-home]') || section;
+    if (target.previousElementSibling !== featured) target.before(featured);
+  };
+  placeFeatured();
+  const main = document.querySelector('main') || document.body;
+  const watchFeatured = new MutationObserver(placeFeatured);
+  watchFeatured.observe(main, { childList: true, subtree: true });
+  window.addEventListener('load', () => {
+    placeFeatured();
+    watchFeatured.disconnect();
+  }, { once: true });
+
   button.addEventListener('click', () => {
     const expanded = button.getAttribute('aria-expanded') === 'false';
     const hans = document.documentElement.lang === 'zh-Hans';
