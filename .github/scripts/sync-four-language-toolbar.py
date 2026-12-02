@@ -19,7 +19,7 @@ ROUTE_VERSION = "20260912-6"
 TOOLBAR_CSS_VERSION = "20260909-5"
 TOOLBAR_JS_VERSION = "20260911-hk-site-home-4"
 TOOLBAR_JS_ROUTE_SUFFIXES = {
-    "news/lin-visit-record-verdict-20261202/": "moderation-url-1",
+    "news/lin-visit-record-verdict-20261202/": "moderation-url-2",
     "features/kaikai-grandmother-rescue-barriers/": "closing-offset-20260913-1",
     "hearing-records/prison-watch/kaikai-final-chapter/": "scroll-with-page-20261113-1",
 }
