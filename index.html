@@ -893,6 +893,111 @@ body.home-winter-20261119 .pwa-install-dialog::after {
   }
 }
 </style>
+<style id="home-winter-rose-gold">
+body.home-winter-20261119 {
+  --winter-sunlight-gold: #8b474c;
+}
+
+@media (forced-colors: none) {
+  body.home-winter-20261119 .ink-scroll-hero #home-title {
+    background: linear-gradient(174deg,
+      #743b41 5%, #a65c55 25%, #b97964 37%, #8d494e 45%,
+      #7b4149 64%, #af6b5d 80%, #88464c 95%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: .35px rgba(115, 54, 64, .35);
+    filter: drop-shadow(0 1px 0 #fff4df)
+      drop-shadow(0 2px 0 rgba(151, 76, 74, .32))
+      drop-shadow(0 4px 7px rgba(190, 107, 101, .28));
+  }
+
+  body.home-winter-20261119 main :is(#cpa-latest-heading, #upcoming-hearings-title, #court-hearing-home-title),
+  body.home-winter-20261119 main :is(#home-case-patterns, #home-social-cases, #home-historical-cases, #home-court-comics, #join) .section-heading h2 {
+    text-shadow: 0 1px 0 #fff8ed, 0 3px 8px rgba(170, 79, 76, .16);
+  }
+}
+
+body.home-winter-20261119 .ink-hero-stage .winter-sunlight-ronghua {
+  width: clamp(150px, 20vw, 245px);
+  opacity: .99;
+  filter: drop-shadow(0 6px 8px rgba(103, 54, 38, .23));
+}
+
+body.home-winter-20261119 .winter-sunlight-papercut {
+  width: min(720px, calc(100% - 40px));
+}
+
+body.home-winter-20261119 .winter-section-emblem {
+  width: 62px;
+  margin-inline-start: 13px;
+  filter: drop-shadow(0 2px 3px rgba(104, 62, 38, .14));
+}
+
+body.home-winter-20261119 .winter-section-divider {
+  width: min(90%, 370px);
+  opacity: .76;
+}
+
+body.home-winter-20261119 .winter-craft-watermark {
+  background-size: min(62%, 700px) auto;
+  opacity: .20;
+}
+
+body.home-winter-20261119 .cinema-dialog-head {
+  padding-inline-start: 55px;
+}
+
+body.home-winter-20261119 .cinema-dialog-head::after {
+  width: 46px;
+}
+
+body.home-winter-20261119 .cinema-dialog::after {
+  width: min(100%, 300px);
+  opacity: .56;
+}
+
+body.home-winter-20261119 .pwa-install-dialog {
+  padding-bottom: 62px;
+}
+
+body.home-winter-20261119 .pwa-install-dialog::before,
+body.home-winter-20261119 .pwa-install-dialog::after {
+  width: min(43%, 165px);
+}
+
+body.home-winter-20261119 .pwa-install-dialog::after {
+  opacity: .55;
+}
+
+@media (max-width: 760px) {
+  body.home-winter-20261119 .ink-hero-stage .winter-sunlight-ronghua {
+    inset: 10px 16px auto auto;
+    width: clamp(90px, 29vw, 140px);
+  }
+
+  body.home-winter-20261119 .winter-section-emblem {
+    width: 42px;
+    margin-inline-start: 8px;
+  }
+
+  body.home-winter-20261119 .winter-section-divider {
+    width: min(89%, 280px);
+  }
+
+  body.home-winter-20261119 .winter-craft-watermark {
+    background-size: 78% auto;
+    opacity: .13;
+  }
+
+  body.home-winter-20261119 .cinema-dialog-head {
+    padding-inline-start: 41px;
+  }
+
+  body.home-winter-20261119 .cinema-dialog-head::after {
+    width: 36px;
+  }
+}
+</style>
 <script id="home-top-order-guard-20261202">
 (() => {
   const normalize = () => {
