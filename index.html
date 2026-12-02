@@ -1377,6 +1377,34 @@ body.home-winter-20261119:has(dialog[open], .pwa-modal-backdrop.is-open, .mobile
   }
 }
 </style>
+<style id="home-panoramic-heading-spacing">
+body.home-winter-20261119 .ink-scroll-hero.editorial-hero::after {
+  left: auto !important;
+  right: clamp(14px, 3vw, 38px) !important;
+  bottom: 52px !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .hero-view-counter {
+  max-width: 100%;
+}
+
+@media (min-width: 761px) {
+  html[lang^="zh"] body.home-winter-20261119 .ink-scroll-hero #home-title {
+    font-size: clamp(34px, 4.1vw, 60px) !important;
+  }
+
+  html[lang^="zh"] body.home-winter-20261119 #home-title .winter-title-standard > span {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) {
+  body.home-winter-20261119 .ink-scroll-hero.editorial-hero::after {
+    width: 46px !important;
+    bottom: 48px !important;
+  }
+}
+</style>
 <script id="home-top-order-guard-20261202">
 (() => {
   const normalize = () => {
