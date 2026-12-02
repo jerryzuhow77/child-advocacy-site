@@ -472,7 +472,8 @@ html body #daily-brief-pair-20261026#daily-brief-pair-20261026#daily-brief-pair-
     const hero = main?.querySelector(':scope > .ink-scroll-hero.editorial-hero');
     if (!main || !hero) return;
     if (main.firstElementChild !== hero) main.insertBefore(hero, main.firstElementChild);
-    const latest = main.querySelector(':scope > #daily-pinned-charis-kindergarten-indictment-20261202');
+    const latest = [...main.querySelectorAll(':scope > [data-daily-brief]')]
+      .sort((a, b) => (b.dataset.dailyDate || '').localeCompare(a.dataset.dailyDate || ''))[0];
     if (latest && hero.nextElementSibling !== latest) main.insertBefore(latest, hero.nextElementSibling);
   };
   const run = () => {
