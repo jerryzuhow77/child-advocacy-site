@@ -868,15 +868,16 @@ body.home-winter-20261119 {
 
 @media (forced-colors: none) {
   body.home-winter-20261119 .ink-scroll-hero #home-title {
-    background: linear-gradient(174deg,
-      #743b41 5%, #a65c55 25%, #b97964 37%, #8d494e 45%,
-      #7b4149 64%, #af6b5d 80%, #88464c 95%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: .35px rgba(115, 54, 64, .35);
-    filter: drop-shadow(0 1px 0 #fff4df)
-      drop-shadow(0 2px 0 rgba(151, 76, 74, .32))
-      drop-shadow(0 4px 7px rgba(190, 107, 101, .28));
+    color: #fffdfb !important;
+    background: none;
+    -webkit-text-fill-color: #fffdfb;
+    -webkit-text-stroke: .85px #96505a;
+    paint-order: stroke fill;
+    text-shadow: 0 1px 1px #88464e,
+      0 0 4px rgba(140, 65, 74, .92),
+      0 0 10px rgba(182, 98, 106, .82),
+      0 0 21px rgba(210, 122, 126, .62) !important;
+    filter: none;
   }
 
   body.home-winter-20261119 main :is(#cpa-latest-heading, #upcoming-hearings-title, #court-hearing-home-title),
