@@ -293,8 +293,8 @@ def synchronize(check_only: bool) -> int:
         # Chinese news hub. Preserve that localized section while synchronizing the
         # shared news layout and article listing.
         if route == "news/":
-            target_help = re.search(r'<section class="news-shell news-help"[\\s\\S]*?</section>', target_main.group(0), re.I)
-            converted_help = re.search(r'<section class="news-shell news-help"[\\s\\S]*?</section>', converted_main, re.I)
+            target_help = re.search(r'<section class="news-shell news-help"[\s\S]*?</section>', target_main.group(0), re.I)
+            converted_help = re.search(r'<section class="news-shell news-help"[\s\S]*?</section>', converted_main, re.I)
             if target_help and converted_help:
                 converted_main = converted_main[:converted_help.start()] + target_help.group(0) + converted_main[converted_help.end():]
         updated = target_text[:target_main.start()] + converted_main + target_text[target_main.end():]
