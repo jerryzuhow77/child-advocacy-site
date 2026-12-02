@@ -1044,8 +1044,8 @@ body.home-winter-20261119 {
       linear-gradient(180deg, #102a42 0%, rgba(16, 42, 66, .91) 40%, rgba(16, 42, 66, .18) 72%, rgba(8, 24, 39, .10) 100%) !important;
   }
   .home-winter-20261119 .ink-scroll-hero .ink-hero-image {
-    object-position: 73% 73% !important;
-    transform: scale(1.15) !important;
+    object-fit: contain !important;
+    transform: none !important;
     filter: saturate(.62) contrast(1.03) brightness(.98) hue-rotate(5deg) !important;
   }
   .home-winter-20261119 .ink-scroll-hero > .cinema-copy {
@@ -1071,6 +1071,12 @@ body.home-winter-20261119 {
   object-position: 50% 64% !important;
   opacity: .72 !important;
   filter: saturate(.72) contrast(.94) brightness(1.06) hue-rotate(4deg) !important;
+}
+
+@media (max-width: 760px) {
+  .home-winter-20261119 .ink-scroll-hero .ink-hero-image {
+    object-position: center bottom !important;
+  }
 }
 
 .home-winter-20261119 .ink-scroll-hero .hero-view-counter {
