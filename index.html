@@ -468,6 +468,131 @@ html body #daily-brief-pair-20261026#daily-brief-pair-20261026#daily-brief-pair-
   }
 }
 </style>
+<style id="home-winter-sunlight-20261202">
+/* Winter sunlight palette shared by both regional homepage entry points. */
+body.home-winter-20261119 {
+  --winter-ink: #3d2b20;
+  --winter-ink-soft: #624633;
+  --winter-paper: #f8efdf;
+  --winter-paper-bright: #fffaf0;
+  --winter-amber: #b16f24;
+  --winter-brick: #80451c;
+  --winter-line: #d8b990;
+  background: #f8efdf !important;
+  color: var(--winter-ink) !important;
+}
+
+body.home-winter-20261119 .site-header {
+  background: #fffaf0 !important;
+  border-color: #dbc09b !important;
+  box-shadow: 0 4px 18px rgba(85, 53, 27, .08) !important;
+}
+
+body.home-winter-20261119 .site-header :is(.brand strong, .brand small, .primary-nav a, .mobile-menu, select) {
+  color: var(--winter-ink) !important;
+}
+
+body.home-winter-20261119 .site-header :is(.mobile-menu, select) {
+  background: #fff5e3 !important;
+  border-color: #b18a62 !important;
+}
+
+body.home-winter-20261119 .primary-nav a:is(:hover, :focus-visible, [aria-current="page"]) {
+  background: #f3d196 !important;
+  color: var(--winter-ink) !important;
+  outline-color: #865324 !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero.editorial-hero {
+  background: #fff3dd !important;
+  border-bottom-color: #d8b990 !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero > .cinema-copy {
+  background: radial-gradient(ellipse at 100% 0%, #ffe2ac 0%, transparent 65%),
+    linear-gradient(115deg, #fffaf0, #fff3dd) !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero > .ink-hero-stage {
+  background: #fff3dd !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero > .ink-hero-stage::before {
+  background: linear-gradient(90deg, #fff3dd, rgba(255, 243, 221, .45) 19%, transparent 56%),
+    radial-gradient(ellipse at 88% 14%, rgba(255, 215, 134, .48), transparent 58%) !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero > .ink-hero-stage::after {
+  background: radial-gradient(circle at 76% 21%, rgba(255, 253, 243, .7) 0 1px, transparent 2px)
+    0 0 / 70px 66px !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .ink-hero-image {
+  opacity: 1 !important;
+  filter: sepia(.14) saturate(.92) contrast(.98) brightness(1.05) !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero h1 {
+  color: var(--winter-ink) !important;
+  text-shadow: none !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .eyebrow {
+  color: var(--winter-brick) !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .cinema-intro {
+  color: var(--winter-ink-soft) !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .button {
+  background: #f2c373 !important;
+  border-color: #986229 !important;
+  color: #3d2b20 !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .button.secondary {
+  background: #fffbf2 !important;
+  border-color: #986229 !important;
+  color: var(--winter-ink) !important;
+}
+
+body.home-winter-20261119 .ink-scroll-hero .button:is(:hover, :focus-visible) {
+  background: #eab25c !important;
+}
+
+body.home-winter-20261119 :is(.site-header, .ink-scroll-hero) :is(a, button, select):focus-visible {
+  outline: 2px solid #865324 !important;
+  outline-offset: 3px;
+}
+
+body.home-winter-20261119 .ink-scroll-hero :is(.hero-view-counter, .ink-hero-caption) {
+  background: #fff8ea !important;
+  color: var(--winter-ink) !important;
+  border-color: #b68a59 !important;
+  text-shadow: none !important;
+}
+
+body.home-winter-20261119 .cpa-latest-edition :is(h2, a, button) {
+  color: var(--winter-ink);
+}
+
+body.home-winter-20261119 .cpa-latest-cards a {
+  background: #fffaf0;
+  border-color: var(--winter-line);
+}
+
+@media (max-width: 760px) {
+  body.home-winter-20261119 .ink-scroll-hero > .cinema-copy {
+    background: linear-gradient(180deg, #fffaf0 0%, #fff3dd calc(100% - 270px),
+      rgba(255, 243, 221, .6) calc(100% - 220px), transparent calc(100% - 142px)) !important;
+  }
+
+  body.home-winter-20261119 .ink-scroll-hero > .ink-hero-stage::before {
+    background: radial-gradient(ellipse at 87% 69%, rgba(255, 215, 134, .32), transparent 52%) !important;
+  }
+}
+</style>
 <script id="home-top-order-guard-20261202">
 (() => {
   const normalize = () => {
