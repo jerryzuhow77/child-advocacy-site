@@ -503,12 +503,13 @@ body.home-winter-20261119 {
   box-shadow: 0 8px 22px rgba(23, 61, 55, .06);
 }
 
-.home-winter-20261119 .upcoming-hearings-section.is-collapsible:not([data-expanded="true"]) .upcoming-hearing:nth-child(n + 4) {
-  display: none !important;
-}
-
+.home-winter-20261119 .upcoming-hearings-section.is-collapsible .upcoming-hearing:nth-child(n + 4),
 .home-winter-20261119 .upcoming-hearings-section[data-expanded="true"] .upcoming-hearing:nth-child(n + 4) {
   display: grid !important;
+}
+
+.home-winter-20261119 .upcoming-hearings-toggle-row {
+  display: none !important;
 }
 
 .home-winter-20261119 .upcoming-hearings-toggle {
