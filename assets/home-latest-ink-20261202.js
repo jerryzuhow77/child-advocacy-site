@@ -82,7 +82,7 @@
     .cpa-hearing-feature>a{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;color:inherit;text-decoration:none}
     .cpa-hearing-posters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-self:stretch}
     .cpa-hearing-posters img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
-    .cpa-hearing-feature>a>span:last-child{display:grid;align-content:center;padding:clamp(20px,4vw,60px)}
+    .cpa-hearing-feature>a>span:last-child{display:grid;align-content:center;padding:clamp(20px,3vw,40px)}
     .cpa-hearing-feature small{color:#f5cf73;font-weight:800}
     .cpa-hearing-feature h2{margin:.25em 0 .55em;color:#ffe34f;font:900 clamp(28px,4vw,58px)/1.16 Georgia,"Noto Serif TC",serif}
     .cpa-hearing-feature>a>span:last-child>span{display:inline-block;padding:8px 13px;border:1px solid #f5cf73}
