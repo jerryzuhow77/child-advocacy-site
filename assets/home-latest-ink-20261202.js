@@ -44,6 +44,8 @@
   link.append(cover, copy);
   card.append(link);
   list.prepend(card);
+  const chenNotes = [...list.children].find((item) => item.querySelector('a')?.href.includes('chen-shangjie-appeal-issues-20261115'));
+  if (chenNotes) list.prepend(chenNotes);
   [...list.children].slice(25).forEach((item) => item.remove());
   const extraCards = [...list.children].slice(5);
   extraCards.forEach((item) => { item.hidden = true; });
