@@ -2,17 +2,27 @@
   'use strict';
   const main = document.querySelector('main#main-content');
   if (!main) return;
+  const latest = main.querySelector('#cpa-latest-cards');
   const legacy = '.panorama-sleigh,.winter-hero-sleigh,.winter-top-sleigh,.winter-lost-sleigh,#cpa-direct-luxe-sleigh,.cpa-global-sleigh';
+  const byDate = (a, b) => b.dataset.dailyDate.localeCompare(a.dataset.dailyDate);
   const update = () => {
     const hero = main.querySelector(':scope > .ink-scroll-hero.editorial-hero');
     if (hero && main.firstElementChild !== hero) main.prepend(hero);
     const briefs = [...main.querySelectorAll(':scope > [data-daily-brief][data-daily-date]')];
-    briefs.sort((a, b) => b.dataset.dailyDate.localeCompare(a.dataset.dailyDate));
+    briefs.sort(byDate);
     let previous = hero;
     for (const brief of briefs) {
       if (!previous) break;
       if (previous.nextElementSibling !== brief) previous.after(brief);
       previous = brief;
+    }
+    if (latest) {
+      const cards = [...latest.querySelectorAll(':scope > [data-daily-brief][data-daily-date]')].sort(byDate);
+      let next = latest.firstElementChild;
+      for (const card of cards) {
+        if (card !== next) latest.insertBefore(card, next);
+        next = card.nextElementSibling;
+      }
     }
     const query = new URLSearchParams(location.search).get('lang');
     const hans = query === 'zh-Hans' || (query !== 'zh-Hant' && (document.documentElement.lang === 'zh-Hans' || location.hostname === 'cn.globalprotectionwall.com'));
@@ -35,6 +45,7 @@
   const observer = new MutationObserver(update);
   observer.observe(main, {childList: true});
   observer.observe(document.body, {childList: true});
+  if (latest) observer.observe(latest, {childList: true});
   document.addEventListener('DOMContentLoaded', update, {once: true});
   addEventListener('load', update, {once: true});
 })();
