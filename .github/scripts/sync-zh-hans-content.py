@@ -297,6 +297,12 @@ def synchronize(check_only: bool) -> int:
             converted_help = re.search(r'<section class="news-shell news-help".*?</section>', converted_main, re.I | re.S)
             if target_help and converted_help:
                 converted_main = converted_main[:converted_help.start()] + target_help.group(0) + converted_main[converted_help.end():]
+        target_fragment = target_main.group(0)
+        if re.match(r'<main\b[^>]*\bdata-cpa-reviewed-translation="zh-Hans"', target_fragment, re.I):
+            if structural_signature(source_main.group(0)) != structural_signature(target_fragment):
+                errors.append(f"{route}: reviewed zh-Hans translation needs the same sections and sources as zh-Hant")
+                continue
+            converted_main = target_fragment
         updated = target_text[:target_main.start()] + converted_main + target_text[target_main.end():]
         updated = ensure_shared_record_assets(updated, source_text)
         updated = re.sub(r'(<html\b[^>]*\blang\s*=\s*)["\'][^"\']+["\']', r'\1"zh-Hans"', updated, count=1, flags=re.I)
