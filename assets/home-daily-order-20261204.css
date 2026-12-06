@@ -4,3 +4,25 @@ html[data-cpa-sleigh-owner] :is(.panorama-sleigh,.winter-hero-sleigh,.winter-top
 @keyframes cpa-single-sleigh{0%,12%{transform:translate3d(-110%,0,0)}75%,100%{transform:translate3d(105vw,27vh,0)}}
 @media(max-width:700px){.cpa-daily-lead>a{grid-template-columns:1fr}.cpa-daily-lead img{max-height:11rem}}
 @media(prefers-reduced-motion:reduce){#cpa-home-sleigh{display:none;animation:none}}
+
+/* Decorative snow-window artwork shared by the four home locales. */
+main#main-content:has(> .ink-scroll-hero)::before {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  aspect-ratio: 5 / 1;
+  margin-block-end: clamp(10px, 1.4vw, 20px);
+  border: 1px solid #d7cfc0;
+  border-radius: 12px;
+  background: #ede8de url("./art/home-christmas-snow-window-20261206.webp") 50% 48% / cover no-repeat;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  main#main-content:has(> .ink-scroll-hero)::before {
+    aspect-ratio: 3.3 / 1;
+    background-position: 84% 48%;
+  }
+}
