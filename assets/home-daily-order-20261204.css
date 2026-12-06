@@ -4,3 +4,22 @@ html[data-cpa-sleigh-owner] :is(.panorama-sleigh,.winter-hero-sleigh,.winter-top
 @keyframes cpa-single-sleigh{0%,12%{transform:translate3d(-110%,0,0)}75%,100%{transform:translate3d(105vw,27vh,0)}}
 @media(max-width:700px){.cpa-daily-lead>a{grid-template-columns:1fr}.cpa-daily-lead img{max-height:11rem}}
 @media(prefers-reduced-motion:reduce){#cpa-home-sleigh{display:none;animation:none}}
+
+/* Decorative Christmas snow sculpture above the homepage hero. */
+main#main-content:has(> .ink-scroll-hero)::before {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: clamp(100px, 19vw, 244px);
+  margin-block-end: clamp(10px, 1.4vw, 20px);
+  border-radius: clamp(8px, 1.2vw, 16px);
+  background: #202021 url("./art/home-christmas-snow-sculpture-20261206.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  main#main-content:has(> .ink-scroll-hero)::before {
+    height: clamp(84px, 33.333vw, 160px);
+  }
+}
