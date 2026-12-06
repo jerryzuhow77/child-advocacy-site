@@ -14,7 +14,7 @@ main#main-content:has(> .ink-scroll-hero)::before {
   height: clamp(100px, 19vw, 244px);
   margin-block-end: clamp(10px, 1.4vw, 20px);
   border-radius: clamp(8px, 1.2vw, 16px);
-  background: #202021 url("./art/home-christmas-snow-sculpture-20261206.webp") center / cover no-repeat;
+  background: #202021 url("./art/home-christmas-snow-sculpture-20261206.webp?v=1") center / cover no-repeat;
   pointer-events: none;
 }
 
