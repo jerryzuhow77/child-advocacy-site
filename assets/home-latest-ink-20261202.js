@@ -43,12 +43,19 @@
   copy.append(date, heading);
   link.append(cover, copy);
   card.append(link);
-  list.prepend(card);
+  const hearingNotes = list.querySelector('[data-jiajia-appeal-notes]');
+  if (hearingNotes) {
+    hearingNotes.after(card);
+  } else {
+    list.prepend(card);
+  }
   const chenNotes = [...list.children].find((item) => item.querySelector('a')?.href.includes('chen-shangjie-appeal-issues-20261115'));
   if (chenNotes) list.prepend(chenNotes);
   [...list.children].slice(25).forEach((item) => item.remove());
   const extraCards = [...list.children].slice(5);
-  extraCards.forEach((item) => { item.hidden = true; });
+  extraCards.forEach((item) => { item.hidden = false; });
+  button.setAttribute('aria-expanded', 'true');
+  button.textContent = (lang === 'zh-Hans' && button.dataset.collapseHans) || button.dataset.collapse;
 
   const featuredCopy = {
     'zh-Hant': ['首頁置頂專題・二審旁聽', '庭期與旁聽資訊'],

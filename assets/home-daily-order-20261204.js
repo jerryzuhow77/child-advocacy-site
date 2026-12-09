@@ -18,7 +18,8 @@
     }
     if (latest) {
       const cards = [...latest.querySelectorAll(':scope > [data-daily-brief][data-daily-date]')].sort(byDate);
-      let next = latest.firstElementChild;
+      const hearingNotes = latest.querySelector('[data-jiajia-appeal-notes]');
+      let next = hearingNotes ? hearingNotes.nextElementSibling : latest.firstElementChild;
       for (const card of cards) {
         if (card !== next) latest.insertBefore(card, next);
         next = card.nextElementSibling;
