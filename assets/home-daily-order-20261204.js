@@ -5,6 +5,10 @@
   const latest = main.querySelector('#cpa-latest-cards');
   const legacy = '.panorama-sleigh,.winter-hero-sleigh,.winter-top-sleigh,.winter-lost-sleigh,#cpa-direct-luxe-sleigh,.cpa-global-sleigh';
   const byDate = (a, b) => b.dataset.dailyDate.localeCompare(a.dataset.dailyDate);
+  const cardDate = card => card.dataset.dailyDate || card.querySelector('time')?.dateTime || '';
+  const isPinnedNotes = card => card.querySelector('a[href*="chen-shangjie-appeal-issues-20261115"]') !== null;
+  const orderLatest = (a, b) => Number(isPinnedNotes(b)) - Number(isPinnedNotes(a)) ||
+    cardDate(b).localeCompare(cardDate(a));
   const update = () => {
     const hero = main.querySelector(':scope > .ink-scroll-hero.editorial-hero');
     if (hero && main.firstElementChild !== hero) main.prepend(hero);
@@ -17,7 +21,7 @@
       previous = brief;
     }
     if (latest) {
-      const cards = [...latest.querySelectorAll(':scope > [data-daily-brief][data-daily-date]')].sort(byDate);
+      const cards = [...latest.children].sort(orderLatest);
       let next = latest.firstElementChild;
       for (const card of cards) {
         if (card !== next) latest.insertBefore(card, next);

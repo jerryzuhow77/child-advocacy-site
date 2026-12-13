@@ -49,8 +49,12 @@
   } else {
     list.prepend(card);
   }
-  const chenNotes = [...list.children].find((item) => item.querySelector('a')?.href.includes('chen-shangjie-appeal-issues-20261115'));
-  if (chenNotes) list.prepend(chenNotes);
+  const cardDate = card => card.dataset.dailyDate || card.querySelector('time')?.dateTime || '';
+  const isPinnedNotes = card => card.querySelector('a[href*="chen-shangjie-appeal-issues-20261115"]') !== null;
+  const orderLatest = (a, b) => Number(isPinnedNotes(b)) - Number(isPinnedNotes(a)) ||
+    cardDate(b).localeCompare(cardDate(a));
+  const ordered = [...list.children].sort(orderLatest);
+  if (ordered.some((item, index) => list.children[index] !== item)) list.append(...ordered);
   [...list.children].slice(25).forEach((item) => item.remove());
   const extraCards = [...list.children].slice(5);
   extraCards.forEach((item) => { item.hidden = false; });
