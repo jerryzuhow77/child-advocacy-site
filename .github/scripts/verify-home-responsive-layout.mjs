@@ -28,6 +28,22 @@ try{
    if(u.hostname!==host){await route.abort();return;}
    if(!u.pathname.startsWith('/child-advocacy-site/')){await route.abort();return;}
    const rel=decodeURIComponent(u.pathname.slice('/child-advocacy-site/'.length));
+   // The Hong Kong server handles these exact dynamic routes outside the static release.
+   // Validate the request contract here. The deployment workflow probes the live upstreams.
+   if(region==='hk' && rel==='api/views'){
+    const valid=route.request().method()==='GET' && !!u.searchParams.get('page') && ['0','1'].includes(u.searchParams.get('increment'));
+    if(!valid) errors.push('Invalid regional view request');
+    await route.fulfill({status:valid?200:400,json:{count:2987}});
+    return;
+   }
+   if(region==='hk' && rel==='api/public/view-count'){
+    let body;
+    try{body=route.request().postDataJSON()}catch{}
+    const valid=route.request().method()==='POST' && ['read','view','like','comment'].includes(body?.action);
+    if(!valid) errors.push('Invalid regional interaction request');
+    await route.fulfill({status:valid?200:400,json:{viewCount:1,likeCount:0,commentCount:0,comments:[]}});
+    return;
+   }
    const filename=path.join(root,rel.endsWith('/')||!rel?rel+'index.html':rel);
    if(!filename.startsWith(root+path.sep)){await route.abort();return;}
    try{await fs.access(filename)}catch{errors.push('Missing resource: '+rel);await route.fulfill({status:404,body:'Missing'});return;}
