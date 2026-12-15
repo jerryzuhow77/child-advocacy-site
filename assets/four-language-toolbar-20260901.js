@@ -34,10 +34,35 @@
     if(!language)return;
     try{localStorage.setItem("siteLang",language)}catch(_){}
   }
+  // A translated news article has its own URL. A preference saved by another
+  // tab must not turn the Traditional Chinese document into a Hans-labelled page.
+  function articleHansEdition(){
+    if(location.hostname!==TW_SITE_HOST && location.hostname!==HK_MIRROR_HOST)return null;
+    const path=location.pathname.replace(/index\.html$/, "");
+    if(!path.startsWith(ROOT+"news/") || path===ROOT+"news/")return null;
+    const link=document.querySelector('link[rel="alternate"][hreflang="zh-Hans"]');
+    if(!link || !link.href)return null;
+    try{
+      const url=new URL(link.href,location.href);
+      if(url.origin!==new URL(HK_SITE_BASE).origin || url.pathname!==path+"zh-Hans/")return null;
+      return url;
+    }catch(_){return null;}
+  }
+  const articleHans=articleHansEdition();
+  if(articleHans && normalizedLocale(new URLSearchParams(location.search).get("lang"))==="zh-Hans"){
+    const target=new URL(location.href);
+    target.host=HK_MIRROR_HOST;
+    target.pathname=articleHans.pathname;
+    target.searchParams.delete("lang");
+    rememberLocale("zh-Hans");
+    location.replace(target.href);
+    return;
+  }
   function shouldUseHongKongMirror(){
     if(location.hostname!==TW_SITE_HOST||!location.pathname.startsWith(ROOT))return false;
     const query=normalizedLocale(new URLSearchParams(location.search).get("lang"));
     if(query){rememberLocale(query);return query==="zh-Hans";}
+    if(articleHans)return false;
     const physical=(location.pathname.slice(ROOT.length).split("/")[0]||"").toLowerCase();
     if(physical==="en"||physical==="ja"){rememberLocale(physical);return false;}
     const declared=(document.documentElement.lang||"").toLowerCase();
