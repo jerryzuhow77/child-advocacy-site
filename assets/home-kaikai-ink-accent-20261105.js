@@ -57,16 +57,17 @@
     document.head.append(style);
   };
 
+  const label=(en,ja,zh)=>document.documentElement.lang==='en'?en:document.documentElement.lang==='ja'?ja:zh;
   const createFigure=(hans)=>{
     const figure=document.createElement('figure');
     figure.className='gwg-kaikai';
     const image=document.createElement('img');
     image.src=kaikaiAsset;
-    image.alt=hans?'象征性的剀剀守护水墨纸艺：匿名孩子背影与宣纸守护双手，非真实肖像或事件现场':'象徵性的剴剴守護水墨紙藝：匿名孩子背影與宣紙守護雙手，非真實肖像或事件現場';
+    image.alt=label('Symbolic ink painting of a child seen from behind and protective hands, not an actual scene','子どもの後ろ姿と見守る手を描いた水墨画。実際の場面ではありません',hans?'象征性的剀剀守护水墨纸艺：匿名孩子背影与宣纸守护双手，非真实肖像或事件现场':'象徵性的剴剴守護水墨紙藝：匿名孩子背影與宣紙守護雙手，非真實肖像或事件現場');
     image.loading='lazy';
     image.decoding='async';
     const caption=document.createElement('figcaption');
-    caption.textContent=hans?'剀剀守护意象・非真实肖像':'剴剴守護意象・非真實肖像';
+    caption.textContent=label('Symbolic artwork for Kaikai, not a portrait','剴剴を象徴する作品。実際の肖像ではありません',hans?'剀剀守护意象・非真实肖像':'剴剴守護意象・非真實肖像');
     figure.append(image,caption);
     return figure;
   };
@@ -79,7 +80,7 @@
 
     const head=document.createElement('div');
     head.className='gwg-wheel-head';
-    head.innerHTML=`<span class="gwg-wheel-label">PUBLIC MESSAGE RECORDS<b>${hans?'公开留言纪录':'公開留言紀錄'}</b></span><span class="gwg-wheel-controls"><button type="button" data-wheel-prev aria-label="${hans?'上一则公开留言':'上一則公開留言'}">←</button><span class="gwg-wheel-count" aria-live="polite">01 / 01</span><button type="button" data-wheel-pause aria-label="${hans?'暂停留言轮播':'暫停留言輪播'}" aria-pressed="false">Ⅱ</button><button type="button" data-wheel-next aria-label="${hans?'下一则公开留言':'下一則公開留言'}">→</button></span>`;
+    head.innerHTML=`<span class="gwg-wheel-label">PUBLIC MESSAGE RECORDS<b>${label('Public messages','公開メッセージ',hans?'公开留言纪录':'公開留言紀錄')}</b></span><span class="gwg-wheel-controls"><button type="button" data-wheel-prev aria-label="${label('Previous message','前のメッセージ',hans?'上一则公开留言':'上一則公開留言')}">←</button><span class="gwg-wheel-count" aria-live="polite">01 / 01</span><button type="button" data-wheel-pause aria-label="${label('Pause messages','自動切り替えを停止',hans?'暂停留言轮播':'暫停留言輪播')}" aria-pressed="false">Ⅱ</button><button type="button" data-wheel-next aria-label="${label('Next message','次のメッセージ',hans?'下一则公开留言':'下一則公開留言')}">→</button></span>`;
     voices.before(head);
     const prev=head.querySelector('[data-wheel-prev]');
     const next=head.querySelector('[data-wheel-next]');
@@ -116,7 +117,7 @@
       [prev,next,pause].forEach(button=>button.disabled=slides.length<2);
       pause.textContent=paused?'▶':'Ⅱ';
       pause.setAttribute('aria-pressed',String(paused));
-      pause.setAttribute('aria-label',paused?(hans?'继续留言轮播':'繼續留言輪播'):(hans?'暂停留言轮播':'暫停留言輪播'));
+      pause.setAttribute('aria-label',paused?(label('Resume messages','自動切り替えを再開',hans?'继续留言轮播':'繼續留言輪播')):(label('Pause messages','自動切り替えを停止',hans?'暂停留言轮播':'暫停留言輪播')));
     };
     const startTimer=()=>{
       stop();
