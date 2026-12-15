@@ -53,7 +53,7 @@
     links.setAttribute('aria-label', text.heading);
     links.querySelector('.liu-sisters-related-title').textContent = text.heading;
     const hearing = links.querySelector('.liu-sisters-hearing');
-    hearing.href = detail; hearing.textContent = text.hearing;
+    hearing.href = key === 'zh-Hans' ? detail.replace('#liu', 'zh-Hans/#liu') : detail; hearing.textContent = text.hearing;
     const record = links.querySelector('.liu-sisters-record');
     record.href = lin + (key === 'zh-Hant' ? '' : key + '/'); record.textContent = text.record;
   }
