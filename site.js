@@ -153,11 +153,14 @@ function toggleLang(){
 
 document.addEventListener('DOMContentLoaded',()=>{
   const staticPageLang=document.documentElement.lang;
+  // A pinned report tab with an explicit locale must not follow another tab's preference.
+  const requested=converterUsesQuery ? new URLSearchParams(location.search).get('lang') : null;
+  const pageLocale=requested==='zh-Hans'||requested==='zh-Hant' ? requested : null;
   if(staticPageLang==='en'||staticPageLang==='ja'){
     localStorage.setItem('siteLang',staticPageLang);
     syncLanguageSwitcher(staticPageLang);
   } else {
-    setLang(localStorage.getItem('siteLang')==='zh-Hans'?'zh-Hans':'zh-Hant');
+    setLang(pageLocale || (localStorage.getItem('siteLang')==='zh-Hans'?'zh-Hans':'zh-Hant'));
   }
 
   document.querySelectorAll('.language-switcher a').forEach(a=>a.addEventListener('click',()=>{
@@ -167,7 +170,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // If a page injects new content later, convert it too.
   if(staticPageLang==='en'||staticPageLang==='ja') return;
   const observer=new MutationObserver(mutations=>{
-    const isHans=(localStorage.getItem('siteLang')||'zh-Hant')==='zh-Hans';
+    const isHans=(pageLocale || localStorage.getItem('siteLang') || 'zh-Hant')==='zh-Hans';
     mutations.forEach(m=>{
       m.addedNodes.forEach(n=>{
         if(n.nodeType===Node.TEXT_NODE){
@@ -186,6 +189,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 // Standalone editorial pages can reuse the complete Traditional/Simplified
 // converter without activating the main site's navigation and card modules.
 const converterOnlyMode=Boolean(document.currentScript && document.currentScript.hasAttribute('data-converter-only'));
+const converterUsesQuery=converterOnlyMode && document.currentScript.hasAttribute('data-query-locale');
 if(!converterOnlyMode){
 
 /* ===== Universal mobile dropdown navigation ===== */
