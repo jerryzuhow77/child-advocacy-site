@@ -32,8 +32,16 @@
       }
     });
     notes.forEach(note => watch.observe(note));
+    const chapters = new IntersectionObserver(entries => {
+      for (const item of entries) if (item.isIntersecting) {
+        chapters.unobserve(item.target);
+        g.fromTo(item.target, {y:14,opacity:.4}, {y:0,opacity:1,duration:.65,clearProps:"transform,opacity"});
+      }
+    });
+    document.querySelectorAll(".story-piece h3, .hills, .chapter span").forEach(el=>chapters.observe(el));
     return () => {
       watch.disconnect();
+      chapters.disconnect();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };

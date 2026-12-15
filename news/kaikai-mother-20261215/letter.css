@@ -48,3 +48,26 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.115;mi
 .second:after{content:"";position:absolute;top:50%;right:calc(100% + 6vw);transform:translateY(-50%) rotate(-9deg);width:min(21vw,240px);aspect-ratio:1;background:url(bunny.webp) center/contain no-repeat}
 @media(max-width:720px){.second:after{right:calc(100% + 1vw);width:22vw}.second:is(:lang(ja),:lang(en)):after{display:none}}
 @media(min-width:721px){.letter .second:is(:lang(ja),:lang(en)){max-width:66%}}
+.letter .story-intro,.letter .parts,.letter .story-piece,.letter #interviews{width:min(92%,760px);margin-inline:auto}
+.letter .story-intro{padding:3em 0 1em;border-top:1px solid #d8b89e;text-align:center}
+.letter .story-intro small,.letter .chapter,.letter .parts span,.letter .reference,#interviews span{font:650 .72em/1.6 system-ui;letter-spacing:.06em;color:#913825}
+.letter .story-intro h2,.letter #interviews h2{margin:12px 0;font-size:clamp(25px,3vw,37px);line-height:1.45;text-wrap:balance}
+.letter .story-intro p{font:400 clamp(15px,1.3vw,17px)/1.9 system-ui;color:#674c3a}
+.letter .parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.letter .parts a,.letter #interviews a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#f9e6cd;color:#632e1a;padding:14px 16px;border-radius:19px 5px;font-size:clamp(16px,1.6vw,20px)}
+.letter .parts a:hover,.letter #interviews a:hover{background:#f9d4bb}
+.letter .chapter{text-align:center;scroll-margin-top:88px;margin:clamp(36px,6vw,85px) auto 14px;display:flex;justify-content:center;align-items:center;gap:12px;font-size:17px}
+.letter .chapter:before,.letter .chapter:after{content:'';width:10%;height:1px;background:#c97954}
+.letter .chapter span{font:38px/1 Georgia;color:#b33f28;transform:rotate(-10deg)}
+.letter .story-piece{padding:clamp(20px,3.5vw,38px) 0;border-bottom:1px dashed #ceaa90;scroll-margin-top:76px}
+.letter .story-piece h3{display:flex;gap:.48em;align-items:baseline;font-weight:800;color:#822c19;margin:0 0 .55em;font-size:clamp(24px,3vw,35px);line-height:1.4;text-wrap:balance}
+.letter .story-piece h3 span{color:#a0472d;font:italic 400 .78em Georgia;flex-shrink:0}
+.letter .story-piece p{font-size:clamp(18px,1.7vw,21px);font-weight:450;line-height:1.95;margin:.8em 0;letter-spacing:.015em}
+.letter .story-piece:lang(en) p{line-height:1.72;letter-spacing:normal}
+.letter .reference{display:inline-block;padding:6px 0;font-size:14px}
+.letter .hills{width:100%;height:auto;display:block;margin:5% auto 0;mix-blend-mode:multiply}
+.letter #interviews{padding:40px 0}
+.letter #interviews a{margin:10px 0;background:#f9e2d6}
+.letter #interviews span{flex-shrink:0}
+@media(max-width:600px){.letter .parts a,.letter #interviews a{padding:12px;align-items:flex-start;flex-direction:column;gap:4px}.letter .story-intro p{text-align:left}.letter .story-piece p{line-height:1.83}.letter .hills{width:104%;margin-left:-2%}}
+@media print{.letter .story-piece h3{break-after:avoid}.letter .story-piece{opacity:1!important;transform:none!important}}
