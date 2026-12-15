@@ -309,6 +309,11 @@ if(hans){
   }
 }
 if(!hans && location.hostname==='cn.globalprotectionwall.com'){
+  for(const slug of ['child-protection-remedy-20261125','daily-child-protection-brief-20261126']){
+    document.querySelectorAll('#cpa-latest-cards a[href="/child-advocacy-site/news/'+slug+'/"]').forEach(link=>{
+      link.search='?lang=zh-Hant';
+    });
+  }
   document.querySelectorAll('a[data-hans-href="./news/zh-Hans/"][href="./news/"]').forEach(link=>{
     link.href='https://jerryzuhow77.github.io/child-advocacy-site/news/?lang=zh-Hant';
   });
