@@ -313,6 +313,8 @@ jobs:
           # virtual host. Other server blocks and more-specific routes are preserved.
           for declaration in (
               "location = /child-advocacy-site",
+              "location = /child-advocacy-site/api/public/view-count",
+              "location = /child-advocacy-site/api/views",
               "location = /child-advocacy-site/",
               "location ^~ /child-advocacy-site/",
               "location = /child-advocacy-site/missed-warning-signals/",
@@ -336,6 +338,58 @@ jobs:
               # child-advocacy-full-mirror
               location = /child-advocacy-site {
                   return 301 /child-advocacy-site/;
+              }
+              location = /child-advocacy-site/api/public/view-count {
+                  if ($request_method != POST) { return 405; }
+                  if ($http_origin != "https://cn.globalprotectionwall.com") { return 403; }
+                  if ($content_type !~* "^application/json(;|$)") { return 415; }
+                  if ($args != "") { return 400; }
+                  client_max_body_size 16k;
+                  proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;
+                  proxy_ssl_server_name on;
+                  proxy_ssl_verify on;
+                  proxy_ssl_verify_depth 4;
+                  proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+                  proxy_pass_request_headers off;
+                  proxy_set_header Host global-protection.jerryzuhow77.chatgpt.site;
+                  proxy_set_header Origin https://cn.globalprotectionwall.com;
+                  proxy_set_header Content-Type application/json;
+                  proxy_set_header Accept application/json;
+                  proxy_hide_header Set-Cookie;
+                  proxy_hide_header Access-Control-Allow-Origin;
+                  proxy_hide_header Cache-Control;
+                  proxy_cache off;
+                  proxy_next_upstream off;
+                  proxy_connect_timeout 5s;
+                  proxy_read_timeout 12s;
+                  add_header Cache-Control "no-store" always;
+                  add_header X-Content-Type-Options nosniff always;
+              }
+              location = /child-advocacy-site/api/views {
+                  if ($request_method != GET) { return 405; }
+                  if ($http_sec_fetch_site = "cross-site") { return 403; }
+                  if ($arg_page = "") { return 400; }
+                  if ($arg_increment !~ "^[01]$") { return 400; }
+                  client_max_body_size 16k;
+                  proxy_pass https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views;
+                  proxy_ssl_server_name on;
+                  proxy_ssl_verify on;
+                  proxy_ssl_verify_depth 4;
+                  proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+                  proxy_pass_request_headers off;
+                  proxy_set_header Host sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev;
+                  proxy_set_header Origin https://cn.globalprotectionwall.com;
+                  proxy_set_header Content-Type application/json;
+                  proxy_set_header Accept application/json;
+                  proxy_hide_header Set-Cookie;
+                  proxy_hide_header Access-Control-Allow-Origin;
+                  proxy_hide_header Cache-Control;
+                  proxy_cache off;
+                  proxy_next_upstream off;
+                  proxy_connect_timeout 5s;
+                  proxy_read_timeout 12s;
+                  add_header Cache-Control "no-store" always;
+                  add_header X-Content-Type-Options nosniff always;
               }
               location = /child-advocacy-site/ {
                   root /srv/child-advocacy-site/current/child-advocacy-site;
@@ -464,6 +518,17 @@ jobs:
               exit 1
             }
           done
+
+      - name: Check same-origin article and view reads
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          base=https://cn.globalprotectionwall.com
+          curl --fail --silent --show-error --max-time 20 -H "Origin: $base" -H 'Content-Type: application/json' \
+            --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
+            "$base/child-advocacy-site/api/public/view-count" | python3 -c 'import sys,json; r=json.load(sys.stdin); assert isinstance(r.get("comments"),list) and "viewCount" in r; print("Article read OK")'
+          curl --fail --silent --show-error --max-time 20 \
+            "$base/child-advocacy-site/api/views?page=homepage-all-languages-v1&increment=0" | python3 -c 'import sys,json; assert int(json.load(sys.stdin)["count"])>=0; print("Historical read OK")'
 
       - name: Verify Hong Kong mirror
         shell: bash

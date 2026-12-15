@@ -51,6 +51,10 @@ with tempfile.TemporaryDirectory() as temp:
         assert result.count('location ^~ /cases/ {') == 2  # target mirror plus unrelated host
         assert result.count('location = /child-advocacy-site {') == 1
         assert result.count('location ^~ /child-advocacy-site/ {') == 1
+        assert result.count('location = /child-advocacy-site/api/public/view-count {') == 1
+        assert result.count("proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;") == 1
+        assert result.count('location = /child-advocacy-site/api/views {') == 1
+        assert result.count("proxy_pass https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views;") == 1
         assert '/old' not in result
     before = target.read_text()
     with patch('subprocess.run', side_effect=[subprocess.CalledProcessError(1, 'nginx -t'), None, None]):
