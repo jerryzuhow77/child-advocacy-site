@@ -277,6 +277,18 @@ def synchronize(check_only: bool) -> int:
             errors.append(f"{route}: missing source or target main element")
             continue
         converted_main = convert_html(source_main.group(0), source, target, source_to_hans, converter)
+        if route == "news/liu-sisters-january-hearings-20261215/":
+            # The article's inline navigation is inside the translated main.
+            converted_main = converted_main.replace(
+                f'href="{HK_BASE}{BASE}?lang=zh-Hant">← 回首页',
+                f'href="{HK_BASE}{BASE}?lang=zh-Hans">← 回首页', 1,
+            ).replace(
+                'hreflang="zh-Hant" aria-current="page">繁体中文',
+                'hreflang="zh-Hant">繁体中文', 1,
+            ).replace(
+                'hreflang="zh-Hans">简体中文',
+                'hreflang="zh-Hans" aria-current="page">简体中文', 1,
+            )
         # Inline video-loader strings are not HTML attributes and therefore are
         # not covered by URL_ATTR_RE. Rebase this split MP4 path explicitly for
         # the physical zh-Hans sibling page, so the complete on-site recording
