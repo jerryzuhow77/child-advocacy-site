@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "/child-advocacy-site/"
 HK_BASE = "https://cn.globalprotectionwall.com"
 HK_ROOT_ROUTES = {"news/child-safety-network-20260914/"}
-URL_ATTR_RE = re.compile(r"(?P<prefix>\b(?:href|src|action|poster)\s*=\s*)(?P<quote>[\"'])(?P<url>.*?)(?P=quote)", re.I | re.S)
+URL_ATTR_RE = re.compile(r"(?P<prefix>\b(?:href|src|action|poster|data-(?:src-han[ts]|traditional|simplified)(?=\s*=\s*[\"'](?:\.\./)+assets/))\s*=\s*)(?P<quote>[\"'])(?P<url>.*?)(?P=quote)", re.I | re.S)
 MAIN_RE = re.compile(r"<main\b[^>]*>[\s\S]*?</main>", re.I)
 # These two articles render their body into #article-root at runtime; their
 # locale-specific scripts are maintained as complete editions, not fragments
