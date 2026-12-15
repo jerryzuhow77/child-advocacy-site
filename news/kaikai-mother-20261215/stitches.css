@@ -196,3 +196,40 @@ html.cpa-four-language-toolbar-active body.interview-edition{padding-top:env(saf
 .letter .reference,.letter .story-intro p{display:none}
 html:is([lang="zh-Hans"],[lang="zh-Hant"]) .letter > :not(.source,#interviews){display:none}
 html:is([lang="zh-Hans"],[lang="zh-Hant"]) .folio a[href="#chapters"]{display:none}
+
+/* Keep the article actions aligned with the illustrated pages. */
+.interview-edition .cpa-article-engagement {
+  box-sizing: border-box;
+  width: min(740px, calc(100% - 20px));
+  margin: 16px auto;
+  color: #643925;
+  border-color: #d7b391;
+  background: #fff8ec;
+  box-shadow: none;
+}
+.interview-edition .cpa-article-engagement > :is(button, .is-view) {
+  box-sizing: border-box;
+  min-height: 44px;
+  border-color: #e5c9ad;
+  gap: 5px;
+  font-size: 14px;
+}
+.interview-edition .cpa-article-engagement .is-like { color: #9c2e19; }
+.interview-edition .cpa-article-engagement .is-view { background: #f9ecd6; }
+.interview-edition .cpa-article-engagement em { color: #784126; min-width: 0; }
+.interview-edition .cpa-article-engagement output:empty { display: none; }
+.interview-edition .cpa-article-engagement output { flex-basis: 100%; grid-column: 1 / -1; text-align: center; }
+@media screen and (max-width: 820px) {
+  .interview-edition .cpa-article-engagement {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 12px auto;
+  }
+  .interview-edition .cpa-article-engagement > :is(.is-like, .is-comment, .is-view) { grid-column: span 2; }
+  .interview-edition .cpa-article-engagement > :is(button, .is-view) {
+    padding: 6px 2px;
+    gap: 4px;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
