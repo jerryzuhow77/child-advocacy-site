@@ -8,6 +8,10 @@
   const isHongKong = location.hostname.toLowerCase() === 'cn.globalprotectionwall.com';
   const isDefaultNewsRoute = /^\/child-advocacy-site\/news\/?$/i.test(location.pathname);
   if (!isHongKong || !isDefaultNewsRoute) return;
+  if (new URLSearchParams(location.search).get('lang') === 'zh-Hant') {
+    location.replace('https://jerryzuhow77.github.io/child-advocacy-site/news/?lang=zh-Hant' + location.hash);
+    return;
+  }
   const target = new URL('/child-advocacy-site/news/zh-Hans/', location.origin);
   target.search = location.search;
   target.hash = location.hash;
