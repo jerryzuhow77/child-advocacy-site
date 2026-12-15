@@ -3,11 +3,32 @@
   const main = document.querySelector('main#main-content');
   if (!main) return;
   const latest = main.querySelector('#cpa-latest-cards');
+  const edition = new URLSearchParams(location.search).get('lang');
+  const language = ['en','ja'].includes(document.documentElement.lang) ? document.documentElement.lang :
+    (edition === 'zh-Hans' || (edition !== 'zh-Hant' && (document.documentElement.lang === 'zh-Hans' || location.hostname === 'cn.globalprotectionwall.com')) ? 'zh-Hans' : 'zh-Hant');
+  const titles = {
+    'zh-Hant':'世間無奈，何以承受',
+    'zh-Hans':'世间无奈，何以承受',
+    en:'How can we bear what we cannot change?',
+    ja:'どうにもならないこの世で、どう耐えればいいのか'
+  };
+  if (latest && !latest.querySelector('[data-mother-letter]')) {
+    const entry = document.createElement('li');
+    entry.dataset.motherLetter = '';
+    entry.dataset.dailyDate = '2026-12-15';
+    entry.innerHTML = '<a><span class="cpa-latest-cover" aria-hidden="true"><img width="1536" height="1024" loading="lazy" decoding="async" alt=""></span><span class="cpa-latest-copy"><time datetime="2026-12-15">2026.12.15</time><strong></strong></span></a>';
+    entry.querySelector('a').href = '/child-advocacy-site/news/kaikai-mother-20261215/' + (language === 'zh-Hant' ? '' : language + '/');
+    entry.querySelector('img').src = '/child-advocacy-site/assets/images/kaikai-mother-20261215.webp';
+    entry.querySelector('strong').textContent = titles[language];
+    latest.prepend(entry);
+    while (latest.children.length > 25) latest.lastElementChild.remove();
+  }
   const legacy = '.panorama-sleigh,.winter-hero-sleigh,.winter-top-sleigh,.winter-lost-sleigh,#cpa-direct-luxe-sleigh,.cpa-global-sleigh';
   const byDate = (a, b) => b.dataset.dailyDate.localeCompare(a.dataset.dailyDate);
   const cardDate = card => card.dataset.dailyDate || card.querySelector('time')?.dateTime || '';
   const isPinnedNotes = card => card.querySelector('a[href*="chen-shangjie-appeal-issues-20261115"]') !== null;
-  const orderLatest = (a, b) => Number(isPinnedNotes(b)) - Number(isPinnedNotes(a)) ||
+  const priority = card => card.hasAttribute('data-mother-letter') ? 2 : Number(isPinnedNotes(card));
+  const orderLatest = (a, b) => priority(b) - priority(a) ||
     cardDate(b).localeCompare(cardDate(a));
   const update = () => {
     const hero = main.querySelector(':scope > .ink-scroll-hero.editorial-hero');
