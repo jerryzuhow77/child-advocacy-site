@@ -142,26 +142,48 @@ async function trimRuntimeCache() {
   await Promise.all(keys.slice(0, keys.length - MAX_RUNTIME_ITEMS).map(key => cache.delete(key)));
 }
 
+// Cache storage can fail independently of a successful network request.
+async function openRuntime() {
+  try {
+    return await caches.open(RUNTIME_CACHE);
+  } catch (_) {
+    return null;
+  }
+}
+
+async function readRuntime(cache, request, options) {
+  try {
+    return cache ? await cache.match(request, options) : undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
+
 async function putRuntime(cache, request, response) {
-  if (!cacheable(response)) return;
-  await cache.put(request, response.clone());
-  await trimRuntimeCache();
+  if (!cache || !cacheable(response)) return;
+  try {
+    await cache.put(request, response.clone());
+    await trimRuntimeCache();
+  } catch (_) {
+    // Quota and eviction failures must not replace the live response.
+  }
 }
 
 async function networkFirstNavigation(request) {
-  const runtime = await caches.open(RUNTIME_CACHE);
+  const runtime = await openRuntime();
   try {
     const response = await fetch(request, { cache: 'no-cache' });
     await putRuntime(runtime, request, response);
     return response;
   } catch (_) {
-    const exact = await runtime.match(request, { ignoreSearch: true });
+    // Navigation queries can identify different languages of the same page.
+    const exact = await readRuntime(runtime, request);
     if (exact) return exact;
 
     const shell = await caches.open(SHELL_CACHE);
     const requestedUrl = new URL(request.url);
     const scope = new URL(self.registration.scope);
-    if (requestedUrl.pathname === scope.pathname) {
+    if (requestedUrl.pathname === scope.pathname && !requestedUrl.searchParams.has('lang')) {
       const home = await shell.match(scopeUrl('./'), { ignoreSearch: true });
       if (home) return home;
     }
@@ -170,13 +192,13 @@ async function networkFirstNavigation(request) {
 }
 
 async function networkFirstStatic(request) {
-  const runtime = await caches.open(RUNTIME_CACHE);
+  const runtime = await openRuntime();
   try {
     const response = await fetch(request, { cache: 'no-cache' });
     await putRuntime(runtime, request, response);
     return response;
   } catch (_) {
-    const exact = await runtime.match(request, { ignoreSearch: true });
+    const exact = await readRuntime(runtime, request, { ignoreSearch: true });
     if (exact) return exact;
     const shell = await caches.open(SHELL_CACHE);
     return (await shell.match(request, { ignoreSearch: true })) || Response.error();
@@ -184,8 +206,8 @@ async function networkFirstStatic(request) {
 }
 
 async function staleWhileRevalidate(request) {
-  const runtime = await caches.open(RUNTIME_CACHE);
-  const cached = await runtime.match(request, { ignoreSearch: true });
+  const runtime = await openRuntime();
+  const cached = await readRuntime(runtime, request, { ignoreSearch: true });
   const networkPromise = fetch(request)
     .then(async response => {
       await putRuntime(runtime, request, response);

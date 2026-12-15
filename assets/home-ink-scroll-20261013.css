@@ -72,3 +72,8 @@ main :where(p,li){color:#30453d}
   .section-heading>.ink-section-vignette::after{background:linear-gradient(0deg,#fffaf0 0%,#fffaf000 55%)}
   .join-zone p{font-size:16px;color:#254137}
 }
+
+/* Decorative artwork must never intercept the section's navigation link. */
+.section-heading > .ink-section-vignette,
+.section-heading > .ink-section-vignette > img { pointer-events: none; }
+.section-heading:has(> .ink-section-vignette) > .section-all { z-index: 3; }
