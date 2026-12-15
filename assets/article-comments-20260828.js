@@ -3,7 +3,7 @@
   if (window.__cpaArticleComments) return;
   window.__cpaArticleComments = true;
 
-  const API = "https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count";
+  const API = (location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/public/view-count' : "https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count");
   const language = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang || "zh-Hant").toLowerCase();
   const locale = language.startsWith("zh-hans") || language.startsWith("zh-cn") ? "zh-Hans" : language.startsWith("en") ? "en" : language.startsWith("ja") ? "ja" : "zh-Hant";
   const path = location.pathname.replace(/^\/child-advocacy-site\/?/i, "").replace(/index\.html$/i, "").replace(/^\/+|\/+$/g, "");
@@ -50,22 +50,51 @@
     document.head.appendChild(stylesheet);
   }
 
+  // Suppress only the published QA fixture while central moderation is pending.
+  function publicMetrics(key, data) {
+    if (key !== "official-news-kaikai-mother-20261215" || !Array.isArray(data.comments)) return data;
+    const comments = data.comments.filter(c => !(c.nickname === "官網功能測試" && c.content === "功能測試，請勿公開"));
+    const removed = data.comments.length - comments.length;
+    if (!removed) return data;
+    return { ...data, comments, commentCount: Math.max(comments.length, (Number(data.commentCount) || 0) - removed) };
+  }
+
+  function submissionMessage(error, lang) {
+    const messages = {
+      "zh-Hant": ["請輸入 2 至 500 字的留言，暱稱最多 24 字。", "送出次數過多，請稍後再試。", "連線逾時，尚未確認是否送達。內容已保留，請勿連續送出。", "無法確認是否送達。內容已保留，請檢查網路或稍後再試。", "留言服務拒絕了這次請求，請重新整理頁面後再試。"],
+      "zh-Hans": ["请输入 2 至 500 字的留言，昵称最多 24 字。", "提交次数过多，请稍后再试。", "连接超时，尚未确认是否送达。内容已保留，请勿连续提交。", "无法确认是否送达。内容已保留，请检查网络或稍后再试。", "留言服务拒绝了这次请求，请刷新页面后再试。"],
+      en: ["Enter 2–500 characters for the comment and up to 24 for the name.", "Too many requests. Please wait before trying again.", "Timed out. Delivery is uncertain. Your text is still here. Avoid repeat submissions.", "Delivery could not be confirmed. Your text is still here. Check your connection.", "Request declined. Refresh the page and try again."],
+      ja: ["コメントは2〜500文字、表示名は24文字以内で入力してください。", "送信回数が多すぎます。しばらくしてからお試しください。", "タイムアウトしました。送信結果は不明です。入力内容は残っています。連続送信はお控えください。", "送信結果を確認できません。入力内容は残っています。通信状況をご確認ください。", "送信が拒否されました。ページを再読み込みしてお試しください。"]
+    }[lang];
+    return messages[[400, 422].includes(error.status) ? 0 : error.status === 429 ? 1 :
+      error.name === "AbortError" || [408, 504].includes(error.status) ? 2 : error.status === 403 ? 4 : 3];
+  }
+
+  async function sendInteraction(item, payload) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(API, {
+        method: "POST", cache: "no-store", credentials: "omit", signal: controller.signal,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...payload, channel: "official-article", articleKey: item.key }),
+      });
+      if (!response.ok) throw Object.assign(new Error("HTTP " + response.status), { status: response.status });
+      const result = await response.json();
+      if (!result || result.ok === false || result.error) throw new Error("Invalid response");
+      return publicMetrics(item.key, result);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function request(payload = { action: "read" }) {
     let viewClientId = "";
     try {
       viewClientId = localStorage.getItem("cpa_engagement_client_v1") || crypto.randomUUID();
       localStorage.setItem("cpa_engagement_client_v1", viewClientId);
     } catch (_) {}
-    return fetch(API, { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, clientId: payload.clientId || viewClientId, channel: "official-article", articleKey: item.key }) })
-      .then(async response => {
-        const result = await response.json();
-        if (!response.ok) {
-          const problem = new Error(result.error || words.error);
-          problem.status = response.status;
-          throw problem;
-        }
-        return result;
-      });
+    return sendInteraction(item, { ...payload, clientId: payload.clientId || viewClientId || (Date.now() + "-" + Math.random().toString(36).slice(2)) });
   }
 
   function recordView() {
@@ -118,7 +147,7 @@
     section.className = "cpa-article-comments";
     section.dataset.articleComments = "";
     section.setAttribute("aria-labelledby", "articleCommentsTitle");
-    section.innerHTML = `<div class="cpa-article-comments__inner"><header><small>${words.eyebrow}</small><h2 id="articleCommentsTitle">${words.title}</h2><p>${words.intro}</p></header><div class="cpa-article-comments__layout"><section class="cpa-comment-list" aria-labelledby="publishedCommentsTitle"><div class="cpa-comment-list__heading"><h3 id="publishedCommentsTitle">${words.list}</h3><span data-comment-count>—</span></div><div class="cpa-comment-list__items" data-comment-list aria-live="polite"><p class="cpa-comment-state">${words.loading}</p></div></section><form class="cpa-comment-form"><label><span>${words.name}</span><input name="nickname" maxlength="24" autocomplete="nickname" placeholder="${words.visitor}" required></label><label><span>${words.content}</span><textarea name="content" minlength="2" maxlength="500" rows="5" placeholder="${words.placeholder}" required></textarea></label><label class="cpa-comment-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p class="cpa-comment-note"><span aria-hidden="true">♡</span>${words.note}</p><button type="submit">${words.submit}<span aria-hidden="true">→</span></button><output aria-live="polite"></output></form></div></div>`;
+    section.innerHTML = `<div class="cpa-article-comments__inner"><header><small>${words.eyebrow}</small><h2 id="articleCommentsTitle">${words.title}</h2><p>${words.intro}</p></header><div class="cpa-article-comments__layout"><section class="cpa-comment-list" aria-labelledby="publishedCommentsTitle"><div class="cpa-comment-list__heading"><h3 id="publishedCommentsTitle">${words.list}</h3><span data-comment-count>—</span></div><div class="cpa-comment-list__items" data-comment-list aria-live="polite"><p class="cpa-comment-state">${words.loading}</p></div></section><form class="cpa-comment-form"><label><span>${words.name}</span><input name="nickname" maxlength="24" autocomplete="nickname" placeholder="${words.visitor}"></label><label><span>${words.content}</span><textarea name="content" minlength="2" maxlength="500" rows="5" placeholder="${words.placeholder}" required></textarea></label><label class="cpa-comment-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p class="cpa-comment-note"><span aria-hidden="true">♡</span>${words.note}</p><button type="submit">${words.submit}<span aria-hidden="true">→</span></button><output aria-live="polite"></output></form></div></div>`;
     // Article content can contain source footers. Only the direct child is the
     // page footer; falling back to the final footer avoids mounting comments
     // inside a timeline or evidence section.
@@ -135,27 +164,31 @@
     }).catch(() => { count.textContent = "—"; list.innerHTML = `<p class="cpa-comment-state">${words.unavailable}</p>`; });
 
     const form = section.querySelector("form");
+    form.querySelector('[name="nickname"]').placeholder = {
+      "zh-Hant": "選填，留空顯示「訪客」", "zh-Hans": "选填，留空显示“访客”",
+      en: "Optional, defaults to Visitor", ja: "任意、空欄の場合は「訪問者」"
+    }[locale];
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const button = form.querySelector("button");
       const output = form.querySelector("output");
+      if (button.disabled) return;
       const data = new FormData(form);
+      const content = String(data.get("content") || "").trim();
+      if (content.length < 2 || content.length > 500) {
+        output.textContent = submissionMessage({status: 422}, locale);
+        output.dataset.state = "error";
+        return;
+      }
       button.disabled = true;
       output.textContent = words.submitting;
       try {
-        await request({ action: "comment", nickname: String(data.get("nickname") || "").trim(), content: String(data.get("content") || "").trim(), website: data.get("website"), title: item.title, url: item.url });
+        await request({ action: "comment", nickname: String(data.get("nickname") || "").trim() || words.visitor, content, website: data.get("website"), title: item.title, url: item.url });
         form.reset();
         output.textContent = words.success;
         output.dataset.state = "success";
       } catch (problem) {
-        const feedback = {
-          "zh-Hant": { invalid: "送審資料未通過檢查。請確認顯示名稱與留言內容。", limited: "送出太頻繁，請稍後再試。" },
-          "zh-Hans": { invalid: "送审资料未通过检查。请确认显示名称与留言内容。", limited: "提交太频繁，请稍后再试。" },
-          en: { invalid: "The submission did not pass validation. Check the display name and comment.", limited: "Too many submissions. Please wait and try again." },
-          ja: { invalid: "送信内容を確認できませんでした。表示名とコメントを見直してください。", limited: "送信回数が多すぎます。しばらくしてからお試しください。" },
-        }[locale];
-        output.textContent = problem.status === 429 ? feedback.limited
-          : [400, 422].includes(problem.status) ? feedback.invalid : words.error;
+        output.textContent = submissionMessage(problem, locale);
         output.dataset.state = "error";
       } finally { button.disabled = false; }
     });

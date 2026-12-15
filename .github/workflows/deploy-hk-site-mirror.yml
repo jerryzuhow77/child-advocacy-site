@@ -207,8 +207,6 @@ jobs:
             mv "$staging" "$release"
           fi
           rm -f "$ARCHIVE"
-          ln -sfn "$release" "$base/current.next"
-          mv -Tf "$base/current.next" "$base/current"
           REMOTE
 
       - name: Install isolated nginx mirror route
@@ -529,6 +527,21 @@ jobs:
             "$base/child-advocacy-site/api/public/view-count" | python3 -c 'import sys,json; r=json.load(sys.stdin); assert isinstance(r.get("comments"),list) and "viewCount" in r; print("Article read OK")'
           curl --fail --silent --show-error --max-time 20 \
             "$base/child-advocacy-site/api/views?page=homepage-all-languages-v1&increment=0" | python3 -c 'import sys,json; assert int(json.load(sys.stdin)["count"])>=0; print("Historical read OK")'
+
+      - name: Activate mirror only after both interaction services respond
+        shell: bash
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" "sudo RELEASE_SHA='$RELEASE_SHA' bash -s" <<'REMOTE'
+          set -Eeuo pipefail
+          base=/srv/child-advocacy-site
+          release="$base/releases/$RELEASE_SHA"
+          test -s "$release/child-advocacy-site/index.html"
+          ln -sfn "$release" "$base/current.next"
+          mv -Tf "$base/current.next" "$base/current"
+          REMOTE
 
       - name: Verify Hong Kong mirror
         shell: bash

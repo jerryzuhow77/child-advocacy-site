@@ -3,7 +3,7 @@
 if(window.__cpaMobileNavViews)return;
 window.__cpaMobileNavViews=true;
 
-var DEFAULT_ENDPOINT='https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views';
+var DEFAULT_ENDPOINT=(location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/views' : 'https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views');
 var SCRIPT_SOURCE=document.currentScript&&document.currentScript.src?document.currentScript.src:'';
 var css=`
 #cpa-mobile-bar{display:none}
@@ -212,6 +212,10 @@ async function sharedCount(element){
   var increment=true;
   try{if(sessionStorage.getItem(seen))increment=false;}catch(_){}
   var endpoint=config.endpoint.replace(/\/$/,'');
+  if (location.hostname === 'cn.globalprotectionwall.com') {
+    if (endpoint === 'https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views') endpoint = '/child-advocacy-site/api/views';
+    if (endpoint === 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count') endpoint = '/child-advocacy-site/api/public/view-count';
+  }
   var canonical=/\/api\/public\/view-count(?:$|\?)/.test(endpoint);
   var url=canonical?endpoint:endpoint+(endpoint.indexOf('?')>=0?'&':'?')+'page='+encodeURIComponent(name)+'&path='+encodeURIComponent(contentPath())+'&increment='+(increment?'1':'0');
   var controller=typeof AbortController==='function'?new AbortController():null;

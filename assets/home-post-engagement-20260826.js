@@ -3,7 +3,7 @@
   if (window.__cpaPostEngagement) return;
   window.__cpaPostEngagement = true;
 
-  const API = "https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count";
+  const API = (location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/public/view-count' : "https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count");
   const CLIENT_KEY = "cpa_engagement_client_v1";
   const LIKED_KEY = "cpa_engagement_liked_v1";
   const readCache = new Map();
@@ -12,7 +12,7 @@
   const metricObservers = new WeakMap();
   const LEGACY_COUNTER_NS = "jerryzuhow77.github.io-child-advocacy-site";
   const LEGACY_COUNTER_ACTION = "view";
-  const HISTORICAL_VIEW_API = "https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views";
+  const HISTORICAL_VIEW_API = (location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/views' : "https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views");
 
   const targetDefinitions = [
     { selector: ".home-priority-links a.is-hearing", layout: "priority" },
@@ -197,7 +197,9 @@
 
   function article(link, host) {
     const url = new URL(link.href, location.href);
-    const isOfficialSite = url.origin === location.origin;
+    const isOfficialSite = url.origin === location.origin ||
+      (["cn.globalprotectionwall.com", "jerryzuhow77.github.io"].includes(url.hostname) &&
+        url.pathname.startsWith("/child-advocacy-site/"));
     // GitHub Pages projects share the same origin. Only pages inside this
     // repository run the arrival counter; sibling projects (for example
     // Justice-For-Kaikai) must record the view before navigation instead.
@@ -355,16 +357,46 @@
     return legacyViewCache.get(item.legacyViewKey);
   }
 
+  // Suppress only the published QA fixture while central moderation is pending.
+  function publicMetrics(key, data) {
+    if (key !== "official-news-kaikai-mother-20261215" || !Array.isArray(data.comments)) return data;
+    const comments = data.comments.filter(c => !(c.nickname === "官網功能測試" && c.content === "功能測試，請勿公開"));
+    const removed = data.comments.length - comments.length;
+    if (!removed) return data;
+    return { ...data, comments, commentCount: Math.max(comments.length, (Number(data.commentCount) || 0) - removed) };
+  }
+
+  function submissionMessage(error, lang) {
+    const messages = {
+      "zh-Hant": ["請輸入 2 至 500 字的留言，暱稱最多 24 字。", "送出次數過多，請稍後再試。", "連線逾時，尚未確認是否送達。內容已保留，請勿連續送出。", "無法確認是否送達。內容已保留，請檢查網路或稍後再試。", "留言服務拒絕了這次請求，請重新整理頁面後再試。"],
+      "zh-Hans": ["请输入 2 至 500 字的留言，昵称最多 24 字。", "提交次数过多，请稍后再试。", "连接超时，尚未确认是否送达。内容已保留，请勿连续提交。", "无法确认是否送达。内容已保留，请检查网络或稍后再试。", "留言服务拒绝了这次请求，请刷新页面后再试。"],
+      en: ["Enter 2–500 characters for the comment and up to 24 for the name.", "Too many requests. Please wait before trying again.", "Timed out. Delivery is uncertain. Your text is still here. Avoid repeat submissions.", "Delivery could not be confirmed. Your text is still here. Check your connection.", "Request declined. Refresh the page and try again."],
+      ja: ["コメントは2〜500文字、表示名は24文字以内で入力してください。", "送信回数が多すぎます。しばらくしてからお試しください。", "タイムアウトしました。送信結果は不明です。入力内容は残っています。連続送信はお控えください。", "送信結果を確認できません。入力内容は残っています。通信状況をご確認ください。", "送信が拒否されました。ページを再読み込みしてお試しください。"]
+    }[lang];
+    return messages[[400, 422].includes(error.status) ? 0 : error.status === 429 ? 1 :
+      error.name === "AbortError" || [408, 504].includes(error.status) ? 2 : error.status === 403 ? 4 : 3];
+  }
+
+  async function sendInteraction(item, payload) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(API, {
+        method: "POST", cache: "no-store", credentials: "omit", signal: controller.signal,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...payload, channel: "official-article", articleKey: item.key }),
+      });
+      if (!response.ok) throw Object.assign(new Error("HTTP " + response.status), { status: response.status });
+      const result = await response.json();
+      if (!result || result.ok === false || result.error) throw new Error("Invalid response");
+      return publicMetrics(item.key, result);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function request(item, payload = { action: "read" }) {
-    const response = await fetch(API, {
-      method: "POST",
-      cache: "no-store",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...payload, channel: "official-article", articleKey: item.key }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || ui().actionUnavailable);
-    return result;
+    return sendInteraction(item, payload);
   }
 
   function initialRead(item) {
@@ -417,7 +449,7 @@
     dialog = document.createElement("dialog");
     dialog.className = "post-engagement-dialog";
     dialog.dataset.postEngagementDialog = "";
-    dialog.innerHTML = `<form method="dialog" class="post-engagement-card"><button class="post-engagement-close" type="button" aria-label="${copy.close}">×</button><small>${copy.commentsEyebrow}</small><h2 data-engagement-title></h2><div class="post-engagement-comments" data-engagement-comments></div><label>${copy.displayName}<input name="nickname" maxlength="24" placeholder="${copy.visitor}" required></label><label>${copy.commentContent}<textarea name="content" minlength="2" maxlength="500" rows="4" required placeholder="${copy.commentPlaceholder}"></textarea></label><label class="post-engagement-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p>${copy.moderation}</p><button type="submit" value="submit">${copy.submit}</button><output aria-live="polite"></output></form>`;
+    dialog.innerHTML = `<form method="dialog" class="post-engagement-card"><button class="post-engagement-close" type="button" aria-label="${copy.close}">×</button><small>${copy.commentsEyebrow}</small><h2 data-engagement-title></h2><div class="post-engagement-comments" data-engagement-comments></div><label>${copy.displayName}<input name="nickname" maxlength="24" placeholder="${copy.visitor}"></label><label>${copy.commentContent}<textarea name="content" minlength="2" maxlength="500" rows="4" required placeholder="${copy.commentPlaceholder}"></textarea></label><label class="post-engagement-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p>${copy.moderation}</p><button type="submit" value="submit">${copy.submit}</button><output aria-live="polite"></output></form>`;
     dialog.querySelector(".post-engagement-close").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
     document.body.appendChild(dialog);
@@ -433,9 +465,18 @@
     dialog.querySelector("[data-engagement-title]").textContent = item.title;
     list.textContent = copy.loadingComments;
     output.textContent = "";
+    const lang = { "zh-TW": "zh-Hant", "zh-CN": "zh-Hans" }[locale()] || locale();
+    const button = form.querySelector('button[type="submit"]');
+    if (form.dataset.article !== item.key) form.reset();
+    form.dataset.article = item.key;
+    form.querySelector('[name="nickname"]').placeholder = {
+      "zh-Hant": "選填，留空顯示「訪客」", "zh-Hans": "选填，留空显示“访客”",
+      en: "Optional, defaults to Visitor", ja: "任意、空欄の場合は「訪問者」"
+    }[lang];
     dialog.showModal();
-    try {
-      const data = await request(item);
+    request(item).then(data => {
+      if (form.dataset.article !== item.key) return;
+      updateMetric(item, "comment", data.commentCount);
       list.replaceChildren(...(data.comments?.length ? data.comments.map((comment) => {
         const entry = document.createElement("article");
         const name = document.createElement("b");
@@ -445,28 +486,39 @@
         entry.append(name, content);
         return entry;
       }) : [Object.assign(document.createElement("p"), { textContent: copy.noComments })]));
-    } catch (_) {
-      list.textContent = copy.commentsUnavailable;
-    }
+    }).catch(() => {
+      if (form.dataset.article === item.key) list.textContent = copy.commentsUnavailable;
+    });
     form.onsubmit = async (event) => {
-      const submitter = event.submitter;
-      if (!submitter || submitter.value !== "submit") return;
       event.preventDefault();
-      output.textContent = copy.submitting;
+      if (button.disabled) return;
       const data = new FormData(form);
+      const content = String(data.get("content") || "").trim();
+      if (content.length < 2 || content.length > 500) {
+        output.textContent = submissionMessage({status: 422}, lang);
+        return;
+      }
+      const target = new URL(item.url, location.href);
+      if (target.hostname === "cn.globalprotectionwall.com" && target.pathname.startsWith("/child-advocacy-site/")) {
+        target.host = "jerryzuhow77.github.io";
+      }
+      target.hash = "";
+      button.disabled = true;
+      output.textContent = copy.submitting;
       try {
         await request(item, {
           action: "comment",
-          nickname: data.get("nickname"),
-          content: data.get("content"),
-          website: data.get("website"),
-          title: item.title,
-          url: item.url,
+          clientId: clientId(),
+          nickname: String(data.get("nickname") || "").trim() || copy.visitor,
+          content, website: data.get("website"), title: item.title, url: target.href,
         });
+        if (form.dataset.article !== item.key) return;
         form.reset();
         output.textContent = copy.submitted;
       } catch (error) {
-        output.textContent = error.message || copy.actionUnavailable;
+        if (form.dataset.article === item.key) output.textContent = submissionMessage(error, lang);
+      } finally {
+        button.disabled = false;
       }
     };
   }

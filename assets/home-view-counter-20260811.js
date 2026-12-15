@@ -7,8 +7,8 @@
   if (window.__cpaHomeViewCounterWorker) return;
   window.__cpaHomeViewCounterWorker = true;
 
-  const DEFAULT_ENDPOINT = 'https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views';
-  const ENGAGEMENT_ENDPOINT = 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count';
+  const DEFAULT_ENDPOINT = (location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/views' : 'https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views');
+  const ENGAGEMENT_ENDPOINT = (location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/public/view-count' : 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count');
   const CLIENT_KEY = 'cpa_engagement_client_v1';
   /*
    * IMPORTANT: homepage-all-languages-v1 is the original production KV key.
@@ -160,7 +160,11 @@
   }
 
   async function fetchCount(key, increment) {
-    const base = endpoint().replace(/\/$/, '');
+    let base = endpoint().replace(/\/$/, '');
+    if (location.hostname === 'cn.globalprotectionwall.com') {
+      if (base === 'https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views') base = '/child-advocacy-site/api/views';
+      if (base === 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count') base = '/child-advocacy-site/api/public/view-count';
+    }
     const canonical = /\/api\/public\/view-count(?:$|\?)/.test(base);
     // A unique read URL prevents intermediary/CDN caches from returning a
     // previous total even when the browser requests no-store.

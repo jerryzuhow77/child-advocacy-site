@@ -1144,7 +1144,7 @@ document.addEventListener('DOMContentLoaded',initGlobalMemorialBanner);
     const cacheKey = `${key}:${readOnly ? 'r' : 'i'}`;
     if (readOnly && readCache.has(cacheKey)) return readCache.get(cacheKey);
 
-    const task = fetch('https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count', {
+    const task = fetch((location.hostname === 'cn.globalprotectionwall.com' ? '/child-advocacy-site/api/public/view-count' : 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count'), {
       method: 'POST',
       mode: 'cors',
       cache: 'no-store',
