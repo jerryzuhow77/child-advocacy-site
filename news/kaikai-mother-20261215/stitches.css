@@ -160,3 +160,39 @@ html.cpa-four-language-toolbar-active body.interview-edition{padding-top:env(saf
  body.interview-edition #cpa-four-language-toolbar .cpa-four-language-brand>span{font-size:20px}
 }
 .folio:lang(zh-Hans) :is(.news-body,.cover h2,.mast){font-family:InkSC,'Songti SC','Noto Serif CJK SC',serif}
+
+/* The alliance's message sits outside both newspaper articles. */
+.folio .solidarity{position:relative;isolation:isolate;text-align:center;margin:11cqw 5.5cqw 7cqw;padding:0 4cqw 8cqw;background:radial-gradient(ellipse at 50% 5%,#fff9e9,transparent 84%),linear-gradient(152deg,#f8dfbf,#ffead6 48%,#fadacd);border-radius:6cqw 1.4cqw 6cqw 1.4cqw;outline:1px dashed #c68762;outline-offset:-8px}
+.folio .letter-art{position:relative;display:grid;place-items:center;height:24cqw;margin:0 -2cqw}
+.folio .letter-art .illus{--w:29cqw;position:relative;top:-6.5cqw;transform:rotate(-5deg)}
+.folio .letter-art .thread{position:absolute;top:40%;left:0;width:100%;height:7cqw;z-index:-1}
+.folio .solidarity h2{font:normal clamp(26px,8.2cqw,53px)/1.37 var(--hand);-webkit-text-stroke:.025em;letter-spacing:.01em;color:#99331f;margin:0;text-wrap:balance}
+.folio .solidarity p{font:normal clamp(18px,5.5cqw,32px)/1.6 var(--hand);color:#57331f;letter-spacing:.01em;text-align:center;margin:1.5cqw auto 5cqw;text-wrap:balance}
+.folio .signed{display:flex;align-items:center;justify-content:center;gap:2.7cqw;font:600 clamp(13px,3.5cqw,18px)/1.45 var(--sans);color:#77503a;letter-spacing:.09em}
+.folio .signed:before,.folio .signed:after{content:"";width:6cqw;border-top:1px solid #c69162}
+.folio .solidarity:is(:lang(en),:lang(ja)) h2{font:700 clamp(20px,6cqw,39px)/1.3 Georgia,'Noto Serif CJK JP',serif}
+.folio .solidarity:is(:lang(en),:lang(ja)) p{font:400 clamp(17px,4.45cqw,26px)/1.65 Georgia,'Noto Serif CJK JP',serif;max-width:25em}
+.folio .signed:lang(en){letter-spacing:0}
+.folio .credits{margin:0 7cqw;padding:2cqw 0 6cqw}
+.folio .credits h2{font:700 clamp(21px,5.25cqw,31px)/1.5 Georgia,'Songti TC',serif;color:#78341f;text-align:left;margin:0 0 1.6cqw}
+.folio .credit-line{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;padding-bottom:3.5cqw;border-bottom:1px solid #c6a181;color:#553629;font:500 clamp(15px,3.65cqw,20px)/1.55 var(--sans)}
+.folio .credit-line time{font-size:.92em;color:#775642}
+.folio .news-link{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1cqw 3cqw;color:#4a2e1e;padding:3.6cqw 0;border-bottom:1px dashed #c69f7c}
+.folio #interviews .edition{color:#92422d;font:600 clamp(14px,3.3cqw,18px)/1.5 var(--sans);letter-spacing:.04em}
+.folio #interviews .link-title{grid-column:1;font:600 clamp(17px,4.25cqw,23px)/1.58 Georgia,serif;font-family:inherit;letter-spacing:0;color:#4d2b1f;text-wrap:pretty}
+.folio #interviews .outbound{grid-area:1/2/3/3;font:500 23px/1 var(--sans);color:#9c402b}
+.folio .news-link:hover .link-title,.folio .news-link:focus-visible .link-title{text-decoration:underline;text-underline-offset:.22em}
+.letter #translation{padding:0 0 20px;color:#583420}
+.letter #translation summary{padding:16px 12px;border:1px solid #cbac89;border-radius:16px 4px;background:#fbe8d0;cursor:pointer;color:#772c1a;font-size:clamp(16px,4vw,21px)}
+.letter #translation .story-intro{border-top:0}
+.letter .source{border-top:0;gap:16px;justify-content:space-between;padding:10px 0 14px}
+.letter .source a{padding:8px 0}
+@media(max-width:460px){.letter{width:100%;padding-inline:7%}}
+
+.folio #interviews .credit-line span{font:inherit;letter-spacing:0;color:inherit}
+@font-face{font-family:Wen;src:url(data:font/woff2;base64,d09GMgABAAAAAAXIABEAAAAACYAAAAVxAAFUewAAAAAAAAAAAAAAAAAAAAAAAAAAGV4aFhw8BmAAPBEICohQhy0BNgIkAwgLCAAEIAWDWgcgDAcXJBgIG68HyB4FbltzQqgzV/VPCt8RZEudPfcKbQQbKtDYTmkEHg4MgQHICJiFVYBCo///37m6L9Y2qRlerMVMAoERR0yy6+mK4aMiHXLO/K3b3wiR7O4BfLBZFhQG6A0dM71bhk2j1Ceyu0WnbjiLBhxwAkbEB41woA+MvwyvfMi7dKMA6kCZEfGyur2haV1dx2cbuuW2dqDuh7pbwbq761rA2mNowuCA1Ybba2jHgte0pncuCqCEIHcLaqj4QDIBbEPCgGAY7wNNcRKQ25wiFixLEwOIAcSADwIQgOINOIfLpVvxGVRAesVqAOzjj+IEEQkCSIkEzK17zqFzOUibY0vX4Z1vPgDlOnI7nFBc0ynzYjBMsFQyhkMon+AHqyEEA+PDaMiYnSXbN0JcDrVGVQB8kCpQB/EG4ofDLHunCnwn06ujPerWrBQgz+2xz5hsNnYWZMOc4Uy5g909ydhFbmoP+c0+xFeL3K5TiBeiXBAfM00Lk3NgXiJXYghQfGVZofZiypi33rI5OJgC2dXBzk7an4ncDL93r1Bn37WPX6yeFrZ/NWl4XjXHruAOO7oM+zjCYZpeNSR9khYABizgq8sCn3Hc8rsPhck9Fy6csZvOoSHeuOjQqucnTlt30gLkqak5t+eOoSrew9h37eqn2a8EWrBO09dRVafZTbtu3bLZdl/2m+Zbt2+HbDjw3PO247jPV5D3dE64JybObYHsoAXm2Hl2EmKBCw/u4B8HzmwSEV/96NEC4gWf7bd9tkZcEkNnZhB/tmrZ8ePbx8aMtAAvEW1zG5zmNr+aP7q46DxPC9shTxkOuJ2OWslPW++JidSxdy8u08/edzhu6++absPUpg6Lw3GkzVpICYgi5/2ze3NTViSRoEPjzn9v7nrHZSJHTuFY5PaY0+njHasi1BLnqfGY2ouXVmg/YUwFWcmDxiu3LzEyS3YQbv7lOyRT1Glk+FraeVQ+RJhf/6uQoLUmhqx1/qKZ0r4wh/9rqlCV76jdofniiguBE3LpTrem9ObPNZrmgl4fLlbZ+FQ3a8Wa0nVpfGbzx4qCP+Q5RcNBnWUXWMx5QSb3ztNqY4K8My/pZ1TSDKNfkWUFqL+CpGkCJ1Ty/3wmu86MqTU1teEl9RTufvMnnfLT+mO5qhtLd0hZ3lRzVn3BNetZZa1nQPy5el9GKSMvta6oVFRZzxU8zOzS1UmkA0HDP8ru91bJSXWEhZBS+NldRpJZld7DqjXM/gObPiBxKy2hRiNdyyof5Lmf1WwmJZIvFDSZ5oW5uLqXMmkEUqMXvxtFJUXHJSgVxsCmbiI7tUxaKS65ilNa6Ubn0QX2g4SCX3xe0eqsr8cxafO5bprcnIbLpLIlDrlse6F7rsfImlNsowJFFZnj3XJd0/i3GOpek0iwGn9etYxQMPti+lYHn9whlTMsJR2b1KV7ZbhWbutRSUki35eLjrbhZRFkictERGezg6ZImi0qyD/L8FQO4uXphgkACCCOI0/rOiZXqpL+l+L4T/Dx6gDAZ8vB1pf0629b+4kSAFUYQIBy/fW3tC49oAcDKh1j1P7ogYUHBJQqVvATDYdgczJCNUta6WUZfNfkUsTVXilG6aYUl8IhJQRFKyU5J+XnFL/UQKYOnYZ0a9KgUS+LCGEiRAkjW4N1ikVq5OK24tRpV2i1JhZlkLIOzeqsJfen69OrUYduPSz8FtvXq1OPBKFCNWjqfb7PGiHW6tAmVKtBDQaEKko1WxBb+mNl8t8e9xgqDAT4Sp9Wq3ULFyJSpDCJSJ9WArHoEozr36KbRYar1V1yXJMO7SybNmcjN85RVsSJsPmC3rx7mPgYog/o77Uc/4knC6//HbWexE9CRmilHA==) format("woff2");font-display:swap;unicode-range:U+59B3,U+5B64}
+
+/* Keep the source links available during loading and without scripts. */
+.letter .reference,.letter .story-intro p{display:none}
+html:is([lang="zh-Hans"],[lang="zh-Hant"]) .letter > :not(.source,#interviews){display:none}
+html:is([lang="zh-Hans"],[lang="zh-Hant"]) .folio a[href="#chapters"]{display:none}
