@@ -27,7 +27,7 @@
   const byDate = (a, b) => b.dataset.dailyDate.localeCompare(a.dataset.dailyDate);
   const cardDate = card => card.dataset.dailyDate || card.querySelector('time')?.dateTime || '';
   const isPinnedNotes = card => card.querySelector('a[href*="chen-shangjie-appeal-issues-20261115"]') !== null;
-  const priority = card => card.hasAttribute('data-mother-letter') ? 2 : Number(isPinnedNotes(card));
+  const priority = card => Number(isPinnedNotes(card));
   const orderLatest = (a, b) => priority(b) - priority(a) ||
     cardDate(b).localeCompare(cardDate(a));
   const update = () => {
