@@ -17,7 +17,7 @@
     entry.dataset.motherLetter = '';
     entry.dataset.dailyDate = '2026-12-15';
     entry.innerHTML = '<a><span class="cpa-latest-cover" aria-hidden="true"><img width="1536" height="1024" loading="lazy" decoding="async" alt=""></span><span class="cpa-latest-copy"><time datetime="2026-12-15">2026.12.15</time><strong></strong></span></a>';
-    entry.querySelector('a').href = '/child-advocacy-site/news/kaikai-mother-20261215/' + (language === 'zh-Hant' ? '' : language + '/');
+    entry.querySelector('a').href = language === 'zh-Hans'\n      ? 'https://cn.globalprotectionwall.com/child-advocacy-site/news/kaikai-mother-20261215/zh-Hans/'\n      : '/child-advocacy-site/news/kaikai-mother-20261215/' + (language === 'zh-Hant' ? '' : language + '/');
     entry.querySelector('img').src = '/child-advocacy-site/assets/images/kaikai-mother-20261215.webp?v=a955e8b';
     entry.querySelector('strong').textContent = titles[language];
     latest.prepend(entry);
