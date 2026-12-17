@@ -194,6 +194,37 @@ def structural_signature(fragment: str) -> dict[str, object]:
     return {"tags": tags, "ids": ids, "sources": sources}
 
 
+NEWS_HELP_RE = re.compile(r'<section class="news-shell news-help".*?</section>', re.I | re.S)
+
+
+def news_signature(fragment: str, heading: str, links: list[str]) -> dict[str, object] | None:
+    # Only the regional help panel is localized. Validate its links before
+    # comparing the rest of the page, including all external article sources.
+    panels = list(NEWS_HELP_RE.finditer(fragment))
+    if len(panels) != 1:
+        return None
+    panel = panels[0]
+    html = panel.group(0)
+    if (f'aria-labelledby="{heading}"' not in html.split(">", 1)[0]
+            or f'<h2 id="{heading}">' not in html
+            or re.findall(r'\bhref\s*=\s*["\x27]([^"\x27]*)', html, re.I) != links):
+        return None
+    return {
+        "panel": structural_signature(html.replace(f'id="{heading}"', 'id="regionalHelpTitle"', 1)
+                                      .replace(links[1], "#regional-help", 1)),
+        "main": structural_signature(fragment[:panel.start()] + fragment[panel.end():]),
+    }
+
+
+def matching_structure(route: str, source: str, target: str) -> bool:
+    if route != "news/":
+        return structural_signature(source) == structural_signature(target)
+    tw = news_signature(source, "taiwanHelpTitle", ["tel:113", "https://ecare.mohw.gov.tw/", "tel:110"])
+    hk = news_signature(target, "hongKongHelpTitle",
+                        ["tel:+85223432255", "https://www.swd.gov.hk/tc/department/", "tel:999"])
+    return tw is not None and tw == hk
+
+
 def synchronize(check_only: bool) -> int:
     manifest = json.loads((ROOT / "data/four-language-routes.json").read_text(encoding="utf-8"))
     pairs: list[tuple[str, Path, Path, str]] = []
@@ -237,7 +268,7 @@ def synchronize(check_only: bool) -> int:
                         continue
                 errors.append(f"{route}: missing main element")
                 continue
-            if structural_signature(source_main.group(0)) != structural_signature(target_main.group(0)):
+            if not matching_structure(route, source_main.group(0), target_main.group(0)):
                 errors.append(f"{route}: zh-Hans main content is not structurally complete")
             if route in KAIKAI_ROUTES and "剀剀" in target_text:
                 errors.append(f"{route}: mixed Simplified proper name 剀剀 remains; use 凯凯")
@@ -305,13 +336,13 @@ def synchronize(check_only: bool) -> int:
         # Chinese news hub. Preserve that localized section while synchronizing the
         # shared news layout and article listing.
         if route == "news/":
-            target_help = re.search(r'<section class="news-shell news-help".*?</section>', target_main.group(0), re.I | re.S)
-            converted_help = re.search(r'<section class="news-shell news-help".*?</section>', converted_main, re.I | re.S)
+            target_help = NEWS_HELP_RE.search(target_main.group(0))
+            converted_help = NEWS_HELP_RE.search(converted_main)
             if target_help and converted_help:
                 converted_main = converted_main[:converted_help.start()] + target_help.group(0) + converted_main[converted_help.end():]
         target_fragment = target_main.group(0)
         if re.match(r'<main\b[^>]*\bdata-cpa-reviewed-translation="zh-Hans"', target_fragment, re.I):
-            if structural_signature(source_main.group(0)) != structural_signature(target_fragment):
+            if not matching_structure(route, source_main.group(0), target_fragment):
                 errors.append(f"{route}: reviewed zh-Hans translation needs the same sections and sources as zh-Hant")
                 continue
             converted_main = target_fragment
