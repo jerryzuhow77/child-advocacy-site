@@ -16,7 +16,10 @@
     ja:['読み込み中','動画を読み込めません。再生ボタンで再試行できます。','ストリーミングに戻る']
   };
   const words = () => labels[document.documentElement.lang] || labels[lang] || labels['zh-Hant'];
-  const playlist = new URL('film.m3u8',base).href;
+  // The two Chinese homepages share this player. Keep both playback modes on the same edition.
+  const simplified = lang === 'zh-Hans';
+  const mediaBase = simplified ? new URL('zh-Hans/media/',base) : base;
+  const playlist = new URL('film.m3u8',mediaBase).href;
   const backup = new URLSearchParams(location.search).get('play') === 'full';
   const alt = document.querySelector('a[data-film-alternate]');
   if (backup && alt) {
@@ -44,11 +47,11 @@
     if(hls) { hls.destroy(); hls=null; }
     progress(words()[0]);
     try {
-      const names=['init.mp4',...Array.from({length:25},(_,i)=>'film'+String(i).padStart(2,'0')+'.m4s')];
+      const names=['init.mp4',...Array.from({length:simplified ? 27 : 25},(_,i)=>'film'+String(i).padStart(2,'0')+'.m4s')];
       const parts=[];
       for(let i=0;i<names.length;i+=4) {
         const group=await Promise.all(names.slice(i,i+4).map(async name=>{
-          const response=await fetch(new URL(name,base));
+          const response=await fetch(new URL(name,mediaBase));
           if(!response.ok)throw Error('media');
           return response.arrayBuffer();
         }));
