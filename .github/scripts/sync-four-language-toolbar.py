@@ -25,6 +25,20 @@ TOOLBAR_JS_ROUTE_SUFFIXES = {
     "hearing-records/prison-watch/kaikai-final-chapter/": "scroll-with-page-20261113-1",
 }
 TOOLBAR_CSS_ROUTE_SUFFIXES = {
+    # These editions were published with an immutable pre-fix mobile stylesheet.
+    "features/news/child-protection-morning-brief-20261115/": "mobile-20261218",
+    "features/social-observation/chen-hearing-response-20261116/": "mobile-20261218",
+    "features/social-observation/child-protection-not-responsibility-cutting-20261117/": "mobile-20261218",
+    "features/social-observation/courtroom-debate-12-signals-20261112/": "mobile-20261218",
+    "news/charis-refund-mediation-20261217/": "mobile-20261218",
+    "news/child-protection-hearing-procedure-20261215/": "mobile-20261218",
+    "news/child-protection-network-20261127/": "mobile-20261218",
+    "news/child-work-screening-20261218/": "mobile-20261218",
+    "news/kau-kuan-child-rights-exhibition-20261120/": "mobile-20261218",
+    "news/liu-sisters-january-hearings-20261215/": "mobile-20261218",
+    "news/residential-care-savings-safeguards-20261214/": "mobile-20261218",
+    "news/taitung-school-notification-20261216/": "mobile-20261218",
+    "news/weekly-child-protection-roundup-20261109-1115/": "mobile-20261218",
     "hearing-records/prison-watch/kaikai-final-chapter/": "scroll-with-page-20261113-1",
 }
 COMMENT_VERSION = "20260905-comment-key-3"
