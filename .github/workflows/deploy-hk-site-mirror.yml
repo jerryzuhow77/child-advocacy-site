@@ -33,6 +33,7 @@ jobs:
           python3 -m pip install --quiet PyYAML
           python3 scripts/test-hk-nginx-isolation.py
           node scripts/test-article-comment-routing.mjs
+          node scripts/test-hk-article-relay.mjs
 
       - name: Build public mirror package
         shell: bash
@@ -225,6 +226,9 @@ jobs:
               if root.exists():
                   candidates.extend(path for path in root.iterdir() if path.is_file() or path.is_symlink())
 
+          # Only process live files, excluding editor copies/archives under conf.d.
+          candidates = [p for p in candidates if p.parent.name != 'conf.d' or p.suffix == '.conf']
+
           def server_name_position(body):
               for match in re.finditer(r"(?m)^\s*server_name\s+([^;]+);", body):
                   if domain in match.group(1).split():
@@ -279,8 +283,7 @@ jobs:
           )
           target, text, domain_pos, server_start, server_end = selected
           print("Selected mirror host:",target.name)
-          if not is_tls_site(text[server_start:server_end+1]):
-              print("::warning::No direct 443 vhost found for mirror. Checking existing upstream.")
+
 
           def remove_location_blocks(body, declaration):
               pattern = re.compile(r"(?m)^[ \t]*" + re.escape(declaration) + r"[ \t]*\{")
@@ -454,24 +457,48 @@ jobs:
               }
 
           """
-          # Preserve the legacy URI for earlier edge versions, while giving
-          # first-party article traffic an exact route outside the static tree.
+          # The CN mirror may only listen on port 80. The TLS wall is an
+          # independent virtual host, sometimes in the same physical file.
           article_start = snippet.index("    location = /api/public/official-article-interaction {")
           article_end = snippet.index("    location = /child-advocacy-site/api/views {")
-          snippet += snippet[article_start:article_end].replace(
-              "/api/public/official-article-interaction", "/child-advocacy-site/api/public/view-count", 1)
-          # Keep backups outside conf.d / sites-enabled: nginx must never load them.
+          article = snippet[article_start:article_end]
+          legacy = article.replace("/api/public/official-article-interaction", "/child-advocacy-site/api/public/view-count", 1)
+          snippet = snippet[:article_start] + legacy + snippet[article_end:]
+          server_block = server_block[:insert_at] + snippet + server_block[insert_at:]
+          edits = {target: text[:server_start] + server_block + text[server_end + 1:]}
+          tls_hosts = []
+          for path in sorted(set(p.resolve() for p in candidates)):
+              body = edits.get(path) if path in edits else path.read_text()
+              for m in re.finditer(r"(?m)^\s*server_name\s+([^;]+);", structure(body)):
+                  names = m.group(1).split()
+                  if 'wall.globalprotectionwall.com' not in names and domain not in names:
+                      continue
+                  a,b = server_block_bounds(body,m.start())
+                  if is_tls_site(body[a:b+1]):
+                      tls_hosts.append(('wall.globalprotectionwall.com' in names,path,a,b,body))
+          if not tls_hosts:
+              raise SystemExit('Missing HTTPS wall vhost')
+          wall, tls_path, a,b,body = max(tls_hosts,key=lambda v:v[0])
+          print("Selected article TLS host:", "wall" if wall else "cn")
+          article_decl = 'location = /api/public/official-article-interaction'
+          block = remove_location_blocks(body[a:b+1],article_decl)
+          # Retain every other route, including the existing /api/ and admin handlers.
+          pos = block.rfind("}")
+          edits[tls_path] = body[:a] + block[:pos] + "\n" + article + block[pos:] + body[b+1:]
           backup_dir = Path("/var/backups/child-advocacy-nginx")
           backup_dir.mkdir(parents=True, exist_ok=True)
-          backup = backup_dir / (target.name + ".bak-" + str(time.time_ns()))
-          shutil.copy2(target, backup)
-          server_block = server_block[:insert_at] + snippet + server_block[insert_at:]
-          target.write_text(text[:server_start] + server_block + text[server_end + 1:])
+          backups = {}
           try:
+              for path,updated in edits.items():
+                  backup = backup_dir / (path.name + ".bak-" + str(time.time_ns()))
+                  shutil.copy2(path,backup)
+                  backups[path]=backup
+                  path.write_text(updated)
               subprocess.run(["nginx", "-t"], check=True)
               subprocess.run(["systemctl", "reload", "nginx"], check=True)
           except Exception:
-              shutil.copy2(backup, target)
+              for path,backup in backups.items():
+                  shutil.copy2(backup,path)
               subprocess.run(["nginx", "-t"], check=True)
               subprocess.run(["systemctl", "reload", "nginx"], check=True)
               raise
@@ -521,22 +548,13 @@ jobs:
           set -Eeuo pipefail
           ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'bash -s' <<'REMOTE'
           set -Eeuo pipefail
-          base=https://cn.globalprotectionwall.com
           result="$(mktemp)"
           trap 'rm -f "$result"' EXIT
-          read_article() {
-            curl -ksS --resolve cn.globalprotectionwall.com:443:127.0.0.1 --max-time 20 -D - -o "$result" \
-              -H "Origin: $base" -H 'Content-Type: application/json' \
-              --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
-              "$base/$1" | grep -iE '^(HTTP/|x-hk-article-|content-type:|server:)'
-            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
-          }
-          if ! read_article api/public/official-article-interaction; then
-            # Limit diagnostics to the two site hostnames and our exact routes.
-            sudo nginx -T 2>/dev/null | grep -E '^[[:space:]]*(server_name [^;]*(cn|wall)\.globalprotectionwall\.com|listen [^;]*443|location = /(child-advocacy-site/api/public/view-count|api/public/official-article-interaction))' | sed -E 's/[0-9.]+:443/:443/g' || true
-            echo "::warning::HK origin article check failed. Keep the public verification below."
-            read_article child-advocacy-site/api/public/view-count || echo "::warning::Legacy origin route unavailable"
-          fi
+          curl -sS --resolve wall.globalprotectionwall.com:443:127.0.0.1 --max-time 22 -D - -o "$result" \
+            -H 'Origin: https://cn.globalprotectionwall.com' -H 'Content-Type: application/json' \
+            --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
+            "https://wall.globalprotectionwall.com/api/public/official-article-interaction" | grep -iE '^(HTTP/|x-hk-article-|content-type:)'
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
           REMOTE
 
       - name: Verify Hong Kong wall

@@ -67,3 +67,33 @@ with tempfile.TemporaryDirectory() as temp:
             raise AssertionError('Expected validation failure')
     assert target.read_text() == before
 print('PASS: Python syntax, root/API/vhost/exact/prefix/regex isolation, quoted braces, repeated application and rollback')
+
+# Production uses a shared port 80 and a separate TLS wall server.
+for combined in [True,False]:
+    with tempfile.TemporaryDirectory() as temp:
+        root=Path(temp)
+        enabled=root/'enabled'
+        enabled.mkdir()
+        cn=enabled/'site'
+        tls=cn if combined else enabled/'wall'
+        plain='server {\n    listen 80;\n    server_name cn.globalprotectionwall.com wall.globalprotectionwall.com;\n    location = /api/public/official-article-interaction { return 404; }\n}\n'
+        https='server {\n    listen 443 ssl;\n    listen [::]:443 ssl;\n    server_name wall.globalprotectionwall.com;\n'+protected+'}\n'
+        cn.write_text(plain)
+        tls.write_text((plain if combined else '')+https)
+        test_code=code.replace('/etc/nginx/sites-enabled',str(enabled)).replace('/etc/nginx/conf.d',str(root/'conf.d')).replace('/var/backups/child-advocacy-nginx',str(root/'backup'))
+        for _ in range(2):
+            with patch('subprocess.run'):
+                exec(compile(test_code,'remote-nginx','exec'),{})
+            before_tls=cn.read_text().split('listen 443 ssl;')[0]
+            assert 'location = /api/public/official-article-interaction' not in before_tls
+            after_tls=tls.read_text().split('listen 443 ssl;')[1]
+            assert after_tls.count('location = /api/public/official-article-interaction {')==1
+            assert protected in after_tls
+            assert 'proxy_ssl_verify on;' in after_tls
+        saved={p:p.read_text() for p in (cn,tls)}
+        with patch('subprocess.run',side_effect=[subprocess.CalledProcessError(1,'nginx'),None,None]):
+            try: exec(compile(test_code,'remote-nginx','exec'),{})
+            except subprocess.CalledProcessError: pass
+            else: raise AssertionError('Rollback not reached')
+        assert all(p.read_text()==data for p,data in saved.items())
+print('PASS: shared HTTP host plus independent wall TLS in one and two files')
