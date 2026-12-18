@@ -8,8 +8,15 @@ const dates = source => [...source.matchAll(/data-date="([^"]+)"/g)].map(m => m[
 const original = read('index.html');
 for (const locale of ['en', 'ja']) {
   const source = read(`${locale}/index.html`);
-  assert.match(source, new RegExp(`<html lang="${locale}"`));
-  assert.deepEqual(ids(source), ids(original), `${locale}: a homepage section was omitted or reordered`);
+  assert.match(source, new RegExp(`<html\\b[^>]*\\slang="${locale}"`));
+  // The Chinese editions also mount the local hearing video and an archived
+  // notice. The latest grid is positioned earlier in English and Japanese.
+  const shared = ids(original).filter(id => !['court-hearing-home-20270108', 'previous-hearing-notice', 'home-latest-25-20261118'].includes(id));
+  for (const home of [source, original]) {
+    assert.equal(ids(home).filter(id => id === 'home-latest-25-20261118').length, 1);
+    assert.ok(ids(home).indexOf('home-latest-25-20261118') < ids(home).indexOf('home-film'));
+  }
+  assert.deepEqual(ids(source).filter(id => id !== 'home-latest-25-20261118'), shared, `${locale}: a homepage section was omitted or reordered`);
   assert.deepEqual(dates(source), dates(original), `${locale}: news publication dates drifted`);
   assert.equal((source.match(/<main\b/g) || []).length, 1);
   assert.equal((source.match(/<h1\b/g) || []).length, 1);

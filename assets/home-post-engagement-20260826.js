@@ -377,11 +377,32 @@
       error.name === "AbortError" || [408, 504].includes(error.status) ? 2 : error.status === 403 ? 4 : 3];
   }
 
+  // Use the secondary HK connection only after a read confirms it works.
+  // Never replay a comment, a like or a view on a different connection.
+  const hkAlternate = "https://wall.globalprotectionwall.com/api/public/official-article-interaction";
+  let preferredApi = API;
   async function sendInteraction(item, payload) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
+    const reading = payload.action === "read" && location.hostname === "cn.globalprotectionwall.com";
+    const endpoint = preferredApi;
     try {
-      const response = await fetch(API, {
+      return await sendOnce(item, payload, endpoint, reading ? 6500 : undefined);
+    } catch (error) {
+      if (!reading || (!["AbortError", "TypeError"].includes(error.name) &&
+          ![502, 503, 504, 520, 522, 524].includes(error.status))) throw error;
+      const alternate = endpoint === API ? hkAlternate : API;
+      const result = await sendOnce(item, payload, alternate, 15000);
+      if (!Array.isArray(result.comments)) throw new Error("Missing article comments");
+      preferredApi = alternate;
+      return result;
+    }
+  }
+
+  async function sendOnce(item, payload, endpoint, readTimeout) {
+    const controller = new AbortController();
+    const slowWrite = location.hostname === "cn.globalprotectionwall.com" && payload.action === "comment";
+    const timer = setTimeout(() => controller.abort(), readTimeout || (slowWrite ? 30000 : 18000));
+    try {
+      const response = await fetch(endpoint, {
         method: "POST", cache: "no-store", credentials: "omit", signal: controller.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...payload, channel: "official-article", articleKey: item.key }),
@@ -499,8 +520,10 @@
         return;
       }
       const target = new URL(item.url, location.href);
-      if (target.hostname === "cn.globalprotectionwall.com" && target.pathname.startsWith("/child-advocacy-site/")) {
-        target.host = "jerryzuhow77.github.io";
+      const publishers = ["cn.globalprotectionwall.com", "jerryzuhow77.github.io"];
+      if (publishers.includes(location.hostname) && publishers.includes(target.hostname) &&
+          target.pathname.startsWith("/child-advocacy-site/")) {
+        target.href = "https://" + location.hostname + target.pathname;
       }
       target.hash = "";
       button.disabled = true;
@@ -761,4 +784,3 @@
 
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start, { once: true }) : start();
 })();
-
