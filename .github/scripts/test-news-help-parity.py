@@ -5,7 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SYNC = runpy.run_path(str(ROOT / ".github/scripts/sync-zh-hans-content.py"))
-matches = SYNC["matching_structure"]
+def matches(route, source, target):
+    try:
+        return SYNC["same_structure"](route, source, target)
+    except ValueError:
+        if route != "news/":
+            raise
+        return False
 
 
 def main_html(path):
@@ -21,7 +27,7 @@ class RegionalHelpTest(unittest.TestCase):
         self.assertFalse(matches("news/article/", self.tw, self.hk))
 
     def test_incomplete_or_wrong_panel(self):
-        panel = SYNC["NEWS_HELP_RE"].search(self.hk).group()
+        panel = SYNC["NEWS_HELP"].search(self.hk).group()
         for broken in ("", panel * 2, panel.replace("tel:999", "tel:110"),
                        panel.replace("www.swd.gov.hk", "example.org"),
                        panel.replace("hongKongHelpTitle", "taiwanHelpTitle"),

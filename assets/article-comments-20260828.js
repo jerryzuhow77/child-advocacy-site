@@ -23,15 +23,14 @@
     ja: { eyebrow: "ARTICLE COMMENTS · 記事コメント", title: "あなたの声をお寄せください", intro: "応援の言葉、意見、制度への提案をお寄せください。子どもと関係者のプライバシーを守るため、審査後に公開します。", list: "公開コメント", loading: "コメントを読み込み中…", empty: "公開コメントはまだありません。最初のメッセージをお寄せください。", unavailable: "コメントを一時的に読み込めません。しばらくしてからお試しください。", name: "表示名", visitor: "訪問者", content: "コメント", placeholder: "メッセージを入力してください……", note: "電話番号、住所、子どもの氏名などの個人情報は入力しないでください。", submit: "審査へ送信", submitting: "送信中…", success: "審査へ送信しました。承認後、このページに表示されます。", error: "現在送信できません。しばらくしてからお試しください。" },
   }[locale];
 
-  const canonical = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href);
-  // The shared moderation API accepts the Taiwan publication URL on both sites.
-  const submissionUrl = new URL(canonical);
-  if (submissionUrl.hostname === "cn.globalprotectionwall.com" &&
-      submissionUrl.pathname.startsWith("/child-advocacy-site/")) {
-    submissionUrl.protocol = "https:";
-    submissionUrl.host = "jerryzuhow77.github.io";
+  // Moderation needs the originating edition. Counters still use a shared key.
+  const submissionUrl = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href);
+  if (["cn.globalprotectionwall.com", "jerryzuhow77.github.io"].includes(location.hostname) &&
+      location.pathname.startsWith("/child-advocacy-site/")) {
+    submissionUrl.href = "https://" + location.hostname + location.pathname;
   }
   submissionUrl.hash = "";
+  submissionUrl.search = "";
   // Keep locale-prefixed routes aligned with the keys already used by homepage cards.
   const routeKey = neutralPath.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
   const item = {
@@ -70,11 +69,32 @@
       error.name === "AbortError" || [408, 504].includes(error.status) ? 2 : error.status === 403 ? 4 : 3];
   }
 
+  // Use the secondary HK connection only after a read confirms it works.
+  // Never replay a comment, a like or a view on a different connection.
+  const hkAlternate = "https://wall.globalprotectionwall.com/api/public/official-article-interaction";
+  let preferredApi = API;
   async function sendInteraction(item, payload) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
+    const reading = payload.action === "read" && location.hostname === "cn.globalprotectionwall.com";
+    const endpoint = preferredApi;
     try {
-      const response = await fetch(API, {
+      return await sendOnce(item, payload, endpoint, reading ? 6500 : undefined);
+    } catch (error) {
+      if (!reading || (!["AbortError", "TypeError"].includes(error.name) &&
+          ![502, 503, 504, 520, 522, 524].includes(error.status))) throw error;
+      const alternate = endpoint === API ? hkAlternate : API;
+      const result = await sendOnce(item, payload, alternate, 15000);
+      if (!Array.isArray(result.comments)) throw new Error("Missing article comments");
+      preferredApi = alternate;
+      return result;
+    }
+  }
+
+  async function sendOnce(item, payload, endpoint, readTimeout) {
+    const controller = new AbortController();
+    const slowWrite = location.hostname === "cn.globalprotectionwall.com" && payload.action === "comment";
+    const timer = setTimeout(() => controller.abort(), readTimeout || (slowWrite ? 30000 : 18000));
+    try {
+      const response = await fetch(endpoint, {
         method: "POST", cache: "no-store", credentials: "omit", signal: controller.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...payload, channel: "official-article", articleKey: item.key }),

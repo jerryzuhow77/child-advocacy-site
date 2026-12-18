@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {ArticleInbox} from '../workers/gpw-article-inbox.mjs';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+let calls=0;
+const box=new ArticleInbox({storage:{setAlarm(){setTimeout(()=>box.alarm(),5)}}});
+globalThis.fetch=async(url,opts)=>{
+  assert.equal(url,'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count');
+  assert.equal(opts.headers.Origin,'https://cn.globalprotectionwall.com');
+  calls++;
+  if(JSON.parse(opts.body).content==='timeout')throw new Error('transport error');
+  return Response.json({status:'pending'},{status:201});
+};
+const send=(content,action='comment')=>box.fetch(new Request('https://inbox.internal/submit',{method:'POST',body:JSON.stringify({action,channel:'official-article',content})}));
+assert.equal((await send('bad','admin')).status,400);
+const replies=await Promise.all([send('QA'),send('QA')]);
+assert.deepEqual(replies.map(x=>x.status).sort(),[201,409]);
+assert.equal((await send('QA')).status,200);
+assert.equal(calls,1);
+assert.equal((await send('timeout')).status,502);
+assert.equal((await send('timeout')).status,409);
+await box.alarm();
+assert.equal(calls,2);
+console.log('PASS: confirmed acknowledgement, duplicate suppression and no automatic replay');

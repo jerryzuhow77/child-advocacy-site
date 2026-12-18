@@ -32,6 +32,9 @@ jobs:
         run: |
           python3 -m pip install --quiet PyYAML
           python3 scripts/test-hk-nginx-isolation.py
+          node scripts/test-article-comment-routing.mjs
+          node scripts/test-hk-article-relay.mjs
+          node scripts/test-hk-inbox.mjs
 
       - name: Build public mirror package
         shell: bash
@@ -224,6 +227,9 @@ jobs:
               if root.exists():
                   candidates.extend(path for path in root.iterdir() if path.is_file() or path.is_symlink())
 
+          # Only process live files, excluding editor copies/archives under conf.d.
+          candidates = [p for p in candidates if p.parent.name != 'conf.d' or p.suffix == '.conf']
+
           def server_name_position(body):
               for match in re.finditer(r"(?m)^\s*server_name\s+([^;]+);", body):
                   if domain in match.group(1).split():
@@ -267,12 +273,18 @@ jobs:
                   matches.append((path.resolve(), body, match.start(), start, end))
           if not matches:
               raise SystemExit("No nginx server block found for " + domain)
+          def is_tls_site(block):
+              return bool(re.search(r"(?m)^\s*listen\s+(?:[^;\s]+:)?443\s+[^;]*\bssl\b", structure(block)))
+          for candidate in matches:
+              print("CN vhost", candidate[0].name, "HTTPS:", is_tls_site(candidate[1][candidate[3]:candidate[4]+1]))
           selected = next(
               (item for item in matches
-               if re.search(r"(?m)^\s*listen\s+[^;]*\bssl\b", item[1][item[3]:item[4] + 1])),
+               if is_tls_site(item[1][item[3]:item[4] + 1])),
               matches[0],
           )
           target, text, domain_pos, server_start, server_end = selected
+          print("Selected mirror host:",target.name)
+
 
           def remove_location_blocks(body, declaration):
               pattern = re.compile(r"(?m)^[ \t]*" + re.escape(declaration) + r"[ \t]*\{")
@@ -312,6 +324,7 @@ jobs:
           for declaration in (
               "location = /child-advocacy-site",
               "location = /child-advocacy-site/api/public/view-count",
+              "location = /api/public/official-article-interaction",
               "location = /child-advocacy-site/api/views",
               "location = /child-advocacy-site/",
               "location ^~ /child-advocacy-site/",
@@ -337,19 +350,29 @@ jobs:
               location = /child-advocacy-site {
                   return 301 /child-advocacy-site/;
               }
-              location = /child-advocacy-site/api/public/view-count {
-                  if ($request_method != POST) { return 405; }
+              location = /api/public/official-article-interaction {
                   if ($http_origin != "https://cn.globalprotectionwall.com") { return 403; }
+                  if ($http_x_hk_article_edge != "") { return 508; }
+                  add_header Access-Control-Allow-Origin "https://cn.globalprotectionwall.com" always;
+                  add_header Access-Control-Allow-Methods "POST, OPTIONS" always;
+                  add_header Access-Control-Allow-Headers "Content-Type" always;
+                  add_header Access-Control-Max-Age "600" always;
+                  if ($request_method = OPTIONS) { return 204; }
+                  if ($request_method != POST) { return 405; }
                   if ($content_type !~* "^application/json(;|$)") { return 415; }
                   if ($args != "") { return 400; }
                   client_max_body_size 16k;
-                  proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;
+                  proxy_pass https://cn.globalprotectionwall.com/child-advocacy-site/api/public/view-count;
+                  proxy_http_version 1.1;
+                  proxy_set_header Connection "";
+                  proxy_set_header User-Agent "GlobalProtectionWall-HK/1.0";
                   proxy_ssl_server_name on;
                   proxy_ssl_verify on;
                   proxy_ssl_verify_depth 4;
                   proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
                   proxy_pass_request_headers off;
-                  proxy_set_header Host global-protection.jerryzuhow77.chatgpt.site;
+                  proxy_set_header Host cn.globalprotectionwall.com;
+                  proxy_set_header X-HK-Article-Edge "1";
                   proxy_set_header Origin https://cn.globalprotectionwall.com;
                   proxy_set_header Content-Type application/json;
                   proxy_set_header Accept application/json;
@@ -357,9 +380,15 @@ jobs:
                   proxy_hide_header Access-Control-Allow-Origin;
                   proxy_hide_header Cache-Control;
                   proxy_cache off;
-                  proxy_next_upstream off;
-                  proxy_connect_timeout 5s;
-                  proxy_read_timeout 12s;
+                  # Try another address on a connection failure. Never enable
+                  # non_idempotent, so a POST already sent cannot be replayed.
+                  proxy_next_upstream error timeout;
+                  proxy_next_upstream_tries 4;
+                  proxy_next_upstream_timeout 8s;
+                  proxy_connect_timeout 3s;
+                  proxy_read_timeout 23s;
+                  add_header X-HK-Article-Origin "nginx-v4" always;
+                  add_header X-HK-Article-Status $upstream_status always;
                   add_header Cache-Control "no-store" always;
                   add_header X-Content-Type-Options nosniff always;
               }
@@ -440,18 +469,48 @@ jobs:
               }
 
           """
-          # Keep backups outside conf.d / sites-enabled: nginx must never load them.
+          # The CN mirror may only listen on port 80. The TLS wall is an
+          # independent virtual host, sometimes in the same physical file.
+          article_start = snippet.index("    location = /api/public/official-article-interaction {")
+          article_end = snippet.index("    location = /child-advocacy-site/api/views {")
+          article = snippet[article_start:article_end]
+          legacy = article.replace("/api/public/official-article-interaction", "/child-advocacy-site/api/public/view-count", 1)
+          snippet = snippet[:article_start] + legacy + snippet[article_end:]
+          server_block = server_block[:insert_at] + snippet + server_block[insert_at:]
+          edits = {target: text[:server_start] + server_block + text[server_end + 1:]}
+          tls_hosts = []
+          for path in sorted(set(p.resolve() for p in candidates)):
+              body = edits.get(path) if path in edits else path.read_text()
+              for m in re.finditer(r"(?m)^\s*server_name\s+([^;]+);", structure(body)):
+                  names = m.group(1).split()
+                  if 'wall.globalprotectionwall.com' not in names and domain not in names:
+                      continue
+                  a,b = server_block_bounds(body,m.start())
+                  if is_tls_site(body[a:b+1]):
+                      tls_hosts.append(('wall.globalprotectionwall.com' in names,path,a,b,body))
+          if not tls_hosts:
+              raise SystemExit('Missing HTTPS wall vhost')
+          wall, tls_path, a,b,body = max(tls_hosts,key=lambda v:v[0])
+          print("Selected article TLS host:", "wall" if wall else "cn")
+          article_decl = 'location = /api/public/official-article-interaction'
+          block = remove_location_blocks(body[a:b+1],article_decl)
+          # Retain every other route, including the existing /api/ and admin handlers.
+          pos = block.rfind("}")
+          edits[tls_path] = body[:a] + block[:pos] + "\n" + article + block[pos:] + body[b+1:]
           backup_dir = Path("/var/backups/child-advocacy-nginx")
           backup_dir.mkdir(parents=True, exist_ok=True)
-          backup = backup_dir / (target.name + ".bak-" + str(time.time_ns()))
-          shutil.copy2(target, backup)
-          server_block = server_block[:insert_at] + snippet + server_block[insert_at:]
-          target.write_text(text[:server_start] + server_block + text[server_end + 1:])
+          backups = {}
           try:
+              for path,updated in edits.items():
+                  backup = backup_dir / (path.name + ".bak-" + str(time.time_ns()))
+                  shutil.copy2(path,backup)
+                  backups[path]=backup
+                  path.write_text(updated)
               subprocess.run(["nginx", "-t"], check=True)
               subprocess.run(["systemctl", "reload", "nginx"], check=True)
           except Exception:
-              shutil.copy2(backup, target)
+              for path,backup in backups.items():
+                  shutil.copy2(backup,path)
               subprocess.run(["nginx", "-t"], check=True)
               subprocess.run(["systemctl", "reload", "nginx"], check=True)
               raise
@@ -493,6 +552,21 @@ jobs:
           }
           nginx -t
           systemctl reload nginx
+          REMOTE
+
+      - name: Check article read at the Hong Kong origin
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'bash -s' <<'REMOTE'
+          set -Eeuo pipefail
+          result="$(mktemp)"
+          trap 'rm -f "$result"' EXIT
+          curl -sS --resolve wall.globalprotectionwall.com:443:127.0.0.1 --max-time 22 -D - -o "$result" \
+            -H 'Origin: https://cn.globalprotectionwall.com' -H 'Content-Type: application/json' \
+            --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
+            "https://wall.globalprotectionwall.com/api/public/official-article-interaction" | grep -iE '^(HTTP/|x-hk-article-|content-type:)'
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
           REMOTE
 
       - name: Verify Hong Kong wall
@@ -606,4 +680,3 @@ jobs:
           test "$news_code" = 200 || { echo "Hong Kong news hub failed: status=${news_code:-none}"; exit 1; }
           grep -q 'news-hub-v2' /tmp/hk-news.html || { echo 'Hong Kong news hub marker is missing'; exit 1; }
           grep -q '2343 2255' /tmp/hk-news.html || { echo 'Hong Kong help route is missing'; exit 1; }
-
