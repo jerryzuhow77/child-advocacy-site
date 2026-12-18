@@ -1,0 +1,118 @@
+name: Verify Hong Kong wall TLS and article relay
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-hk-wall-tls.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-hk-wall-tls
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      HK_HOST: ${{ secrets.TENCENT_SSH_HOST }}
+      HK_USER: ${{ secrets.TENCENT_SSH_USER }}
+      HK_PORT: ${{ secrets.TENCENT_SSH_PORT }}
+      HK_KEY_A: ${{ secrets.TENCENT_SSH_PRIVATE_KEY }}
+      HK_KEY_B: ${{ secrets.TENCENT_CVM_SSH_KEY }}
+      HK_KEY_C: ${{ secrets.SSH_PRIVATE_KEY }}
+    steps:
+      - name: Configure SSH
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          host="${HK_HOST:-150.109.69.104}"
+          user="${HK_USER:-ubuntu}"
+          port="${HK_PORT:-22}"
+          key="${HK_KEY_A:-${HK_KEY_B:-${HK_KEY_C:-}}}"
+          if [ -z "$key" ]; then
+            echo '::error::Hong Kong deployment requires a configured TENCENT_SSH_PRIVATE_KEY, TENCENT_CVM_SSH_KEY, or SSH_PRIVATE_KEY repository secret.'
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$key" > ~/.ssh/hk_key
+          chmod 600 ~/.ssh/hk_key
+          ssh-keyscan -p "$port" "$host" > ~/.ssh/known_hosts
+          printf 'HOST=%s\nUSER=%s\nPORT=%s\n' "$host" "$user" "$port" >> "$GITHUB_ENV"
+
+      - name: Check wall certificate and renew its existing lineage if due
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'sudo bash -s' <<'REMOTE'
+          set -Eeuo pipefail
+          domain=wall.globalprotectionwall.com
+          inspect_wall() {
+            openssl s_client -connect 127.0.0.1:443 -servername "$domain" </dev/null 2>/dev/null | openssl x509 "$@"
+          }
+          inspect_wall -noout -issuer -dates -subject
+          if ! inspect_wall -noout -checkend 86400; then
+            # Only use an already-installed renewal configuration for this host.
+            nginx -t && systemctl reload nginx
+            sleep 2
+            if ! inspect_wall -noout -checkend 86400; then
+              renewed=0
+              if command -v certbot >/dev/null; then
+                for cfg in /etc/letsencrypt/renewal/wall.globalprotectionwall.com{,-[0-9][0-9][0-9][0-9]}.conf; do
+                  test -f "$cfg" || continue
+                  name="$(basename "$cfg" .conf)"
+                  live="/etc/letsencrypt/live/$name/cert.pem"
+                  test -f "$live" || continue
+                  openssl x509 -in "$live" -noout -checkhost "$domain" | grep -F 'does match certificate' || continue
+                  certbot renew --cert-name "$name" --non-interactive --no-random-sleep-on-renew
+                  renewed=1
+                  break
+                done
+              fi
+              if [ "$renewed" = 0 ] && [ -x /root/.acme.sh/acme.sh ]; then
+                for suffix in _ecc ''; do
+                  cfg="/root/.acme.sh/${domain}${suffix}/$domain.conf"
+                  test -f "$cfg" || continue
+                  opts=()
+                  if [ "$suffix" = _ecc ]; then opts+=(--ecc); fi
+                  /root/.acme.sh/acme.sh --renew -d "$domain" "${opts[@]}"
+                  renewed=1
+                  break
+                done
+              fi
+              if [ "$renewed" = 0 ]; then
+                echo 'No matching automatic renewal configuration.'
+                for cmd in certbot acme.sh lego; do if command -v "$cmd" >/dev/null; then echo "$cmd installed"; fi; done
+                nginx -T 2>/dev/null | awk '$1=="ssl_certificate" && $2 ~ /globalprotectionwall/ {print "Configured public certificate:",$2}'
+                exit 1
+              fi
+              nginx -t
+              systemctl reload nginx
+              sleep 2
+            fi
+          fi
+          inspect_wall -noout -issuer -dates
+          inspect_wall -noout -checkend 86400
+          REMOTE
+
+      - name: Check article read at the Hong Kong origin
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'bash -s' <<'REMOTE'
+          set -Eeuo pipefail
+          result="$(mktemp)"
+          trap 'rm -f "$result"' EXIT
+          curl -sS --resolve wall.globalprotectionwall.com:443:127.0.0.1 --max-time 22 -D - -o "$result" \
+            -H 'Origin: https://cn.globalprotectionwall.com' -H 'Content-Type: application/json' \
+            --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
+            "https://wall.globalprotectionwall.com/api/public/official-article-interaction" | grep -iE '^(HTTP/|x-hk-article-|content-type:)'
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
+          REMOTE
+
