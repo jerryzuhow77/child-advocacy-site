@@ -52,7 +52,8 @@ with tempfile.TemporaryDirectory() as temp:
         assert result.count('location = /child-advocacy-site {') == 1
         assert result.count('location ^~ /child-advocacy-site/ {') == 1
         assert result.count('location = /child-advocacy-site/api/public/view-count {') == 1
-        assert result.count("proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;") == 1
+        assert result.count("proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;") == 2
+        assert result.count('location = /api/public/official-article-interaction {') == 1
         assert result.count('location = /child-advocacy-site/api/views {') == 1
         assert result.count("proxy_pass https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views;") == 1
         assert '/old' not in result
