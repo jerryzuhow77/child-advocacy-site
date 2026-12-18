@@ -15,6 +15,64 @@
 <link rel="canonical" href="https://jerryzuhow77.github.io/child-advocacy-site/news/social-work-weekly-002-20261218/">
 <style>*{box-sizing:border-box}html{scroll-padding-top:92px}body{margin:0;background:#faf7ef;color:#203d39;font:1.08rem/1.88 system-ui,"Noto Sans CJK TC",sans-serif}body:lang(en){line-height:1.68}a{color:#125e55;text-decoration-thickness:1px;text-underline-offset:.24em}a:hover{color:#994327}a:focus-visible{outline:3px solid #b96035;outline-offset:5px}main,.end{width:min(1160px,92%);margin:auto}.top,.end,.links,.jump{display:flex;align-items:center;flex-wrap:wrap;gap:.6em 1.35em;font-size:.91rem}.top{padding:1rem 0;border-bottom:1px solid #c9c3ae}.top a:first-child{font-weight:700;margin-right:auto}.lead{display:grid;grid-template-columns:4fr 5fr;align-items:center;gap:4%;padding:2.4rem 0}.lead img{display:block;width:100%;height:100%;min-height:300px;max-height:490px;object-fit:cover;border-radius:48% 48% 3px 3px / 18% 18% 3px 3px}.story{overflow-wrap:anywhere}.story h1,.story h2,.story h3,.brand,.stat b{font-family:Georgia,"Noto Serif CJK TC",serif;line-height:1.38;color:#113e39;text-wrap:balance}.story h1{font-size:clamp(2rem,3.6vw,3.15rem);margin:.4em 0}.brand{font-size:1.18rem;font-weight:700}.issue,.item small{color:#964122;font-size:.9rem;font-weight:650;letter-spacing:.045em}.issue{display:flex;flex-wrap:wrap;gap:0 1rem;margin:.6em 0}.lead p{margin:0}.jump{border-block:1px solid #b6b6a4;padding:1em 0;justify-content:space-evenly}.jump a{display:flex;align-items:center;gap:.55em;text-decoration:none}.jump b{color:#9e4728;font:italic 1.04rem Georgia}.item{max-width:790px;margin:auto;padding:clamp(2rem,5vw,4rem) 0;border-bottom:1px solid #c9c3ae}.story h2{font-size:clamp(1.54rem,3.5vw,2.24rem);margin:.4em 0 .8em}.story h3{font-size:1.28rem;margin:1.6em 0 .5em}.item p{margin:.8em 0}.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.6rem 0}.duo div{background:#e5eee7;border-top:3px solid #316555;padding:1.2rem}.duo div+div{background:#f5e9d8;border-color:#b55f36}.story dt{font-weight:700}.story dd{margin:0}.duo dt{margin-bottom:.5rem}.rows div{display:grid;grid-template-columns:1fr 3fr;gap:1rem;padding:.9rem 0;border-top:1px solid #d8d3c6}.rows dt{color:#834328}.links{margin-top:1.5em}.data{margin:1.6em 0;padding:clamp(1.1rem,4vw,2.2rem);background:#113e39;color:#fff9ea;border-radius:5px}.stat{display:flex;align-items:center;gap:1.2em;line-height:1.5}.stat b{color:#ffdb9c;font-size:1.9rem}.track{background:#43635e;margin:.5em 0 1em}.track i{display:block;height:.65rem;background:#a5d8bf}.track+.stat+.track i{width:50%;background:#ffcf89}.data figcaption{font-size:.94rem}.end{justify-content:space-between;padding:1.6em 0 5em}.story cite{font:italic .91rem Georgia,serif}.byline{font-size:.86rem;color:#48645b}#next{border:0}
 @media(max-width:780px){.lead,.rows div{display:block}.lead{padding:1.35rem 0}.lead img{margin-top:1rem;min-height:0;height:auto;border-radius:3px}.duo{grid-template-columns:1fr}.rows dt{margin-bottom:.3rem}.top{font-size:.87rem}.jump{display:grid;grid-template-columns:1fr 1fr}.item{padding:1.75rem .2em}.story{font-size:1rem}.stat{gap:.7em}.brand{font-size:1.08rem}.story h1{font-size:clamp(1.85rem,7vw,2.4rem)}}
+
+.story{--pine:#123e39;--clay:#983e21;--milk:#fffdf6;--sand:#f5dfb4}
+.issue span{padding:.18rem .82rem;background:var(--clay);color:white;border-radius:.3rem 1rem 1rem .3rem}
+.issue{align-items:center;gap:.5rem 1rem}
+.lead h1 span{color:var(--clay);display:block}
+.lead h1{font-size:clamp(1.95rem,3.25vw,2.95rem)}
+.lead img{height:auto;min-height:0;border-radius:5rem .55rem 5rem .55rem;box-shadow:6px 7px 0 #edd1a2,-5px -5px 0 #276456}
+.jump a{font-weight:650;min-height:2rem}
+.jump a:hover{text-decoration:underline}
+.context{margin:1.1rem auto 0;text-align:center;color:#645a4d;font-size:.91rem}
+.item{padding:clamp(2rem,4vw,3.25rem) 0}
+.item>small{font-weight:700}
+.story .item>h3{color:#8c4024}
+.talk{width:fit-content;max-width:88%;position:relative;margin:1.65rem 0;padding:1.18rem 1.55rem 1.28rem;line-height:1.78}
+.story .talk small{display:block;font:700 .86rem/1.5 system-ui,sans-serif;letter-spacing:.06em;margin-bottom:.42rem}
+.story .talk :is(p,h3){margin:0;font:inherit;color:inherit}
+.talk.q,.talk.probe{font:700 clamp(1.22rem,2vw,1.48rem)/1.52 Georgia,"Noto Serif CJK TC",serif;text-wrap:balance}
+.talk.q{margin-left:1.1rem;background:var(--pine);color:var(--milk);border-radius:1.7rem 1.9rem 1.9rem .25rem;transform-origin:left bottom}
+.talk.q small{color:#ffda99}
+.talk.q:after,.talk.reply:after{content:"";position:absolute;background:inherit;bottom:0;left:-15px;width:25px;height:30px;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.talk:is(.law,.reply,.limit){margin-left:auto;margin-right:1.18rem;transform-origin:right bottom}
+.talk.reply{background:#dcefe5;color:#164a41;border-radius:1.65rem 1.65rem .25rem 1.65rem;font-size:1.115rem}
+.talk.reply:after{left:auto;right:-15px;transform:scaleX(-1)}
+.talk.reply small{color:#236253}
+.talk.law{background:#fffef7;border:1px solid #b7ae90;border-radius:.42rem 2rem .42rem 1.7rem;box-shadow:5px 6px 0 #e6dbbf;color:#463d2c;font-size:1.08rem}
+.talk.law small{color:#844419}
+.talk.law:before,.talk.law:after{content:"";position:absolute;bottom:-6px;right:-10px;width:13px;height:13px;background:#9f7746;border-radius:50%}
+.talk.law:after{bottom:-14px;right:-18px;width:7px;height:7px}
+.talk.probe{margin:2rem auto;max-width:94%;border-radius:2.1rem .7rem;border:2px solid #b25d33;background:#fff3dc;color:#87371c;font-size:1.31rem}
+.talk.probe:after{content:"";position:absolute;left:18%;bottom:-10px;background:inherit;border:solid #b25d33;border-width:0 2px 2px 0;width:16px;height:16px;transform:skewX(-15deg) rotate(45deg)}
+.talk.limit{background:#e5ebf1;color:#293e55;border-radius:1.1rem 1.1rem .3rem 1.1rem;border-right:5px solid #4e6a88;font-size:1.065rem}
+.talk.limit small{color:#345270}
+.talk.note{max-width:100%;color:#684427;background:#f5e7cc;border-left:4px solid #ad6438;padding:1rem 1.35rem;font-size:1.01rem;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+.duo div{border-radius:.3rem .3rem 1.2rem .3rem}
+.duo dt{color:#17493d;font-size:1.14rem}
+.duo div+div dt{color:#863c1c}
+.data{border-radius:1.7rem .5rem}
+.stat b{font-size:clamp(2rem,4vw,2.8rem);min-width:2.5ch}
+.track i{transform-origin:left center}
+.track,.track i{border-radius:0 .5rem .5rem 0}
+.rows dt{font-size:1.09rem}
+.story .prev{display:block;max-width:790px;margin:0 auto 2rem;color:#ffda99;background:#17473e;text-decoration:none;font-size:.95rem;border-radius:2rem .5rem;padding:1.35rem 1.7rem}
+.prev strong{display:block;color:#fffef5;font:700 1.38rem/1.48 Georgia,"Noto Serif CJK TC",serif;margin-top:.4rem}
+.prev:hover strong{text-decoration:underline}
+@media(max-width:780px){
+.lead h1{font-size:clamp(1.76rem,7.3vw,2.45rem)}
+.lead img{margin:1.5rem auto .6rem;width:96%;border-radius:2.3rem .5rem}
+.context{text-align:left;font-size:.86rem}
+.talk{max-width:92%;padding:1rem 1.1rem;margin-block:1.4rem}
+.talk.q{font-size:1.19rem}
+.talk.probe{font-size:1.145rem}
+.talk:is(.reply,.limit,.law,.note){font-size:1rem}
+.talk.reply{font-size:1.04rem}
+.story .prev{padding:1.1rem 1.3rem}
+.prev strong{font-size:1.18rem}
+.jump{column-gap:.75rem}
+}
+@media print{.story *{opacity:1!important;transform:none!important}.talk,.duo,.data,.rows div{break-inside:avoid}.story .talk,.story .talk small,.story .prev,.story .prev strong,.story .data,.story .stat b{background:white;color:#193e39}}
 </style>
 <script defer src="/child-advocacy-site/assets/mobile-nav-view-counter-20260823.js"></script>
 <script defer src="/child-advocacy-site/assets/vendor/gsap-3.13.0.min.js"></script>
@@ -31,29 +89,61 @@
 <article class="story">
 <header class="lead"><div><div class="brand">護童社工實務研究週報</div>
 <div class="issue"><span>第 002 期</span><time datetime="2026-12-18">查核期間 2026.12.12–12.18</time></div>
-<h1>家長找到了收養人，還要做哪些評估？</h1><p>本期從收出養判決談起，再讀兒虐重刑化研究與兒童死亡回溯資料。三份資料都提醒我們，當孩子的照顧安排改變時，要有人確認接下來誰會照顧他、風險有沒有跟著改變。</p></div>
+<h1>家長找到了收養人，<span>還要做哪些評估？</span></h1><p>本期從收出養判決談起，再讀兒虐重刑化研究與兒童死亡回溯資料。三份資料都提醒我們，當孩子的照顧安排改變時，要有人確認接下來誰會照顧他、風險有沒有跟著改變。</p></div>
 <img src="/child-advocacy-site/news/social-work-weekly-002-20261218/cover.webp" width="1672" height="941" fetchpriority="high" alt="紙雕卷宗裡，橘紅屋頂護著一株金色幼苗"></header>
-<nav class="jump"><a href="#adoption"><b>01</b>收出養判決</a><a href="#care"><b>02</b>照顧轉銜</a><a href="#review"><b>03</b>死亡回溯</a><a href="#documents"><b>04</b>資料補查</a><a href="#appeal"><b>05</b>二審研究</a><a href="#next"><b>06</b>後續追蹤</a></nav>
-<section class="item" id="adoption"><small>01　/　憲法法庭判決・前期截稿後補收</small><h2>免去另找人選的步驟，評估仍要做</h2><p>假如父母已經為孩子找到合適的收養人，機構還得另找一戶家庭嗎？台灣憲法法庭在 12 月 11 日作成 115 年憲判字第 8 號判決，答案是不用。接下來仍要確認孩子是否有出養的必要，以及這位收養人能否照顧孩子。</p><p>本案源自花蓮地院 111 年度養聲字第 44 號，由陳忠五大法官主筆。對於《兒童及少年福利與權益保障法》第 16 條第 1 項但書以外的出養，父母或監護人已覓得適當收養人，法律卻仍一律要求委託機構代覓。法庭認為這項限制超出必要程度，不符比例原則與兒少最佳利益，該部分自公告日起失效。法定親屬與繼親例外另依規定。</p><dl class="duo"><div><dt>還沒有合適人選</dt><dd>原則上委託媒合服務者尋覓，並接受專業評估。</dd></div><div><dt>已有合適人選</dt><dd>可直接就該人選評估，無須請機構重新尋人。</dd></div></dl><h3>誰來完成評估？</h3><p>媒合服務者透過訪視調查出養必要性，評估收養是否適當，並出具報告。聲請法院認可時，仍須依第 17 條第 1 項檢附報告。若無法委託媒合服務者出具報告，主管機關應協助委託完成評估。最後由法院審查是否認可。</p><h3>回看 2011 年修法</h3><p>判決理由第 34 段說明，2011 年 11 月 30 日修法，將原本可自行選擇的媒合服務改為原則上強制介入，讓專業人員提早把關、保障孩子利益並預防販嬰。若要把特定跨境假收養事件與這次修法直接連結，仍須查閱立法院公報及當年提案資料。</p><div class="links"><a href="https://www.judicial.gov.tw/tw/cp-1887-1665582-292c5-1.html">司法院判決摘要 ↗</a><a href="https://www.judicial.gov.tw/tw/dl-280265-2a90225589bb4430afd3b6a15349dfbc.html">判決全文 PDF ↗</a><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0050001">兒少權法第 16、17 條 ↗</a></div></section>
+<nav class="jump"><a href="#adoption"><b>01</b>收出養判決</a><a href="#care"><b>02</b>照顧轉銜</a><a href="#review"><b>03</b>死亡回溯</a><a href="#documents"><b>04</b>資料補查</a><a href="#appeal"><b>05</b>二審研究</a><a href="#next"><b>06</b>後續追蹤</a></nav><p class="context">編輯問答依本期公開資料整理，提問由編輯設計，未引用當事人發言。</p>
+<section class="item" id="adoption"><small>01　/　憲法法庭判決・前期截稿後補收</small><h2>免去另找人選的步驟，評估仍要做</h2><div class="talk q"><small>提問</small><p>假如父母已經為孩子找到合適的收養人，機構還得另找一戶家庭嗎？</p></div><div class="talk reply"><small>判決解讀</small><p>台灣憲法法庭在 12 月 11 日作成 115 年憲判字第 8 號判決，答案是不用。接下來仍要確認孩子是否有出養的必要，以及這位收養人能否照顧孩子。</p></div><p>本案源自花蓮地院 111 年度養聲字第 44 號，由陳忠五大法官主筆。對於《兒童及少年福利與權益保障法》第 16 條第 1 項但書以外的出養，父母或監護人已覓得適當收養人，法律卻仍一律要求委託機構代覓。法庭認為這項限制超出必要程度，不符比例原則與兒少最佳利益，該部分自公告日起失效。法定親屬與繼親例外另依規定。</p><dl class="duo"><div><dt>還沒有合適人選</dt><dd>原則上委託媒合服務者尋覓，並接受專業評估。</dd></div><div><dt>已有合適人選</dt><dd>可直接就該人選評估，無須請機構重新尋人。</dd></div></dl><div class="talk q"><small>提問</small><h3>誰來完成評估？</h3></div><div class="talk law"><small>評估程序</small><p>媒合服務者透過訪視調查出養必要性，評估收養是否適當，並出具報告。聲請法院認可時，仍須依第 17 條第 1 項檢附報告。若無法委託媒合服務者出具報告，主管機關應協助委託完成評估。最後由法院審查是否認可。</p></div><h3>回看 2011 年修法</h3><p>判決理由第 34 段說明，2011 年 11 月 30 日修法，將原本可自行選擇的媒合服務改為原則上強制介入，讓專業人員提早把關、保障孩子利益並預防販嬰。若要把特定跨境假收養事件與這次修法直接連結，仍須查閱立法院公報及當年提案資料。</p><div class="links"><a href="https://www.judicial.gov.tw/tw/cp-1887-1665582-292c5-1.html">司法院判決摘要 ↗</a><a href="https://www.judicial.gov.tw/tw/dl-280265-2a90225589bb4430afd3b6a15349dfbc.html">判決全文 PDF ↗</a><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0050001">兒少權法第 16、17 條 ↗</a></div></section>
 
-<section class="item" id="care"><small>02　/　刑事政策分析・本週新收錄</small><h2>通報送出後，誰確認孩子有人照顧？</h2><p>陳建瑋、吳瑜在〈兒虐重刑化修法下的兒少保護課題〉中討論，當司法或保護措施改變原本的照顧安排，孩子可能在服務交接時失去照顧。作者建議機關交換資訊並回覆處理結果，讓轉介的一方知道後續由誰接手。</p><p>法務部司法官學院犯罪防治研究中心於 12 月 15 日提供研究電子檔，收錄於《中華民國一一四年犯罪狀況及其分析》第 189–208 頁。作者綜合法規與文獻，指出究責壓力可能引發防衛性反應。這項分析無法證明加重刑罰會使社工減少通報，也無法判定個案責任。</p><h3>編輯部依研究整理的四個追問</h3><dl class="rows"><div><dt>事前訪視</dt><dd>誰在照顧孩子？訪視觀察和紀錄是否相符？</dd></div><div><dt>異常介入</dt><dd>誰收到通報、何時回覆？交接期間由誰確認安全？</dd></div><div><dt>事後究責</dt><dd>個人做了什麼決定？機構曾提供何種督導與資源？</dd></div><div><dt>追蹤改善</dt><dd>誰負責複查？哪些紀錄能說明風險已降低？</dd></div></dl><div class="links"><a href="https://www.cprc.moj.gov.tw/1563/1590/1592/46740/post">司法官學院研究專頁 ↗</a><a href="https://www.cprc.moj.gov.tw/media/20215798/%E9%99%B3%E5%BB%BA%E7%91%8B-%E5%90%B3%E7%91%9C-%E5%85%92%E8%99%90%E9%87%8D%E5%88%91%E5%8C%96%E4%BF%AE%E6%B3%95%E4%B8%8B%E7%9A%84%E5%85%92%E5%B0%91%E4%BF%9D%E8%AD%B7%E8%AA%B2%E9%A1%8C-114%E5%B9%B4%E7%8A%AF%E7%BD%AA%E7%8B%80%E6%B3%81%E5%8F%8A%E5%85%B6%E5%88%86%E6%9E%90.pdf?mediaDL=true">研究全文 PDF ↗</a></div></section>
+<section class="item" id="care"><small>02　/　刑事政策分析・本週新收錄</small><h2>通報送出後，誰確認孩子有人照顧？</h2><div class="talk q"><small>提問</small><p>轉介單送出去了，原本的團隊怎麼知道誰接手了？</p></div><div class="talk reply"><small>作者建議</small><p>陳建瑋、吳瑜在〈兒虐重刑化修法下的兒少保護課題〉中討論，當司法或保護措施改變原本的照顧安排，孩子可能在服務交接時失去照顧。作者建議機關交換資訊並回覆處理結果，讓轉介的一方知道後續由誰接手。</p></div><div class="talk probe"><small>編輯追問</small><p>這篇研究能證明刑罰加重後，社工就會減少通報嗎？</p></div><div class="talk limit"><small>研究限制</small><p>法務部司法官學院犯罪防治研究中心於 12 月 15 日提供研究電子檔，收錄於《中華民國一一四年犯罪狀況及其分析》第 189–208 頁。作者綜合法規與文獻，指出究責壓力可能引發防衛性反應。這項分析無法證明加重刑罰會使社工減少通報，也無法判定個案責任。</p></div><h3>編輯部依研究整理的四個追問</h3><dl class="rows"><div><dt>事前訪視</dt><dd>誰在照顧孩子？訪視觀察和紀錄是否相符？</dd></div><div><dt>異常介入</dt><dd>誰收到通報、何時回覆？交接期間由誰確認安全？</dd></div><div><dt>事後究責</dt><dd>個人做了什麼決定？機構曾提供何種督導與資源？</dd></div><div><dt>追蹤改善</dt><dd>誰負責複查？哪些紀錄能說明風險已降低？</dd></div></dl><div class="links"><a href="https://www.cprc.moj.gov.tw/1563/1590/1592/46740/post">司法官學院研究專頁 ↗</a><a href="https://www.cprc.moj.gov.tw/media/20215798/%E9%99%B3%E5%BB%BA%E7%91%8B-%E5%90%B3%E7%91%9C-%E5%85%92%E8%99%90%E9%87%8D%E5%88%91%E5%8C%96%E4%BF%AE%E6%B3%95%E4%B8%8B%E7%9A%84%E5%85%92%E5%B0%91%E4%BF%9D%E8%AD%B7%E8%AA%B2%E9%A1%8C-114%E5%B9%B4%E7%8A%AF%E7%BD%AA%E7%8B%80%E6%B3%81%E5%8F%8A%E5%85%B6%E5%88%86%E6%9E%90.pdf?mediaDL=true">研究全文 PDF ↗</a></div></section>
 
-<section class="item" id="review"><small>03　/　實證研究・12 月 2 日線上發表，補收</small><h2>同一批死亡個案，為何有兩種分類？</h2><p>Peng 等人比對台灣 22 縣市 2020–2023 年間 3,100 名年齡在 6 歲及以下的死亡兒童資料。跨機關、跨專業小組選取 733 例（23.6%），在 2020–2025 年間召開 81 場兒童死亡回溯審查會議（CDR）。研究者用交叉表比對審查結果與官方死因統計。</p><figure class="data"><div class="stat"><b>26</b><span>CDR 評為較可能涉及虐待的死亡個案</span></div><div aria-hidden="true" class="track"><i></i></div><div class="stat"><b>13</b><span>其中死因統計歸為遭攻擊的個案</span></div><div aria-hidden="true" class="track"><i></i></div><figcaption>兩種分類在這 26 例中的重疊比例為 50%。</figcaption></figure><h3>為什麼不能說「一半漏報」？</h3><p>回溯小組綜合多方資料評估受虐可能性，死因統計則依死因分類。兩者標準不同，研究也沒有逐案判斷是否依法通報。733 例經過篩選，不能用這個比例推算全國漏報率，或認定任何人犯罪。本期只核對期刊公開摘要。</p><p>編輯觀察：比對醫療傷勢、訪視及托育監督紀錄時，可先依時間排列，逐筆確認各單位何時收到資訊、如何處理，避免用事後才拼出的全貌推定當時每個人都已知情。</p><div class="byline">Chun-Chih Peng, Frank Leigh Lu, Jung Lee, Chia-Hsiang Hsu, Yi-Jing Lin, Ching-Fen Shen &amp; Tsung-Hsueh Lu · <cite>Child Abuse &amp; Neglect</cite> 183, 108453 · 2026.12.02</div><div class="links"><a href="https://pubmed.ncbi.nlm.nih.gov/43125937/">PubMed 摘要 ↗</a><a href="https://doi.org/10.1016/j.chiabu.2026.108453">期刊 DOI ↗</a></div></section>
+<section class="item" id="review"><small>03　/　實證研究・12 月 2 日線上發表，補收</small><h2>同一批死亡個案，為何有兩種分類？</h2><p>Peng 等人比對台灣 22 縣市 2020–2023 年間 3,100 名年齡在 6 歲及以下的死亡兒童資料。跨機關、跨專業小組選取 733 例（23.6%），在 2020–2025 年間召開 81 場兒童死亡回溯審查會議（CDR）。研究者用交叉表比對審查結果與官方死因統計。</p><figure class="data"><div class="stat"><b>26</b><span>CDR 評為較可能涉及虐待的死亡個案</span></div><div aria-hidden="true" class="track"><i></i></div><div class="stat"><b>13</b><span>其中死因統計歸為遭攻擊的個案</span></div><div aria-hidden="true" class="track"><i></i></div><figcaption>兩種分類在這 26 例中的重疊比例為 50%。</figcaption></figure><div class="talk probe"><small>編輯追問</small><h3>為什麼不能說「一半漏報」？</h3></div><div class="talk reply"><small>資料解讀</small><p>回溯小組綜合多方資料評估受虐可能性，死因統計則依死因分類。兩者標準不同，研究也沒有逐案判斷是否依法通報。733 例經過篩選，不能用這個比例推算全國漏報率，或認定任何人犯罪。本期只核對期刊公開摘要。</p></div><div class="talk note"><small>編輯觀察</small><p>比對醫療傷勢、訪視及托育監督紀錄時，可先依時間排列，逐筆確認各單位何時收到資訊、如何處理，避免用事後才拼出的全貌推定當時每個人都已知情。</p></div><div class="byline">Chun-Chih Peng, Frank Leigh Lu, Jung Lee, Chia-Hsiang Hsu, Yi-Jing Lin, Ching-Fen Shen &amp; Tsung-Hsueh Lu · <cite>Child Abuse &amp; Neglect</cite> 183, 108453 · 2026.12.02</div><div class="links"><a href="https://pubmed.ncbi.nlm.nih.gov/43125937/">PubMed 摘要 ↗</a><a href="https://doi.org/10.1016/j.chiabu.2026.108453">期刊 DOI ↗</a></div></section>
 
-<section class="item" id="documents"><small>04　/　前期補強與待查文獻</small><h2>兒權國家報告已有正式中文下載頁</h2><p>社家署 12 月 8 日公布《兒童權利公約》第三次國家報告中文版。下載頁包含共同核心文件、條約專要文件、附件與勘誤彙整表。本期核對了下載入口，尚未逐頁校讀，引用印製版時請一併查閱勘誤。</p><p>立法院法制局黃薇蓉〈兒少保護通報分流與跨專業整合之法制研析〉（R03262）已核對摘要，全文待查。政大 12 月 7 日上傳王明聖〈毒保案：照顧者施用毒品案件於兒少保護體系的實務決策脈絡〉，典藏紀錄標示期刊已接受，目前只核對書目，不引用研究結論。</p><p>本期新增一篇政策研究，補收一件判決及一篇實證研究，另補一份報告入口。查核期間未核實符合主題的新監察院調查報告、訪視或督導法規修正，亦未找到本週首度發表且符合條件的實證研究。</p><div class="links"><a href="https://crc.sfaa.gov.tw/Document/Detail?AspxAutoDetectCookieSupport=1&amp;documentId=1D83F86A-1917-4A33-884B-BD83C5787DF7">社家署報告及勘誤 ↗</a><a href="https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=6590&amp;pid=269882">立法院 R03262 ↗</a><a href="https://ah.lib.nccu.edu.tw/item?item_id=186401">政大學術典藏 ↗</a></div></section>
+<section class="item" id="documents"><small>04　/　前期補強與待查文獻</small><h2>兒權國家報告已有正式中文下載頁</h2><div class="talk q"><small>提問</small><p>引用印製版報告前，還要核對哪一份文件？</p></div><div class="talk reply"><small>查核進度</small><p>社家署 12 月 8 日公布《兒童權利公約》第三次國家報告中文版。下載頁包含共同核心文件、條約專要文件、附件與勘誤彙整表。本期核對了下載入口，尚未逐頁校讀，引用印製版時請一併查閱勘誤。</p></div><p>立法院法制局黃薇蓉〈兒少保護通報分流與跨專業整合之法制研析〉（R03262）已核對摘要，全文待查。政大 12 月 7 日上傳王明聖〈毒保案：照顧者施用毒品案件於兒少保護體系的實務決策脈絡〉，典藏紀錄標示期刊已接受，目前只核對書目，不引用研究結論。</p><p>本期新增一篇政策研究，補收一件判決及一篇實證研究，另補一份報告入口。查核期間未核實符合主題的新監察院調查報告、訪視或督導法規修正，亦未找到本週首度發表且符合條件的實證研究。</p><div class="links"><a href="https://crc.sfaa.gov.tw/Document/Detail?AspxAutoDetectCookieSupport=1&amp;documentId=1D83F86A-1917-4A33-884B-BD83C5787DF7">社家署報告及勘誤 ↗</a><a href="https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=6590&amp;pid=269882">立法院 R03262 ↗</a><a href="https://ah.lib.nccu.edu.tw/item?item_id=186401">政大學術典藏 ↗</a></div></section>
 
-<section class="item" id="appeal"><small>05　/　法律研究・編輯整理</small><h2>陳尚潔二審，哪些問題仍須回到證據？</h2><p>本期資料可協助整理爭點。判斷 2023 年的個案，須分別核對當時有效的法規、工作手冊、分工與可取得的資訊。2026 年的收養制度判決無法代替刑事法院的事實認定。</p><dl class="rows"><div><dt>保證人地位</dt><dd>國家的保護義務與個人的刑法義務要分開。個人依何規範或實際承擔，能採取哪些措施？</dd></div><div><dt>訪視與注意義務</dt><dd>當時應查核哪些事項？訪視有缺漏，還須逐一檢驗犯罪構成要件。</dd></div><div><dt>風險辨識</dt><dd>當時有哪些可見跡象？哪些傷勢必須由醫療專業判斷？</dd></div><div><dt>通報義務</dt><dd>何時取得哪些資訊？合併觀察後，是否已達當時法定通報門檻？</dd></div><div><dt>機構督導</dt><dd>督導如何回應？機構缺失與個人責任須分別檢驗。</dd></div><div><dt>結果可避免性</dt><dd>具體措施何時可行？有何證據支持及時採取措施就能避免結果？</dd></div></dl></section>
+<section class="item" id="appeal"><small>05　/　法律研究・編輯整理</small><h2>陳尚潔二審，哪些問題仍須回到證據？</h2><div class="talk probe"><small>編輯追問</small><p>能用這次收養判決，直接判斷 2023 年個案中的刑事責任嗎？</p></div><div class="talk limit"><small>研究提醒</small><p>本期資料可協助整理爭點。判斷 2023 年的個案，須分別核對當時有效的法規、工作手冊、分工與可取得的資訊。2026 年的收養制度判決無法代替刑事法院的事實認定。</p></div><dl class="rows"><div><dt>保證人地位</dt><dd>國家的保護義務與個人的刑法義務要分開。個人依何規範或實際承擔，能採取哪些措施？</dd></div><div><dt>訪視與注意義務</dt><dd>當時應查核哪些事項？訪視有缺漏，還須逐一檢驗犯罪構成要件。</dd></div><div><dt>風險辨識</dt><dd>當時有哪些可見跡象？哪些傷勢必須由醫療專業判斷？</dd></div><div><dt>通報義務</dt><dd>何時取得哪些資訊？合併觀察後，是否已達當時法定通報門檻？</dd></div><div><dt>機構督導</dt><dd>督導如何回應？機構缺失與個人責任須分別檢驗。</dd></div><div><dt>結果可避免性</dt><dd>具體措施何時可行？有何證據支持及時採取措施就能避免結果？</dd></div></dl></section>
 
 <section class="item" id="next"><small>06　/　研究筆記</small><h2>下一步要查的資料</h2><dl class="rows"><div><dt>收出養制度</dt><dd>追蹤衛福部判決後指引、調閱 2011 年立法院公報，比對 2023 年及現行《兒童及少年收出養媒合服務者許可及管理辦法》。</dd></div><div><dt>究責與制度改善</dt><dd>取得 R03262 與王明聖研究全文，核對兒權國家報告及勘誤。</dd></div><div><dt>死亡統計與回溯審查</dt><dd>取得期刊全文，進一步查核選案標準、分類方法及研究限制。</dd></div></dl></section>
 
+<a class="prev" href="/child-advocacy-site/news/social-work-weekly-001-20261211/">← 回讀第 001 期<strong>通報之後，誰來確認孩子安全？</strong></a>
 </article>
 </main>
 <footer class="end"><a href="/child-advocacy-site/news/">新聞專區</a><a href="#start">回到頁首 ↑</a></footer>
 <script>
 addEventListener('DOMContentLoaded',()=>{
- if(window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches){
- gsap.from('.story .lead > *',{y:12,opacity:.55,duration:.6,stagger:.09,ease:'power2.out'});
- }
+ const g=window.gsap;
+ if(!g)return;
+ const mm=g.matchMedia();
+ mm.add('(prefers-reduced-motion: no-preference)',()=>{
+   const story=document.querySelector('article.story');
+   const title=story.querySelector('.lead');
+   const intro=g.timeline({defaults:{ease:'power2.out',clearProps:'transform,opacity'}});
+   intro.from(title.querySelector('img'),{scale:.955,rotation:-1.4,opacity:.64,duration:.84})
+        .from(title.querySelectorAll('.brand,.issue,h1,h1 span,p'),{y:13,opacity:.6,stagger:.085,duration:.54},0);
+   if(!window.IntersectionObserver)return;
+   const active=new Set();
+   function show(target,opts){
+     const tween=g.from(target,{duration:.58,ease:'power3.out',clearProps:'transform,opacity',...opts,onComplete(){active.delete(this)}});
+     active.add(tween);
+   }
+   const observer=new IntersectionObserver(entries=>{
+     let order=0;
+     for(const entry of entries){
+       if(!entry.isIntersecting)continue;
+       const el=entry.target;
+       observer.unobserve(el);
+       if(el.matches('.data')){
+         show(el.querySelectorAll('.track i'),{scaleX:0,duration:.85,stagger:.18,ease:'power2.out'});
+       }else if(el.matches('.duo')){
+         show(el.children,{opacity:.58,y:14,stagger:.14});
+       }else{
+         const side=el.matches('.q')?-1:el.matches('.reply,.law,.limit')?1:0;
+         show(el,{x:side*14,y:side?10:16,opacity:.53,scale:el.matches('.probe') ? .95 : .985,delay:Math.min(order++*.12,.36)});
+       }
+     }
+   },{threshold:.08});
+   story.querySelectorAll('.talk,.duo,.data,.prev').forEach(el=>observer.observe(el));
+   return ()=>{observer.disconnect();for(const tween of active)tween.revert();active.clear()};
+ });
 });
 </script>
 <script data-cpa-four-language-toolbar-script src="/child-advocacy-site/assets/four-language-toolbar-20260901.js?v=20260911-hk-site-home-4"></script>
