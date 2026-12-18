@@ -103,6 +103,9 @@ for (const hostname of [HK, TW]) {
     if (hostname === HK) {
       await home.request({key:articleKey});
       assert.equal(calls.length,initial+2);
+      assert.equal(calls.at(-1).url,"https://wall.globalprotectionwall.com/api/public/official-article-interaction");
+      assert.equal(calls.at(-1).options.credentials,"omit");
+      assert.equal(calls.at(-1).body.action,"read");
     } else {
       await assert.rejects(home.request({key:articleKey}),/network reset/);
       assert.equal(calls.length,initial+1);
@@ -111,6 +114,7 @@ for (const hostname of [HK, TW]) {
     const beforeWrite = calls.length;
     await assert.rejects(home.request({key:articleKey},{action:"comment"}),/network reset/);
     assert.equal(calls.length,beforeWrite+1);
+    assert.equal(calls.at(-1).url,hostname === HK ? "https://wall.globalprotectionwall.com/api/public/official-article-interaction" : expected);
     let redirected;
     location.replace = url => { redirected = url; };
     if (hostname === TW) {
