@@ -380,10 +380,14 @@ jobs:
                   proxy_hide_header Access-Control-Allow-Origin;
                   proxy_hide_header Cache-Control;
                   proxy_cache off;
-                  proxy_next_upstream off;
-                  proxy_connect_timeout 5s;
+                  # Try another address on a connection failure. Never enable
+                  # non_idempotent, so a POST already sent cannot be replayed.
+                  proxy_next_upstream error timeout;
+                  proxy_next_upstream_tries 4;
+                  proxy_next_upstream_timeout 8s;
+                  proxy_connect_timeout 3s;
                   proxy_read_timeout 23s;
-                  add_header X-HK-Article-Origin "nginx-v3" always;
+                  add_header X-HK-Article-Origin "nginx-v4" always;
                   add_header X-HK-Article-Status $upstream_status always;
                   add_header Cache-Control "no-store" always;
                   add_header X-Content-Type-Options nosniff always;

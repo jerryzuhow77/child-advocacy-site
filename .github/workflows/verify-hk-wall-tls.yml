@@ -102,6 +102,59 @@ jobs:
           inspect_wall -noout -checkend 86400
           REMOTE
 
+      - name: Check connectivity and upgrade only the previous article relay
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'sudo python3 -' <<'PY'
+          from collections import Counter
+          from pathlib import Path
+          import shutil, re, subprocess, time
+          counts = Counter()
+          log = Path('/var/log/nginx/error.log')
+          if log.is_file():
+              with log.open('rb') as inp:
+                  inp.seek(max(0,log.stat().st_size-150000))
+                  for line in inp:
+                      if b'/api/public/official-article-interaction' not in line or b'upstream:' not in line: continue
+                      reason = next((r for r in ['Network is unreachable','Connection refused','timed out','SSL_do_handshake','certificate verify','reset by peer'] if r.encode() in line),'other')
+                      counts[(reason,'v6' if b'https://[' in line else 'v4')] += 1
+          print("Recent relay connection failures by category",dict(counts))
+          # Match only the managed v3 block. Retire this migration once all hosts use v4.
+          hosts = set()
+          for root in (Path('/etc/nginx/sites-enabled'),Path('/etc/nginx/conf.d')):
+              if root.exists():
+                  hosts.update(p.resolve() for p in root.iterdir() if p.is_file() and (root.name!='conf.d' or p.suffix=='.conf'))
+          backup_dir=Path('/var/backups/child-advocacy-nginx')
+          backup_dir.mkdir(parents=True,exist_ok=True)
+          backups={}
+          def upgrade(m):
+              block=m.group()
+              if 'X-HK-Article-Origin "nginx-v3"' not in block or 'proxy_set_header X-HK-Article-Edge "1";' not in block: return block
+              if 'proxy_pass https://cn.globalprotectionwall.com/child-advocacy-site/api/public/view-count;' not in block: return block
+              if 'proxy_next_upstream off;' not in block: return block
+              return block.replace('proxy_next_upstream off;', 'proxy_next_upstream error timeout; proxy_next_upstream_tries 4; proxy_next_upstream_timeout 8s;').replace('proxy_connect_timeout 5s;', 'proxy_connect_timeout 3s;').replace('"nginx-v3"','"nginx-v4"')
+          try:
+              for host in hosts:
+                  old=host.read_text()
+                  new=re.sub(r'location = /(?:api/public/official-article-interaction|child-advocacy-site/api/public/view-count) [{](?:[^{}]|[{][^{}]*[}])*[}]',upgrade,old)
+                  if new == old: continue
+                  back=backup_dir/(host.name+'.article-'+str(time.time_ns()))
+                  shutil.copy2(host,back)
+                  backups[host]=back
+                  host.write_text(new)
+              if backups:
+                  subprocess.run(['nginx','-t'],check=True)
+                  subprocess.run(['systemctl','reload','nginx'],check=True)
+                  time.sleep(2)
+              print('Updated managed files:',len(backups))
+          except Exception:
+              for host,back in backups.items():shutil.copy2(back,host)
+              subprocess.run(['nginx','-t'],check=True)
+              subprocess.run(['systemctl','reload','nginx'],check=True)
+              raise
+          PY
+
       - name: Check article read at the Hong Kong origin
         shell: bash
         run: |
@@ -110,6 +163,8 @@ jobs:
           set -Eeuo pipefail
           result="$(mktemp)"
           trap 'rm -f "$result"' EXIT
+          curl --silent --show-error --resolve wall.globalprotectionwall.com:443:127.0.0.1 --max-time 12 -X OPTIONS -H 'Origin: https://cn.globalprotectionwall.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' -D - -o /dev/null https://wall.globalprotectionwall.com/api/public/official-article-interaction | grep -i '^Access-Control-Allow-Origin: https://cn.globalprotectionwall.com'
+          for attempt in 1 2 3 4 5 6; do
           curl -sS --resolve wall.globalprotectionwall.com:443:127.0.0.1 --max-time 22 -D - -o "$result" \
             -H 'Origin: https://cn.globalprotectionwall.com' -H 'Content-Type: application/json' \
             --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
@@ -120,5 +175,6 @@ jobs:
             exit 1
           fi
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
+          done
           REMOTE
 

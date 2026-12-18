@@ -92,7 +92,9 @@ for combined in [True,False]:
             assert 'proxy_ssl_verify on;' in after_tls
             assert 'if ($http_x_hk_article_edge != "") { return 508; }' in after_tls
             assert 'Access-Control-Allow-Origin "https://cn.globalprotectionwall.com"' in after_tls
-            assert 'proxy_next_upstream off;' in after_tls
+            assert 'proxy_next_upstream error timeout;' in after_tls
+            assert 'proxy_next_upstream_tries 4;' in after_tls
+            assert 'proxy_next_upstream non_idempotent' not in after_tls
         saved={p:p.read_text() for p in (cn,tls)}
         with patch('subprocess.run',side_effect=[subprocess.CalledProcessError(1,'nginx'),None,None]):
             try: exec(compile(test_code,'remote-nginx','exec'),{})
