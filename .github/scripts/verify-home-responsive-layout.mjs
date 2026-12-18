@@ -123,6 +123,13 @@ try{
   assert(layout.visible&&layout.count===25&&layout.unique===25&&layout.first?.includes('/chen-shangjie-appeal-issues-20261115/')&&
     layout.dates.every((d,i)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&(i===0||d<=layout.dates[i-1]))&&
     (width<1024||layout.rows===5),`${region}/${locale}/${width}: invalid latest 25 ${JSON.stringify(layout)}`);
+  // Check the independent memorial feature and its translated article before counting its footprint.
+  const memorial=page.locator('main > #mother-feature + #kaikai-film');
+  const articlePath='/child-advocacy-site/news/kaikai-memorial-film-20261224/'+(locale==='zh-Hant'?'':locale+'/');
+  assert(await memorial.count()===1 && await memorial.locator('video[data-memorial][playsinline][preload="none"]').isVisible() &&
+    await memorial.locator('.kf-start').isVisible() && await memorial.locator('a').isVisible() &&
+    await memorial.locator('a').evaluate((el,expected)=>new URL(el.href).pathname===expected,articlePath),
+    `${region}/${locale}/${width}: check memorial placement, player and article link`);
   assert(await page.locator('#home-film .cinema-poster').isVisible(),`${region}/${locale}/${width}: mobile film poster hidden`);
   if(width===390){
    await page.locator('[data-cinema-open]').first().click();
@@ -172,7 +179,7 @@ try{
    // Bound each post-baseline block independently. Count only visible boxes.
    const extraModules=[
     ['#home-latest-25-20261118',innerWidth<=760?3900:2800],
-    ['#mother-feature',1500],['#court-hearing-home-20270108',1350],
+    ['#mother-feature',1500],['#kaikai-film',innerWidth<=800?820:600],['#court-hearing-home-20270108',1350],
     ['.cpa-hearing-feature',850],['.who-was-deceived-home',850],['.coordination-home',850],
     ['.cpa-daily-lead',900],['#weekend-roundup-pinned',900],['#daily-pinned-20261121',1800]
    ].flatMap(([selector,limit])=>[...document.querySelectorAll('main>'+selector)].map(e=>({selector,limit,height:footprint(e)})));
