@@ -28,6 +28,12 @@ try{
    if(u.hostname!==host){await route.abort();return;}
    if(!u.pathname.startsWith('/child-advocacy-site/')){await route.abort();return;}
    const rel=decodeURIComponent(u.pathname.slice('/child-advocacy-site/'.length));
+   // The Hong Kong counter is a same-origin service, not a checked-in file.
+   if(region==='hk' && rel==='api/views' && route.request().method()==='GET' &&
+      route.request().resourceType()==='fetch' && u.searchParams.has('page') &&
+      ['0','1'].includes(u.searchParams.get('increment'))){
+    await route.fulfill({json:{value:2987}});return;
+   }
    const filename=path.join(root,rel.endsWith('/')||!rel?rel+'index.html':rel);
    if(!filename.startsWith(root+path.sep)){await route.abort();return;}
    try{await fs.access(filename)}catch{errors.push('Missing resource: '+rel);await route.fulfill({status:404,body:'Missing'});return;}
@@ -54,7 +60,7 @@ try{
   const inspect=()=>{
    const visible=e=>e&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&Number(getComputedStyle(e).opacity)!==0&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
    const main=document.querySelector('main');
-   return {lang:document.documentElement.lang,width:innerWidth,height:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,mainCount:document.querySelectorAll('main').length,h1:document.querySelectorAll('h1').length,pinned:document.querySelectorAll('#news-flash .home-card').length,news:document.querySelectorAll('#home-media-reports .news-card').length,dates:[...document.querySelectorAll('#home-media-reports [data-date]')].map(e=>e.dataset.date),counter:document.querySelectorAll('main [data-home-view-counter]').length,desktopNav:visible(document.querySelector('.primary-nav')),mobileMenu:visible(document.querySelector('.mobile-menu')),legacy:document.querySelectorAll('[data-ink-archived],.home-priority-strip,.home-document-disc-orbit,.home-news-reel').length,sections:[...main.querySelectorAll(':scope>section')].map(e=>({id:e.id,className:e.className,height:Math.round(e.getBoundingClientRect().height)})),anchors:[...document.querySelectorAll('a[href^="#"]')].filter(a=>a.hash.length>1&&!document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a=>a.hash),externalTopics:[...document.querySelectorAll('a[data-external-topic]')].map(a=>({href:a.href,text:a.textContent})),routes:[...document.querySelectorAll('a[href]')].map(a=>a.href),images:[...main.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),qualifier:document.querySelector('#news-hearing').textContent.includes(({en:'Official court schedule unverified',ja:'公式裁判日程は未確認','zh-Hant':'官方庭期待核','zh-Hans':'官方庭期待核'})[document.documentElement.lang])};
+   return {lang:document.documentElement.lang,width:innerWidth,height:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,mainCount:document.querySelectorAll('main').length,h1:document.querySelectorAll('h1').length,pinned:document.querySelectorAll('#news-flash .home-card').length,news:document.querySelectorAll('#home-media-reports .news-card').length,dates:[...document.querySelectorAll('#home-media-reports [data-date]')].map(e=>e.dataset.date),counter:document.querySelectorAll('main [data-home-view-counter]').length,desktopNav:visible(document.querySelector('.primary-nav')),mobileMenu:visible(document.querySelector('.mobile-menu')),legacy:document.querySelectorAll('[data-ink-archived],.home-priority-strip,.home-document-disc-orbit,.home-news-reel').length,sections:[...main.querySelectorAll(':scope>section')].map(e=>({id:e.id,className:e.className,height:Math.round(e.getBoundingClientRect().height)})),anchors:[...document.querySelectorAll('a[href^="#"]')].filter(a=>a.hash.length>1&&!document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a=>a.hash),externalTopics:[...document.querySelectorAll('a[data-external-topic]')].map(a=>({href:a.href,text:a.textContent})),routes:[...document.querySelectorAll('a[href]')].map(a=>a.href),images:[...main.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),qualifier:document.querySelector('#news-hearing').innerText.includes(({en:'Official court schedule unverified',ja:'公式裁判日程は未確認','zh-Hant':'均以承審法院最新公告為準','zh-Hans':'均以承审法院最新公告为准'})[document.documentElement.lang])};
   };
   const report=await page.evaluate(inspect);
   const footerLanguages=await page.locator('.footer-regions a').evaluateAll(links=>links.map(a=>({path:new URL(a.href).pathname,host:new URL(a.href).hostname,label:a.textContent.trim()})));
@@ -81,9 +87,33 @@ try{
   assert(!media.loopSource&&!media.filmSource&&media.poster>0,`${region}/${locale}/${width}: reduced-motion poster or deferred full film failed`);
   const artwork=await page.evaluate(()=>{const sections=[...document.querySelector('main').children].filter(e=>e.tagName==='SECTION').map(e=>e.id);const actionFocus=sections.indexOf('october-action-focus');return{cells:[...new Set([...document.querySelectorAll('.ink-vignette:not(:has(.ink-standalone))')].map(e=>Number(e.dataset.inkCell)))].sort(),banners:[...document.querySelectorAll('.ink-section-vignette')].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,image:e.querySelector('img').naturalWidth})),sections,actionFocus};});
   assert(artwork.cells.join(',')==='0,1,2,3,4,5,6,7'&&artwork.banners.length===4&&artwork.banners.every(e=>e.width>0&&e.height>0&&e.image>0)&&artwork.actionFocus>=0&&artwork.sections.indexOf('home-film')>artwork.actionFocus,`${region}/${locale}/${width}: sixteen paintings or action-focus/film placement incomplete ${JSON.stringify(artwork)}`);
-  // The Xuanxuan follow-up card is intentionally between the action and film sections.
-  const between=await page.evaluate(()=>{const sections=[...document.querySelectorAll('main>section')];const a=sections.findIndex(e=>e.id==='october-action-focus'),f=sections.findIndex(e=>e.id==='home-film');return sections.slice(a+1,f).map(e=>({allowed:e.matches('.xuanxuan-home-card'),links:e.querySelectorAll('a').length}));});
-  assert(between.length===1&&between.every(e=>e.allowed&&e.links===1),`${region}/${locale}/${width}: unexpected content between action focus and film ${JSON.stringify(between)}`);
+  // Validate the two editorial layouts, including the closed legacy notices.
+  const layout=await page.evaluate(()=>{
+   const sections=[...document.querySelectorAll('main>section')];
+   const from=sections.findIndex(e=>e.id==='october-action-focus'), to=sections.findIndex(e=>e.id==='home-film');
+   const expected=[
+    ['.cpa-hearing-feature',1],['.who-was-deceived-home',1],['.coordination-home',1],
+    ['#home-latest-25-20261118',25],['.cpa-daily-lead',1],['.mobile-daily-brief',1],
+    ['#previous-hearing-notice',4],['.xuanxuan-home-card',1]
+   ];
+   const between=sections.slice(from+1,to).map(e=>{
+    const entry=expected.find(([selector])=>e.matches(selector));
+    return entry && e.querySelectorAll('a').length===entry[1]?entry[0]:'unexpected: '+(e.id||e.className);
+   });
+   const cards=[...document.querySelectorAll('#cpa-latest-cards>li')];
+   const links=cards.map(e=>e.querySelector('a')?.pathname);
+   const dates=cards.slice(1).map(e=>e.querySelector('time')?.dateTime);
+   const visible=cards.every(e=>e.offsetWidth>0&&e.offsetHeight>0&&!e.closest('details:not([open])')&&e.querySelector('strong')?.innerText.trim());
+   const rows=new Set(cards.map(e=>Math.round(e.getBoundingClientRect().top))).size;
+   return {between,expected:expected.map(e=>e[0]),visible,rows,count:cards.length,
+    unique:new Set(links).size,first:links[0],dates,expanded:document.querySelector('#october-action-focus')?.dataset.expanded};
+  });
+  const chinese=locale.startsWith('zh-');
+  const required=chinese?layout.expected:['.xuanxuan-home-card'];
+  assert(layout.between.length===required.length&&required.every(sel=>layout.between.includes(sel)),`${region}/${locale}/${width}: incorrect action/film sections ${JSON.stringify(layout.between)}`);
+  assert((!chinese||layout.expanded==='true')&&layout.visible&&layout.count===25&&layout.unique===25&&layout.first?.includes('/chen-shangjie-appeal-issues-20261115/')&&
+    layout.dates.every((d,i)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&(i===0||d<=layout.dates[i-1]))&&
+    (width<1024||layout.rows===5),`${region}/${locale}/${width}: invalid latest 25 ${JSON.stringify(layout)}`);
   assert(await page.locator('#home-film .cinema-poster').isVisible(),`${region}/${locale}/${width}: mobile film poster hidden`);
   if(width===390){
    await page.locator('[data-cinema-open]').first().click();
@@ -130,7 +160,17 @@ try{
    // Measure only rows beyond the original six cards, including their grid gaps.
    const original=cards.slice(0,6),extra=cards.slice(6);
    const bottom=list=>Math.max(...list.map(e=>e.getBoundingClientRect().bottom));
-   return {modules,pinned:{cards:pinned.length,height:pinned.reduce((n,e)=>n+footprint(e),0)},news:extra.length?Math.max(0,bottom(cards)-bottom(original)):0,extraCards:extra.length};
+   // Bound each post-baseline block independently. Count only visible boxes.
+   const extraModules=[
+    ['#home-latest-25-20261118',innerWidth<=760?3900:2800],
+    ['#mother-feature',1500],['#court-hearing-home-20270108',1350],
+    ['.cpa-hearing-feature',850],['.who-was-deceived-home',850],['.coordination-home',850],
+    ['.cpa-daily-lead',900],['#weekend-roundup-pinned',900],['#daily-pinned-20261121',1800]
+   ].flatMap(([selector,limit])=>[...document.querySelectorAll('main>'+selector)].map(e=>({selector,limit,height:footprint(e)})));
+   // Keep the first two hearing cards in the original core budget.
+   const events=[...document.querySelectorAll('#october-action-focus .upcoming-hearing')];
+   if(events.length>2)extraModules.push({selector:'extra hearings',limit:(events.length-2)*520,height:Math.max(0,bottom(events)-bottom(events.slice(0,2)))});
+   return {extraModules,modules,pinned:{cards:pinned.length,height:pinned.reduce((n,e)=>n+footprint(e),0)},news:extra.length?Math.max(0,bottom(cards)-bottom(original)):0,extraCards:extra.length};
   });
   const baseline=reports.find(r=>r.region===region&&r.locale==='zh-Hant'&&r.width===width);
   const translationScale=locale==='zh-Hant'?1:(width<=760?1.6:1.35);
@@ -140,7 +180,8 @@ try{
   assert(additions.modules.every(m=>m.height<(m.name==='guardian-wall-gateway'?(width<=900?2400:1200):(width<=760?1200:700))*translationScale),`${region}/${locale}/${width}: added editorial section too tall ${JSON.stringify(additions)}`);
   assert(additions.pinned.height<additions.pinned.cards*(width<=760?700:500)*translationScale+1,`${region}/${locale}/${width}: added pinned reports too tall ${JSON.stringify(additions)}`);
   assert(additions.news<additions.extraCards*(width<=760?400:300)*translationScale+1,`${region}/${locale}/${width}: added news rows too tall ${JSON.stringify(additions)}`);
-  const additionHeight=additions.modules.reduce((n,m)=>n+m.height,0)+additions.pinned.height+additions.news;
+  assert(additions.extraModules.every(m=>m.height<=m.limit*translationScale)&&new Set(additions.extraModules.map(m=>m.selector)).size===additions.extraModules.length,`${region}/${locale}/${width}: oversized or duplicate editorial block ${JSON.stringify(additions.extraModules)}`);
+  const additionHeight=additions.extraModules.reduce((n,m)=>n+m.height,0)+additions.modules.reduce((n,m)=>n+m.height,0)+additions.pinned.height+additions.news;
   report.coreHeight=report.height-additionHeight;
   report.additions=additions;
   const newEditorialAllowance=editorial.seriesHeight+editorial.added*(width<=760?65:40);
@@ -148,7 +189,18 @@ try{
   assert(report.coreHeight<heightBudget,`${region}/${locale}/${width}: excessive core page height ${report.coreHeight} (budget ${Math.round(heightBudget)}), total ${report.height}`);
   const collections=await page.evaluate(()=>({portals:document.querySelectorAll('#home-sections .portal-card').length,chapters:document.querySelectorAll('.chapter-grid .chapter-card').length,topics:document.querySelectorAll('#observation-directory a').length,history:document.querySelectorAll('#home-historical-cases .history-card').length,cases:document.querySelectorAll('#home-social-cases a').length,comics:document.querySelectorAll('#home-court-comics .comic-card').length,hidden:['home-sections','case-reading','home-special-features','home-social-cases','home-historical-cases','home-court-comics','home-memorial','social'].filter(id=>{const e=document.getElementById(id);return !e||e.closest('details:not([open])')||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height===0;})}));
   assert(collections.portals===8&&collections.chapters===4&&collections.topics>=19&&collections.history>=8&&collections.cases>=9&&collections.comics===3&&!collections.hidden.length,`${region}/${locale}/${width}: restored collection missing or hidden ${JSON.stringify(collections)}`);
-  for(const href of report.routes){const u=new URL(href);if(region==='hk')assert(u.hostname!=='jerryzuhow77.github.io'||['/child-advocacy-site/','/child-advocacy-site/en/','/child-advocacy-site/ja/'].includes(u.pathname)||report.externalTopics.some(a=>a.href===href&&a.text.trim().length>0),`${region}/${locale}/${width}: unintended Taiwan article route ${href}`);if(u.hostname===host&&u.pathname.startsWith('/child-advocacy-site/')){const p=u.pathname.slice('/child-advocacy-site/'.length);try{await fs.access(path.join(root,p.endsWith('/')||!p?p+'index.html':p))}catch{failures.push(`${region}/${locale}/${width}: missing article route ${href}`)}}}
+  // Only the explicitly selected Traditional edition has cross-host links
+  // to the news desk and weekend digest. Verify the exact local counterpart.
+  const traditionalNav=locale==='zh-Hant' ? await page.locator('#weekend-20261213-link,a[data-hans-href="./news/zh-Hans/"]').evaluateAll(nodes=>nodes.map(a=>a.href)) : [];
+  const allowedNews=['/child-advocacy-site/news/','/child-advocacy-site/news/weekend-child-protection-roundup-20261213/'];
+  for(const href of traditionalNav){
+   const u=new URL(href);
+   if(u.hostname!==host&&region==='hk'){
+    assert(u.hostname==='jerryzuhow77.github.io'&&allowedNews.includes(u.pathname)&&u.search==='?lang=zh-Hant',`Unexpected cross-site news destination ${href}`);
+    await fs.access(path.join(root,u.pathname.slice('/child-advocacy-site/'.length),'index.html'));
+   }
+  }
+  for(const href of report.routes){const u=new URL(href);if(region==='hk')assert(u.hostname!=='jerryzuhow77.github.io'||['/child-advocacy-site/','/child-advocacy-site/en/','/child-advocacy-site/ja/'].includes(u.pathname)||traditionalNav.includes(href)||report.externalTopics.some(a=>a.href===href&&a.text.trim().length>0),`${region}/${locale}/${width}: unintended Taiwan article route ${href}`);if(u.hostname===host&&u.pathname.startsWith('/child-advocacy-site/')){const p=u.pathname.slice('/child-advocacy-site/'.length);try{await fs.access(path.join(root,p.endsWith('/')||!p?p+'index.html':p))}catch{failures.push(`${region}/${locale}/${width}: missing article route ${href}`)}}}
   if(width<1024){await page.locator('.mobile-menu summary').click();assert(await page.locator('.mobile-menu nav').isVisible(),`${region}/${locale}/${width}: mobile menu fails to open`);await page.locator('.mobile-menu nav a[href="#home-media-reports"]').click();assert(!await page.locator('.mobile-menu nav').isVisible(),`${region}/${locale}/${width}: mobile menu fails to close`);}
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await page.waitForTimeout(400);

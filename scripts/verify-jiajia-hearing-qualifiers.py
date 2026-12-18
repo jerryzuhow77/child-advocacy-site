@@ -17,16 +17,9 @@ TARGETS = {
     'news/liangping-naimilk-jiajia-hearing-20261007/zh-Hans/index.html': (
         '既有资料标注 16:45 为开庭', '约 16:30 为集合', '新海报标示 16:30 未注明用途'
     ),
-    'en/features/social-observation/three-cases-hearings-202610-11/index.html': (
-        '16:45 is listed as the hearing time', '16:30 as the gathering time',
-        'poster lists 16:30 without stating which it is'
-    ),
     'en/news/three-upcoming-hearings-20261004/index.html': (
         '16:45 is listed as the hearing time', '16:30 as the gathering time',
         'poster lists 16:30 without'
-    ),
-    'ja/features/social-observation/three-cases-hearings-202610-11/index.html': (
-        '16:45を開廷時刻', '16:30頃を集合時刻', 'ポスターは16:30とだけ示し'
     ),
     'ja/news/three-upcoming-hearings-20261004/index.html': (
         '16:45を開廷時刻', '16:30頃を集合時刻', 'ポスターは16:30とだけ示し'
@@ -39,6 +32,27 @@ for path, phrases in TARGETS.items():
     for phrase in phrases:
         assert phrase in text, f'Missing separate time-role boundary in {path}: {phrase}'
         units += 1
+
+# The rolling five-case schedule now lists a different hearing. Keep the
+# older time discrepancy on the October reports, not on the December card.
+for locale, boundaries in {
+    "en": ("not court notices", "court’s latest official notice"),
+    "ja": ("裁判所公告ではありません", "裁判所の最新公告で確認"),
+}.items():
+    schedule = ROOT / locale / 'features/social-observation/three-cases-hearings-202610-11/index.html'
+    html = schedule.read_text(encoding="utf-8")
+    main = re.search(r'<main\b[^>]*>(.*?)</main>', html, re.S)
+    assert main, f'Missing schedule: {schedule}'
+    for phrase in boundaries:
+        assert phrase in main[1], f'Missing official schedule qualification: {schedule}'
+        units += 1
+    cards = re.findall(r'<article class="card".*?</article>', main[1], re.S)
+    milk = [card for card in cards if 'href="#milk"' in card]
+    assert len(milk) == 1, f'Missing or duplicate Jiajia entry: {schedule}'
+    assert re.search(r'<time>[^<]+</time>', milk[0]), f'Missing Jiajia date: {schedule}'
+    if '16:30' in milk[0] or '16:45' in milk[0]:
+        assert QUALIFIER.search(milk[0]) and all(t in milk[0] for t in ('16:30', '16:45')), schedule
+    units += 2
 
 news_desk = (ROOT / 'assets/news-desk-20260903.js').read_text(encoding='utf-8')
 for phrase in ('16:45 為開庭', '16:30 為集合', '新海報標示 16:30 未註明用途'):

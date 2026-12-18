@@ -186,6 +186,44 @@ def ensure_shared_record_assets(document: str, source: str) -> str:
             document = document.replace(marker, source_tag.group(0) + "\n" + marker, 1)
     return document
 
+NEWS_HELP = re.compile(r'<section class="news-shell news-help".*?</section>', re.I | re.S)
+NEWS_CONTACTS = {
+    'zh-Hant': ('taiwanHelpTitle', 'tel:113', 'https://ecare.mohw.gov.tw/', 'tel:110'),
+    'zh-Hans': ('hongKongHelpTitle', 'tel:+85223432255', 'https://www.swd.gov.hk/tc/department/', 'tel:999'),
+}
+
+
+def news_signature_input(fragment: str, locale: str) -> str:
+    """Validate regional contacts before comparing the shared news template."""
+    title, hotline, authority, emergency = NEWS_CONTACTS[locale]
+    panels = NEWS_HELP.findall(fragment)
+    if len(panels) != 1:
+        raise ValueError(f'{locale}: expected exactly one news help panel')
+    panel = panels[0]
+    if (f'aria-labelledby="{title}"' not in panel or f'id="{title}"' not in panel
+            or re.findall(r'<a\b[^>]*\shref="([^"]+)"', panel) != [hotline, authority, emergency]):
+        raise ValueError(f'{locale}: incorrect regional help heading or destinations')
+    for target in (hotline, emergency):
+        label = re.search(rf'href="{re.escape(target)}"[^>]*>\s*<strong>([^<]+)</strong>', panel)
+        if not label or label[1].replace(' ', '') != target.removeprefix('tel:').removeprefix('+852'):
+            raise ValueError(f'{locale}: phone label does not match {target}')
+    fallback = re.search(r'<noscript>(.*?)</noscript>', fragment, re.S)
+    if not fallback or emergency[4:] not in fallback[1] or (locale == 'zh-Hans' and '113／110' in fallback[1]):
+        raise ValueError(f'{locale}: wrong emergency number in the no-script message')
+    # Normalize only the checked attributes inside this one section. All tags,
+    # other IDs and external references remain subject to the normal comparison.
+    normalized = panel.replace(f'id="{title}"', 'id="regionalHelpTitle"').replace(
+        f'href="{authority}"', 'href="https://regional-help.invalid/"')
+    return fragment.replace(panel, normalized, 1)
+
+
+def same_structure(route: str, source: str, target: str) -> bool:
+    if route == 'news/':
+        source = news_signature_input(source, 'zh-Hant')
+        target = news_signature_input(target, 'zh-Hans')
+    return structural_signature(source) == structural_signature(target)
+
+
 def structural_signature(fragment: str) -> dict[str, object]:
     tags = {tag: len(re.findall(rf"<{tag}\b", fragment, re.I)) for tag in ("h1", "h2", "h3", "p", "li", "details", "section", "article")}
     ids = sorted(re.findall(r"\bid\s*=\s*[\"']([^\"']+)", fragment, re.I))
@@ -237,7 +275,12 @@ def synchronize(check_only: bool) -> int:
                         continue
                 errors.append(f"{route}: missing main element")
                 continue
-            if structural_signature(source_main.group(0)) != structural_signature(target_main.group(0)):
+            try:
+                matches = same_structure(route, source_main.group(0), target_main.group(0))
+            except ValueError as error:
+                errors.append(f"{route}: {error}")
+                continue
+            if not matches:
                 errors.append(f"{route}: zh-Hans main content is not structurally complete")
             if route in KAIKAI_ROUTES and "剀剀" in target_text:
                 errors.append(f"{route}: mixed Simplified proper name 剀剀 remains; use 凯凯")
@@ -305,13 +348,18 @@ def synchronize(check_only: bool) -> int:
         # Chinese news hub. Preserve that localized section while synchronizing the
         # shared news layout and article listing.
         if route == "news/":
-            target_help = re.search(r'<section class="news-shell news-help".*?</section>', target_main.group(0), re.I | re.S)
-            converted_help = re.search(r'<section class="news-shell news-help".*?</section>', converted_main, re.I | re.S)
-            if target_help and converted_help:
-                converted_main = converted_main[:converted_help.start()] + target_help.group(0) + converted_main[converted_help.end():]
+            target_help = NEWS_HELP.search(target_main.group(0))
+            converted_help = NEWS_HELP.search(converted_main)
+            if not target_help or not converted_help:
+                raise SystemExit("news/: missing regional help panel")
+            converted_main = converted_main[:converted_help.start()] + target_help.group(0) + converted_main[converted_help.end():]
+            converted_main = re.sub(
+                r'(<noscript>.*?)113／110(.*?</noscript>)',
+                r'\g<1>999\g<2>', converted_main, flags=re.S,
+            )
         target_fragment = target_main.group(0)
         if re.match(r'<main\b[^>]*\bdata-cpa-reviewed-translation="zh-Hans"', target_fragment, re.I):
-            if structural_signature(source_main.group(0)) != structural_signature(target_fragment):
+            if not same_structure(route, source_main.group(0), target_fragment):
                 errors.append(f"{route}: reviewed zh-Hans translation needs the same sections and sources as zh-Hant")
                 continue
             converted_main = target_fragment

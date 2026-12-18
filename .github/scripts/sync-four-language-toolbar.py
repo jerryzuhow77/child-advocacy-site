@@ -243,6 +243,7 @@ def main() -> None:
                 changed += 1
             continue
         updated = repair_english_region_label(path, repair_japanese_court_terms(path, sync_legal_note(localize_links(path, inject(path, original), routes)))).replace('20260903-comment-key-2', COMMENT_VERSION)
+        updated = updated.replace('article-comments-20260828.js?v=20260828-1', f'article-comments-20260828.js?v={COMMENT_VERSION}')
         route = neutral_route(path, html_locale(path, original))
         if route in routes:
             updated = re.sub(r'<link\b(?=[^>]*rel=["\']alternate["\'])(?=[^>]*hreflang=)[^>]*>\s*', '', updated, flags=re.I)
