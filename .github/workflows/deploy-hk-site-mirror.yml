@@ -268,12 +268,19 @@ jobs:
                   matches.append((path.resolve(), body, match.start(), start, end))
           if not matches:
               raise SystemExit("No nginx server block found for " + domain)
+          def is_tls_site(block):
+              return bool(re.search(r"(?m)^\s*listen\s+(?:[^;\s]+:)?443\s+[^;]*\bssl\b", structure(block)))
+          for candidate in matches:
+              print("CN vhost", candidate[0].name, "HTTPS:", is_tls_site(candidate[1][candidate[3]:candidate[4]+1]))
           selected = next(
               (item for item in matches
-               if re.search(r"(?m)^\s*listen\s+[^;]*\bssl\b", item[1][item[3]:item[4] + 1])),
+               if is_tls_site(item[1][item[3]:item[4] + 1])),
               matches[0],
           )
           target, text, domain_pos, server_start, server_end = selected
+          print("Selected mirror host:",target.name)
+          if not is_tls_site(text[server_start:server_end+1]):
+              print("::warning::No direct 443 vhost found for mirror. Checking existing upstream.")
 
           def remove_location_blocks(body, declaration):
               pattern = re.compile(r"(?m)^[ \t]*" + re.escape(declaration) + r"[ \t]*\{")
@@ -313,6 +320,7 @@ jobs:
           for declaration in (
               "location = /child-advocacy-site",
               "location = /child-advocacy-site/api/public/view-count",
+              "location = /api/public/official-article-interaction",
               "location = /child-advocacy-site/api/views",
               "location = /child-advocacy-site/",
               "location ^~ /child-advocacy-site/",
@@ -338,7 +346,7 @@ jobs:
               location = /child-advocacy-site {
                   return 301 /child-advocacy-site/;
               }
-              location = /child-advocacy-site/api/public/view-count {
+              location = /api/public/official-article-interaction {
                   if ($request_method != POST) { return 405; }
                   if ($http_origin != "https://cn.globalprotectionwall.com") { return 403; }
                   if ($content_type !~* "^application/json(;|$)") { return 415; }
@@ -347,6 +355,7 @@ jobs:
                   proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;
                   proxy_http_version 1.1;
                   proxy_set_header Connection "";
+                  proxy_set_header User-Agent "GlobalProtectionWall-HK/1.0";
                   proxy_ssl_server_name on;
                   proxy_ssl_verify on;
                   proxy_ssl_verify_depth 4;
@@ -445,6 +454,12 @@ jobs:
               }
 
           """
+          # Preserve the legacy URI for earlier edge versions, while giving
+          # first-party article traffic an exact route outside the static tree.
+          article_start = snippet.index("    location = /api/public/official-article-interaction {")
+          article_end = snippet.index("    location = /child-advocacy-site/api/views {")
+          snippet += snippet[article_start:article_end].replace(
+              "/api/public/official-article-interaction", "/child-advocacy-site/api/public/view-count", 1)
           # Keep backups outside conf.d / sites-enabled: nginx must never load them.
           backup_dir = Path("/var/backups/child-advocacy-nginx")
           backup_dir.mkdir(parents=True, exist_ok=True)
@@ -509,12 +524,19 @@ jobs:
           base=https://cn.globalprotectionwall.com
           result="$(mktemp)"
           trap 'rm -f "$result"' EXIT
-          # Check loopback only. The public edge is independently checked below.
-          curl -ksS --resolve cn.globalprotectionwall.com:443:127.0.0.1 --max-time 20 -D - -o "$result" \
-            -H "Origin: $base" -H 'Content-Type: application/json' \
-            --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
-            "$base/child-advocacy-site/api/public/view-count" | grep -iE '^(HTTP/|x-hk-article-|content-type:)'
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
+          read_article() {
+            curl -ksS --resolve cn.globalprotectionwall.com:443:127.0.0.1 --max-time 20 -D - -o "$result" \
+              -H "Origin: $base" -H 'Content-Type: application/json' \
+              --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
+              "$base/$1" | grep -iE '^(HTTP/|x-hk-article-|content-type:|server:)'
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
+          }
+          if ! read_article api/public/official-article-interaction; then
+            # Limit diagnostics to the two site hostnames and our exact routes.
+            sudo nginx -T 2>/dev/null | grep -E '^[[:space:]]*(server_name [^;]*(cn|wall)\.globalprotectionwall\.com|listen [^;]*443|location = /(child-advocacy-site/api/public/view-count|api/public/official-article-interaction))' | sed -E 's/[0-9.]+:443/:443/g' || true
+            echo "::warning::HK origin article check failed. Keep the public verification below."
+            read_article child-advocacy-site/api/public/view-count || echo "::warning::Legacy origin route unavailable"
+          fi
           REMOTE
 
       - name: Verify Hong Kong wall

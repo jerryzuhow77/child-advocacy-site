@@ -41,6 +41,10 @@ for (const hostname of [HK, TW]) {
       FormData: class { get(name) { return fields[name]; } },
       fetch: async (url, options) => {
         calls.push({url, body:JSON.parse(options.body), options});
+        if (mode === "network-once") {
+          mode = 200;
+          throw new TypeError("network reset");
+        }
         if (mode === "abort") throw Object.assign(new Error(), {name:"AbortError"});
         return {ok:mode === 200, status:mode, json:async()=>({
           comments:[fixture, {...fixture, content:"一般留言"}], commentCount:2, viewCount:3, likeCount:1
@@ -94,6 +98,19 @@ for (const hostname of [HK, TW]) {
     check(calls.at(-1));
     const other = await home.request({key:"official-news-other"});
     assert.equal(other.comments.length,2);
+    mode = "network-once";
+    const initial = calls.length;
+    if (hostname === HK) {
+      await home.request({key:articleKey});
+      assert.equal(calls.length,initial+2);
+    } else {
+      await assert.rejects(home.request({key:articleKey}),/network reset/);
+      assert.equal(calls.length,initial+1);
+    }
+    mode = "network-once";
+    const beforeWrite = calls.length;
+    await assert.rejects(home.request({key:articleKey},{action:"comment"}),/network reset/);
+    assert.equal(calls.length,beforeWrite+1);
     let redirected;
     location.replace = url => { redirected = url; };
     if (hostname === TW) {
