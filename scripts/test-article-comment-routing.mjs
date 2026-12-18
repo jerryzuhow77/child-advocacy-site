@@ -19,7 +19,7 @@ for (const hostname of [HK, TW]) {
     const expected = hostname === HK ? "/child-advocacy-site/api/public/view-count" :
       "https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count";
     const calls = [];
-    let mode = 200, resets = 0;
+    let receipt = {}, mode = 200, resets = 0;
     const fields = { nickname: " ", content: "  加油  ", website: "" };
     const button = {}, output = {dataset:{}}, count = {}, nickname = {};
     const form = {
@@ -43,7 +43,7 @@ for (const hostname of [HK, TW]) {
         calls.push({url, body:JSON.parse(options.body), options});
         if (mode === "abort") throw Object.assign(new Error(), {name:"AbortError"});
         return {ok:mode === 200, status:mode, json:async()=>({
-          comments:[fixture, {...fixture, content:"一般留言"}], commentCount:2, viewCount:3, likeCount:1
+          ...receipt, comments:[fixture, {...fixture, content:"一般留言"}], commentCount:2, viewCount:3, likeCount:1
         })};
       }
     };
@@ -68,7 +68,21 @@ for (const hostname of [HK, TW]) {
       assert.equal(resets,0);
     }
     mode = 200;
+    const beforePrivacy = calls.length;
+    fields.content = "請聯絡 test@example.org";
     await submit();
+    assert.equal(calls.length, beforePrivacy);
+    fields.content = "  加油  ";
+    await submit();
+    assert.equal(output.dataset.state,"unconfirmed");
+    assert.equal(resets,0);
+    receipt = {status:"rejected"};
+    await submit();
+    assert.equal(output.dataset.state,"error");
+    assert.equal(resets,0);
+    receipt = {status:"pending",receiptId:"receipt-123"};
+    await submit();
+    assert.match(output.textContent,/receipt-123/);
     assert.equal(resets,1);
     assert.equal(output.dataset.state,"success");
     const check = ({url,body,options}) => {
@@ -90,7 +104,19 @@ for (const hostname of [HK, TW]) {
     assert.equal(item.key,articleKey);
     await home.openComments(item);
     await tick();
+    const beforeHome = calls.length;
+    fields.nickname = "０９００１２３４５６";
     await submit();
+    assert.equal(calls.length, beforeHome);
+    fields.nickname = " ";
+    receipt = {receiptId:"<script>"};
+    await submit();
+    assert.doesNotMatch(output.textContent, /<script>/);
+    assert.equal(output.dataset.state, "unconfirmed");
+    receipt = {commentStatus:"pending",trackingId:"receipt-456"};
+    await submit();
+    assert.match(output.textContent,/receipt-456/);
+    assert.equal(output.dataset.state, "success");
     check(calls.at(-1));
     const other = await home.request({key:"official-news-other"});
     assert.equal(other.comments.length,2);
