@@ -14,7 +14,7 @@ for (const hostname of [HK, TW]) {
   ]) {
     const html = read("news/kaikai-mother-20261215/" + folder + "index.html");
     assert.match(html, /article-comments-20260828\.js\?v=20260905-comment-key-3.*20261215-hk/);
-    const location = new URL("https://" + hostname + route + folder);
+    const location = new URL("https://" + hostname + route + folder + "?utm_source=test#reply");
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
     const expected = hostname === HK ? "/child-advocacy-site/api/public/view-count" :
       "https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count";
@@ -77,7 +77,7 @@ for (const hostname of [HK, TW]) {
       assert.equal(body.nickname,visitor);
       assert.equal(body.content,"加油");
       assert.equal(body.articleKey,articleKey);
-      assert.equal(new URL(body.url).hostname,TW);
+      assert.equal(body.url, "https://" + hostname + route + folder);
       assert.equal(options.credentials,"omit");
     };
     check(calls.at(-1));
@@ -96,10 +96,19 @@ for (const hostname of [HK, TW]) {
     assert.equal(other.comments.length,2);
     let redirected;
     location.replace = url => { redirected = url; };
+    if (hostname === TW) {
+      const source = new URL("https://" + TW + route + folder + "?cpa_source=hk&next=https://example.org");
+      let destination;
+      source.replace = url => { destination = url; };
+      vm.runInNewContext(read("assets/four-language-toolbar-20260901.js"), {
+        ...ctx, window:{}, location:source
+      });
+      assert.equal(destination, "https://" + HK + route + folder);
+    }
     vm.runInNewContext(read("assets/four-language-toolbar-20260901.js").replace(
       "  async function init(){","  window.toolbarTest = request; async function init(){"),ctx);
     if (hostname === TW && lang === "zh-Hans") {
-      assert.equal(redirected,"https://" + HK + route + folder);
+      assert.equal(redirected,"https://" + HK + route + folder + "?utm_source=test#reply");
       console.log("PASS",hostname,lang,"redirect to HK");
       continue;
     }

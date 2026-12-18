@@ -378,8 +378,20 @@
   }
 
   async function sendInteraction(item, payload) {
+    try {
+      return await sendOnce(item, payload);
+    } catch (error) {
+      // Retry only a failed connection to the local relay, never an uncertain write.
+      if (location.hostname !== "cn.globalprotectionwall.com" || payload.action !== "read" ||
+          !["AbortError", "TypeError"].includes(error.name)) throw error;
+      return sendOnce(item, payload);
+    }
+  }
+
+  async function sendOnce(item, payload) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
+    const slowWrite = location.hostname === "cn.globalprotectionwall.com" && payload.action === "comment";
+    const timer = setTimeout(() => controller.abort(), slowWrite ? 30000 : 18000);
     try {
       const response = await fetch(API, {
         method: "POST", cache: "no-store", credentials: "omit", signal: controller.signal,
@@ -499,8 +511,10 @@
         return;
       }
       const target = new URL(item.url, location.href);
-      if (target.hostname === "cn.globalprotectionwall.com" && target.pathname.startsWith("/child-advocacy-site/")) {
-        target.host = "jerryzuhow77.github.io";
+      const publishers = ["cn.globalprotectionwall.com", "jerryzuhow77.github.io"];
+      if (publishers.includes(location.hostname) && publishers.includes(target.hostname) &&
+          target.pathname.startsWith("/child-advocacy-site/")) {
+        target.href = "https://" + location.hostname + target.pathname;
       }
       target.hash = "";
       button.disabled = true;
@@ -761,4 +775,3 @@
 
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start, { once: true }) : start();
 })();
-
