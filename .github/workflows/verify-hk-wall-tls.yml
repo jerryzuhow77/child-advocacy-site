@@ -56,7 +56,7 @@ jobs:
           inspect_wall() {
             openssl s_client -connect 127.0.0.1:443 -servername "$domain" </dev/null 2>/dev/null | openssl x509 "$@"
           }
-          inspect_wall -noout -issuer -dates -subject
+          inspect_wall -noout -issuer -dates -subject -ext subjectAltName
           if ! inspect_wall -noout -checkend 86400; then
             # Only use an already-installed renewal configuration for this host.
             nginx -t && systemctl reload nginx
@@ -64,12 +64,13 @@ jobs:
             if ! inspect_wall -noout -checkend 86400; then
               renewed=0
               if command -v certbot >/dev/null; then
-                for cfg in /etc/letsencrypt/renewal/wall.globalprotectionwall.com{,-[0-9][0-9][0-9][0-9]}.conf; do
+                for cfg in /etc/letsencrypt/renewal/{wall,cn}.globalprotectionwall.com{,-[0-9][0-9][0-9][0-9]}.conf; do
                   test -f "$cfg" || continue
                   name="$(basename "$cfg" .conf)"
                   live="/etc/letsencrypt/live/$name/cert.pem"
                   test -f "$live" || continue
-                  openssl x509 -in "$live" -noout -checkhost "$domain" | grep -F 'does match certificate' || continue
+                  openssl x509 -in "$live" -noout -ext subjectAltName | grep -F "DNS:$domain" || continue
+                  grep -E '^authenticator[[:space:]]*=' "$cfg" || true
                   certbot renew --cert-name "$name" --non-interactive --no-random-sleep-on-renew
                   renewed=1
                   break
