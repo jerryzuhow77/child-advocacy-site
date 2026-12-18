@@ -366,6 +366,41 @@
     return { ...data, comments, commentCount: Math.max(comments.length, (Number(data.commentCount) || 0) - removed) };
   }
 
+  // A successful metrics response alone cannot confirm a moderation record.
+  function submissionReceipt(result, lang, success) {
+    const [reference, sent] = {
+      "zh-Hant": ["收件編號", "留言服務已回應，待審紀錄尚未確認。請勿重複送出。"],
+      "zh-Hans": ["收件编号", "留言服务已响应，待审核记录尚未确认。请勿重复提交。"],
+      en: ["Receipt", "Service responded. Review queue entry unconfirmed. Please do not resubmit."],
+      ja: ["受付番号", "応答がありました。審査待ちの登録は未確認です。再送はお控えください。"]
+    }[lang];
+    const status = result.moderationStatus ?? result.commentStatus ?? result.comment?.status ?? result.status ??
+      (result.pending === true ? "pending" : undefined);
+    if (result.success === false || result.accepted === false || (status && !["pending","pending_review","ok","success","accepted"].includes(status))) {
+      throw new Error("Unconfirmed comment");
+    }
+    const pending = status === "pending" || status === "pending_review";
+    const id = result.receiptId ?? result.trackingId;
+    const suffix = typeof id === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(id) ? " · " + reference + " " + id : "";
+    if (!pending && !suffix && result.ok !== true && result.success !== true &&
+        !(Array.isArray(result.comments) && Number.isSafeInteger(result.commentCount))) {
+      throw new Error("Missing response");
+    }
+    return { confirmed: pending, text: (pending ? success : sent) + suffix };
+  }
+
+  // Match common mobile numbers and email locally. Do not persist draft text.
+  function privacyNotice(data, lang) {
+    const text = [data.get("nickname"), data.get("content")].join("\n").normalize("NFKC");
+    if (!/(?:^|[^0-9])(?:(?:09|\+?886[ -]?9)(?:[ -]?\d){8}|\+?852[ -]?[2356789](?:[ -]?\d){7}|1[3-9](?:[ -]?\d){9})(?!\d)|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text)) return "";
+    return {
+      "zh-Hant": "暱稱或留言可能含電話或電子郵件，請移除聯絡資料後再送出。",
+      "zh-Hans": "昵称或留言可能含电话或电子邮箱，请移除联系方式后再提交。",
+      en: "Check your name and comment for a phone number or email. Remove contact details before submitting.",
+      ja: "表示名やコメントに電話番号またはメールアドレスが含まれている可能性があります。連絡先を削除してから送信してください。"
+    }[lang];
+  }
+
   function submissionMessage(error, lang) {
     const messages = {
       "zh-Hant": ["請輸入 2 至 500 字的留言，暱稱最多 24 字。", "送出次數過多，請稍後再試。", "連線逾時，尚未確認是否送達。內容已保留，請勿連續送出。", "無法確認是否送達。內容已保留，請檢查網路或稍後再試。", "留言服務拒絕了這次請求，請重新整理頁面後再試。"],
@@ -494,6 +529,12 @@
       if (button.disabled) return;
       const data = new FormData(form);
       const content = String(data.get("content") || "").trim();
+      const warning = privacyNotice(data, lang);
+      if (warning) {
+        output.textContent = warning;
+        output.dataset.state = "error";
+        return;
+      }
       if (content.length < 2 || content.length > 500) {
         output.textContent = submissionMessage({status: 422}, lang);
         return;
@@ -506,17 +547,22 @@
       button.disabled = true;
       output.textContent = copy.submitting;
       try {
-        await request(item, {
+        const result = await request(item, {
           action: "comment",
           clientId: clientId(),
           nickname: String(data.get("nickname") || "").trim() || copy.visitor,
           content, website: data.get("website"), title: item.title, url: target.href,
         });
         if (form.dataset.article !== item.key) return;
-        form.reset();
-        output.textContent = copy.submitted;
+        const receipt = submissionReceipt(result, lang, copy.submitted);
+        if (receipt.confirmed) form.reset();
+        output.textContent = receipt.text;
+        output.dataset.state = receipt.confirmed ? "success" : "unconfirmed";
       } catch (error) {
-        if (form.dataset.article === item.key) output.textContent = submissionMessage(error, lang);
+        if (form.dataset.article === item.key) {
+          output.textContent = submissionMessage(error, lang);
+          output.dataset.state = "error";
+        }
       } finally {
         button.disabled = false;
       }
