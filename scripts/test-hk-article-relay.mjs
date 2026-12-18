@@ -8,7 +8,7 @@ const api=HK+'/child-advocacy-site/api/public/view-count';
 const key='official-news-kaikai-mother-20261215';
 const input={articleKey:key,channel:'official-article',action:'comment',url:TW+path+'?private=1#reply',content:'測試',nickname:'QA'};
 let handler,results=[],calls=[];
-const ctx={URL,URLSearchParams,Request,Response,AbortController,TextDecoder,setTimeout,clearTimeout,console:{log(...args){
+const ctx={INBOX:{idFromName:key=>key,get:key=>({fetch:(...args)=>ctx.fetch(...args)})},URL,URLSearchParams,Request,Response,AbortController,TextDecoder,setTimeout,clearTimeout,console:{log(...args){
   assert.ok(!JSON.stringify(args).includes('測試'));
 }},addEventListener(type,fn){handler=fn},fetch:async(url,opts)=>{
   calls.push({url,...opts});
@@ -37,8 +37,8 @@ await test({...input,action:'admin'},local,400,0);
 await test({...input,channel:'other'},local,400,0);
 await test({...input,content:'中'.repeat(6000)},local,413,0);
 await test(input,local,200,1);
-assert.equal(calls[0].url,'https://wall.globalprotectionwall.com/api/public/official-article-interaction');
-assert.equal(calls[0].headers['X-HK-Article-Relay'],'1');
+assert.equal(calls[0].url,'https://inbox.internal/submit');
+assert.equal(calls[0].headers.Origin, HK);
 const sent=JSON.parse(calls[0].body);
 assert.equal(sent.url,TW+path+'?cpa_source=hk');
 assert.ok(sent.title.endsWith(HK+path));

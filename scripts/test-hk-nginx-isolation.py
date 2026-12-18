@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert result.count('location = /child-advocacy-site {') == 1
         assert result.count('location ^~ /child-advocacy-site/ {') == 1
         assert result.count('location = /child-advocacy-site/api/public/view-count {') == 1
-        assert result.count("proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;") == 2
+        assert result.count("proxy_pass https://cn.globalprotectionwall.com/child-advocacy-site/api/public/view-count;") == 2
         assert result.count('location = /api/public/official-article-interaction {') == 1
         assert result.count('location = /child-advocacy-site/api/views {') == 1
         assert result.count("proxy_pass https://sweet-art-bed8child-advocacy-page-views.jerryzuhow77.workers.dev/views;") == 1
@@ -90,6 +90,9 @@ for combined in [True,False]:
             assert after_tls.count('location = /api/public/official-article-interaction {')==1
             assert protected in after_tls
             assert 'proxy_ssl_verify on;' in after_tls
+            assert 'if ($http_x_hk_article_edge != "") { return 508; }' in after_tls
+            assert 'Access-Control-Allow-Origin "https://cn.globalprotectionwall.com"' in after_tls
+            assert 'proxy_next_upstream off;' in after_tls
         saved={p:p.read_text() for p in (cn,tls)}
         with patch('subprocess.run',side_effect=[subprocess.CalledProcessError(1,'nginx'),None,None]):
             try: exec(compile(test_code,'remote-nginx','exec'),{})
