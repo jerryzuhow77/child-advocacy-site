@@ -35,6 +35,10 @@
     if (hero && main.firstElementChild !== hero) main.prepend(hero);
     const briefs = [...main.querySelectorAll(':scope > [data-daily-brief][data-daily-date]')];
     briefs.sort(byDate);
+    // Keep the film immediately after the mother's story, including after a re-sort.
+    const mother = briefs.findIndex(section => section.id === 'mother-feature');
+    const memorial = main.querySelector(':scope > #kaikai-film');
+    if (mother >= 0 && memorial) briefs.splice(mother + 1, 0, memorial);
     let previous = hero;
     for (const brief of briefs) {
       if (!previous) break;
