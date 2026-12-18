@@ -19,7 +19,7 @@ function fail(status,stage='input') {
 const assets=new Set(["/child-advocacy-site/assets/four-language-toolbar-20260901.js","/child-advocacy-site/assets/article-comments-20260828.js","/child-advocacy-site/assets/home-post-engagement-20260826.js","/child-advocacy-site/assets/site.js","/child-advocacy-site/assets/home-view-counter-20260811.js","/child-advocacy-site/assets/site-base-20260823.js","/child-advocacy-site/assets/mobile-nav-view-counter-20260823.js"]);
 async function freshScript(src, request) {
   if(!['GET','HEAD'].includes(request.method)) return fail(405);
-  const upstream=await fetch("https://jerryzuhow77.github.io"+src.pathname+"?hk-interactions=20261218-5",{
+  const upstream=await fetch("https://jerryzuhow77.github.io"+src.pathname+"?hk-interactions=20261218-8",{
     method:request.method, redirect:'manual', cf:{cacheTtl:180}
   });
   if(!upstream.ok || !/javascript/i.test(upstream.headers.get('content-type')||'')) return fail(502);
@@ -27,9 +27,8 @@ async function freshScript(src, request) {
       'Cache-Control':'public, max-age=180, must-revalidate','X-Content-Type-Options':'nosniff'}});
 }
 const TW='https://jerryzuhow77.github.io';
-// The dedicated HTTPS wall has a TLS-verified Nginx handler on the HK
-// origin. Keep the public endpoint on that origin, including for POST requests.
-const WALL='https://wall.globalprotectionwall.com/api/public/official-article-interaction';
+// ArticleInbox is a private binding shared across regions. Never send session cookies.
+const INBOX_URL='https://inbox.internal/submit';
 const RETRYABLE=new Set([502,503,504,520,522,524]);
 function originPolicy(request,action) {
   const origin=request.headers.get('Origin');
@@ -57,11 +56,14 @@ async function relay(url,method,body,key,action) {
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),read?5300:action==='comment'?18500:12500);
     try {
-      const upstream=await fetch(url,{method,body,redirect:'manual',signal:controller.signal,
-        headers:{'Content-Type':'application/json','Accept':'application/json','Origin':HK,...(url===WALL?{'X-HK-Article-Relay':'1'}:{})},cf:{cacheTtl:0}});
+      const opts={method,body,redirect:'manual',signal:controller.signal,
+        headers:{'Content-Type':'application/json','Accept':'application/json','Origin':HK}};
+      const upstream=url===INBOX_URL
+        ? await INBOX.get(INBOX.idFromName(String(key))).fetch(url,opts)
+        : await fetch(url,{...opts,cf:{cacheTtl:0}});
       if(!upstream.ok){
         if(read && !i && RETRYABLE.has(upstream.status) && !upstream.headers.has('Retry-After')) continue;
-        const stage=upstream.headers.has('X-HK-Article-Origin')?'hk-origin':'upstream';
+        const stage=url===INBOX_URL?'inbox':'upstream';
         return fail(upstream.status>=400?upstream.status:502,stage);
       }
       const result=await upstream.json();
@@ -109,8 +111,12 @@ async function handle(request) {
           ? title+suffix : title.slice(0,160-label.length));
       }
     }
-    // Non-mainland traffic keeps the existing direct connection to the shared wall.
-    const target=request.cf?.country==='CN' ? WALL : 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count';
+    if(typeof articleKey!=='string'||articleKey.length>512||!articleKey) return fail(400);
+    input.channel='official-article';
+    // All new comments share submission deduplication. Preserve low latency for
+    // non-mainland reads and counters on the existing healthy service.
+    const target=action==='comment'||request.cf?.country==='CN'||request.headers.get('X-HK-Article-Edge')==='1'
+      ? INBOX_URL : 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count';
     const result=await relay(target,'POST',JSON.stringify(input),articleKey,action);
     result.headers.set('X-Interaction-Action',action);
     return result;
@@ -132,8 +138,8 @@ async function serve(request){
     const country=request.cf?.country==='CN'?'CN':'other';
     const stage=response.headers.get('X-Interaction-Stage')||'other';
     // Omit names, addresses, messages, article paths, IDs and request headers.
-    console.log('hk-relay-v5',country,response.headers.get('X-Interaction-Action')||'reject',stage,response.status,Date.now()-start);
-    response.headers.set('X-Interaction-Build','hk-1218-5');
+    console.log('hk-relay-v8',country,response.headers.get('X-Interaction-Action')||'reject',stage,response.status,Date.now()-start);
+    response.headers.set('X-Interaction-Build','hk-1218-8');
   }
   return response;
 }
