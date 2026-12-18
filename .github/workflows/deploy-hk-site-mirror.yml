@@ -32,6 +32,7 @@ jobs:
         run: |
           python3 -m pip install --quiet PyYAML
           python3 scripts/test-hk-nginx-isolation.py
+          node scripts/test-article-comment-routing.mjs
 
       - name: Build public mirror package
         shell: bash
@@ -344,6 +345,8 @@ jobs:
                   if ($args != "") { return 400; }
                   client_max_body_size 16k;
                   proxy_pass https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count;
+                  proxy_http_version 1.1;
+                  proxy_set_header Connection "";
                   proxy_ssl_server_name on;
                   proxy_ssl_verify on;
                   proxy_ssl_verify_depth 4;
@@ -359,7 +362,9 @@ jobs:
                   proxy_cache off;
                   proxy_next_upstream off;
                   proxy_connect_timeout 5s;
-                  proxy_read_timeout 12s;
+                  proxy_read_timeout 17s;
+                  add_header X-HK-Article-Origin "nginx-v2" always;
+                  add_header X-HK-Article-Status $upstream_status always;
                   add_header Cache-Control "no-store" always;
                   add_header X-Content-Type-Options nosniff always;
               }
@@ -495,6 +500,23 @@ jobs:
           systemctl reload nginx
           REMOTE
 
+      - name: Check article read at the Hong Kong origin
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'bash -s' <<'REMOTE'
+          set -Eeuo pipefail
+          base=https://cn.globalprotectionwall.com
+          result="$(mktemp)"
+          trap 'rm -f "$result"' EXIT
+          # Check loopback only. The public edge is independently checked below.
+          curl -ksS --resolve cn.globalprotectionwall.com:443:127.0.0.1 --max-time 20 -D - -o "$result" \
+            -H "Origin: $base" -H 'Content-Type: application/json' \
+            --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
+            "$base/child-advocacy-site/api/public/view-count" | grep -iE '^(HTTP/|x-hk-article-|content-type:)'
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
+          REMOTE
+
       - name: Verify Hong Kong wall
         shell: bash
         run: |
@@ -606,4 +628,3 @@ jobs:
           test "$news_code" = 200 || { echo "Hong Kong news hub failed: status=${news_code:-none}"; exit 1; }
           grep -q 'news-hub-v2' /tmp/hk-news.html || { echo 'Hong Kong news hub marker is missing'; exit 1; }
           grep -q '2343 2255' /tmp/hk-news.html || { echo 'Hong Kong help route is missing'; exit 1; }
-

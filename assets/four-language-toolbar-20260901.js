@@ -22,6 +22,13 @@
   const TW_SITE_BASE = `https://${TW_SITE_HOST}${ROOT}`;
   const HK_MIRROR_HOST = "cn.globalprotectionwall.com";
   const HK_SITE_BASE = "https://cn.globalprotectionwall.com/child-advocacy-site/";
+  // The shared moderation service permits only publisher links. An explicit
+  // HK marker must win over device language and must not change the locale.
+  if (location.hostname === TW_SITE_HOST && location.pathname.startsWith(ROOT) &&
+      new URLSearchParams(location.search).get("cpa_source") === "hk") {
+    location.replace("https://" + HK_MIRROR_HOST + location.pathname);
+    return;
+  }
   // Every published article has necessarily been opened at least once during
   // authoring or publication.  A zero therefore means that a counter key was
   // reset/split during a migration, not that the article has never been read.
