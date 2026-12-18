@@ -113,7 +113,12 @@ jobs:
           curl -sS --resolve wall.globalprotectionwall.com:443:127.0.0.1 --max-time 22 -D - -o "$result" \
             -H 'Origin: https://cn.globalprotectionwall.com' -H 'Content-Type: application/json' \
             --data '{"action":"read","channel":"official-article","articleKey":"official-news-kaikai-mother-20261215"}' \
-            "https://wall.globalprotectionwall.com/api/public/official-article-interaction" | grep -iE '^(HTTP/|x-hk-article-|content-type:)'
+            "https://wall.globalprotectionwall.com/api/public/official-article-interaction" | grep -iE '^(HTTP/|x-hk-article-|content-type:|cf-mitigated:)'
+          if grep -qi '<html' "$result"; then
+            grep -Eio 'Just a moment|Access denied|Attention Required|Sorry, you have been blocked|unsupported_country_region_territory|not available in your country|Error [0-9]{4}|cf-challenge|cf-error-details' "$result" | sort -u || true
+            echo '::error::Non-JSON response at the public article endpoint'
+            exit 1
+          fi
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("comments"), list) and "viewCount" in d; print("Origin article read OK")' "$result"
           REMOTE
 
