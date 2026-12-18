@@ -188,3 +188,11 @@ html[lang="zh-Hans"] :where(p,li,blockquote,figcaption,summary,dd,dt){
   top:auto!important;
 }
 body{padding-top:0!important}
+
+/* Keep the native select arrow clear of the full language name. */
+@media(max-width:430px){
+  #cpa-four-language-toolbar .cpa-language-select{padding-inline:6px 3px}
+  html:lang(en) .cpa-article-engagement button{padding-inline:4px;gap:3px}
+  html:lang(en) .cpa-article-engagement button b{white-space:nowrap}
+  html:lang(en) .cpa-article-engagement button em{min-width:1em}
+}

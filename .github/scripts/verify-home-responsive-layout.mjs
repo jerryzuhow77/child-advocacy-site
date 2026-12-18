@@ -111,7 +111,16 @@ try{
   const chinese=locale.startsWith('zh-');
   const required=chinese?layout.expected:['.xuanxuan-home-card'];
   assert(layout.between.length===required.length&&required.every(sel=>layout.between.includes(sel)),`${region}/${locale}/${width}: incorrect action/film sections ${JSON.stringify(layout.between)}`);
-  assert((!chinese||layout.expanded==='true')&&layout.visible&&layout.count===25&&layout.unique===25&&layout.first?.includes('/chen-shangjie-appeal-issues-20261115/')&&
+  if(chinese){
+   // The winter layout shows the entire list and hides the toggle.
+   // Verify the rendered cards as well as the initial accessible state.
+   const hearings=await page.locator('#upcoming-hearings-list .upcoming-hearing').evaluateAll(cards=>
+    cards.map(c=>c.offsetHeight>0&&c.offsetWidth>0&&getComputedStyle(c).visibility!=='hidden'));
+   assert(hearings.length>=5&&hearings.every(Boolean)&&layout.expanded==='true'&&
+    await page.locator('.upcoming-hearings-toggle').getAttribute('aria-expanded')==='true',
+    `${region}/${locale}/${width}: incomplete hearing list or inconsistent initial state`);
+  }
+  assert(layout.visible&&layout.count===25&&layout.unique===25&&layout.first?.includes('/chen-shangjie-appeal-issues-20261115/')&&
     layout.dates.every((d,i)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&(i===0||d<=layout.dates[i-1]))&&
     (width<1024||layout.rows===5),`${region}/${locale}/${width}: invalid latest 25 ${JSON.stringify(layout)}`);
   assert(await page.locator('#home-film .cinema-poster').isVisible(),`${region}/${locale}/${width}: mobile film poster hidden`);
