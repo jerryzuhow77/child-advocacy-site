@@ -21,13 +21,67 @@ h1{font:600 clamp(1.55rem,4.5vw,3.35rem)/1.4 var(--serif);letter-spacing:.045em;
 .start svg{width:42%;margin-left:5%}
 .film figcaption{margin-top:.8rem;display:flex;justify-content:space-between;align-items:center;font-size:.87rem;color:#57483a;gap:.5rem;flex-wrap:wrap}
 .film figcaption a{padding:.4em 0}
-.letter{margin:clamp(2.1rem,5vw,4.2rem) auto;max-width:39rem;font:400 clamp(1.08rem,2vw,1.25rem)/2 var(--serif);letter-spacing:.028em;line-break:strict;overflow-wrap:anywhere}
-.letter:lang(en){line-height:1.8;letter-spacing:0}
-.letter h2{font:600 1.48em/1.5 var(--serif);display:flex;align-items:center;gap:1rem;margin:0;color:var(--clay)}
-.letter h2:after{content:"";height:1px;background:linear-gradient(90deg,#c4a16c,transparent);flex:1}
-.letter p{margin:1.25em 0}
-.letter .wish{font-weight:600;color:var(--clay);text-wrap:balance;text-align:center;margin:2em auto 1em}
-.letter .tag{font:600 .9rem/1.6 system-ui,sans-serif;text-align:center;letter-spacing:.06em}
+/* A single letter, in four speech bubbles. */
+.letter{
+  --letter-serif:Georgia,"Noto Serif TC","Noto Serif SC","Noto Serif JP","Noto Serif CJK TC","Songti TC","Yu Mincho",serif;
+  max-width:49rem;margin:clamp(2rem,5vw,3.75rem) auto;
+  line-break:strict;overflow-wrap:anywhere;letter-spacing:.025em
+}
+.letter:lang(en){letter-spacing:0;--letter-serif:Georgia,"Times New Roman","Liberation Serif",serif}
+.letter h2{
+  display:flex;align-items:center;justify-content:center;gap:.65em;
+  margin:0 0 1em;color:#77432d;font:700 clamp(1.7rem,4vw,2.35rem)/1.35 var(--letter-serif)
+}
+.letter h2 svg{width:2.8em;height:auto;flex:none}
+.letter p{margin:0}
+.letter .message{
+  width:fit-content;max-width:87%;position:relative;
+  margin-inline:1rem auto;padding:clamp(1.2rem,3.2vw,1.85rem) clamp(1.35rem,4.1vw,2.25rem);
+  color:var(--text);background:var(--paper);border-radius:1.65rem 1.65rem 1.65rem .5rem;
+  filter:drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 6px 10px #75472b0e);
+  box-shadow:0 0 0 1px var(--edge);font:400 clamp(1.06rem,1.6vw,1.2rem)/1.86 system-ui,sans-serif;
+  text-wrap:pretty
+}
+.letter .message:lang(en){line-height:1.7;font-family:Arial,"Liberation Sans",sans-serif}
+.letter .message+.message{margin-top:clamp(1.6rem,3.3vw,2.1rem)}
+.letter .message::before{
+  position:absolute;content:"";bottom:-1px;left:-.85rem;width:1.65rem;height:1.6rem;
+  background:var(--paper);clip-path:polygon(53% 0,100% 100%,0 100%,19% 85%,33% 66%,44% 37%)
+}
+.letter .right{margin-inline:auto 1rem;border-radius:1.65rem 1.65rem .5rem 1.65rem}
+.letter .right::before{left:auto;right:-.85rem;transform:scaleX(-1)}
+.letter .origin{--paper:#fffbf3;--text:#514336;--edge:#e3ceac;--accent:#885022}
+.letter .memory{--paper:#e3f0e9;--text:#274d44;--edge:#bed5c8;--accent:#175d50}
+.letter .apology{--paper:#fbe6dd;--text:#623a30;--edge:#ebc5b5;--accent:#9d382b}
+.letter .anniversary{--paper:#f9edce;--text:#594327;--edge:#e4c894;--accent:#7f4b1a}
+.letter strong{
+  color:var(--accent);font:700 clamp(1.27rem,2.5vw,1.58rem)/1.55 var(--letter-serif);
+  text-wrap:balance
+}
+.letter .message .lead-in{display:block;margin-bottom:.48em}
+.letter .origin strong{font-size:1.1em}
+.letter .memory em{display:block;font:600 1.09em/1.65 var(--letter-serif);color:#21594e;margin-top:.5em}
+.letter .apology strong{font-size:clamp(1.65rem,3.4vw,2rem)}
+.letter .anniversary strong{font-size:clamp(1.21rem,2.25vw,1.45rem)}
+.letter .wish{
+  max-width:30em;margin:1.9em auto .6em;text-align:center;text-wrap:balance;
+  font:700 clamp(1.32rem,2.8vw,1.75rem)/1.65 var(--letter-serif);color:#8d412b
+}
+.letter .wish::before{
+  content:"";display:block;margin:0 auto .9em;width:6.5em;height:1em;
+  background:linear-gradient(90deg,transparent,#cda267) left center/39% 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28C11 23 1 17 2 10C3 2 12 2 16 9C19 2 29 2 30 10Q31 17 16 28' fill='%23ad543b'/%3E%3C/svg%3E") center/.9em .9em no-repeat,
+    linear-gradient(90deg,#cda267,transparent) right center/39% 1px no-repeat
+}
+.letter .tag{font:600 1rem/1.6 system-ui,sans-serif;color:#2a5a4d;text-align:center;letter-spacing:.06em}
+@media(max-width:560px){
+ .letter .message{max-width:94%;padding:1.05rem 1.16rem;font-size:1.0625rem;line-height:1.8;margin-left:.56rem}
+ .letter .right{margin-left:auto;margin-right:.56rem}
+ .letter .wish{max-width:14em}
+ .letter .wish span{display:block}
+ .letter .message+.message{margin-top:1.38rem}
+}
+@media(forced-colors:active){.letter .message{border:1px solid CanvasText;filter:none}}
 .film-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.4rem;margin:1rem auto 3rem;padding:1.5rem 1rem;border-top:1px solid #bf995f77;font-size:.91rem}
 .film-footer a{padding:.4em 0}
 @media(max-width:520px){.letter{padding:0 .35rem}.mast p{max-width:18em;margin:auto}.date{font-size:.89rem}.mast{padding-top:1.65rem}h1{letter-spacing:0;font-size:clamp(1.32rem,6.4vw,1.9rem)}}
