@@ -43,11 +43,15 @@
   copy.append(date, heading);
   link.append(cover, copy);
   card.append(link);
-  const hearingNotes = list.querySelector('[data-jiajia-appeal-notes]');
-  if (hearingNotes) {
-    hearingNotes.after(card);
-  } else {
-    list.prepend(card);
+  // The first-render list already contains this article. Keep the featured
+  // section below, but never insert a duplicate into the latest list.
+  if (!list.querySelector('a[href*="' + slug + '"]')) {
+    const hearingNotes = list.querySelector('[data-jiajia-appeal-notes]');
+    if (hearingNotes) {
+      hearingNotes.after(card);
+    } else {
+      list.prepend(card);
+    }
   }
   const cardDate = card => card.dataset.dailyDate || card.querySelector('time')?.dateTime || '';
   const isPinnedNotes = card => card.querySelector('a[href*="chen-shangjie-appeal-issues-20261115"]') !== null;
