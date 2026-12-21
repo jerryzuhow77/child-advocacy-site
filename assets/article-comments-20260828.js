@@ -9,7 +9,7 @@
   const path = location.pathname.replace(/^\/child-advocacy-site\/?/i, "").replace(/index\.html$/i, "").replace(/^\/+|\/+$/g, "");
   const parts = path.split("/").filter(Boolean);
   if (/^(?:en|ja|zh-hans|zh-hant)$/i.test(parts[0] || "")) parts.shift();
-  if ((locale === "en" || locale === "ja") && parts[parts.length - 1]?.toLowerCase() === locale) parts.pop();
+  if (/^(?:en|ja|zh-hans|zh-hant)$/i.test(parts[parts.length - 1] || "")) parts.pop();
   const neutralPath = parts.filter(part => part.toLowerCase() !== "zh-hans").join("/");
   const indexRoutes = new Set(["", "about", "social", "news", "cases", "hearing-records", "activity-records", "activity-records/albums", "court-comics", "global-protection-wall"]);
   const articleRoute = /^(?:cases|hearing-records|activity-records|features|historical-cases|news|court-comics)\//.test(neutralPath);
@@ -199,6 +199,8 @@
     }
     request().then(data => {
       showViews(data);
+      // Share the verified public counts with the common article action row.
+      if (typeof CustomEvent === "function") document.dispatchEvent(new CustomEvent("cpa:article-metrics", { detail: { key: item.key, data } }));
       const comments = Array.isArray(data.comments) ? data.comments : [];
       count.textContent = new Intl.NumberFormat(locale === "zh-Hans" ? "zh-CN" : locale === "zh-Hant" ? "zh-TW" : locale).format(comments.length);
       list.replaceChildren(...(comments.length ? comments.map(commentNode) : [Object.assign(document.createElement("p"), { className: "cpa-comment-state", textContent: words.empty })]));
