@@ -46,7 +46,6 @@ def refresh(path, root, html):
     marker = " data-cpa-article-interactions-only" if only else ""
     bar = f'<script data-cpa-four-language-toolbar-script{marker} src="{BASE}assets/four-language-toolbar-20260901.js?v={VERSION}"></script>'
     comments = f'<script defer data-cpa-site-layer="article-comments" src="{BASE}assets/article-comments-20260828.js?v=20260905-comment-key-3&amp;fix=20261215-hk-2&amp;engagement={VERSION}"></script>'
-    assert re.search(r'</head>', html, re.I) and re.search(r'</body>', html, re.I), f"Malformed article {path}"
     # Refresh exactly one tag, preserving its position and avoiding whitespace churn.
     def replace_tag(pattern, tag, closing, source):
         if pattern.search(source):
@@ -57,10 +56,14 @@ def refresh(path, root, html):
                 seen = True
                 return tag
             return pattern.sub(replace, source)
-        return re.sub(closing, lambda _: tag+"\n"+_.group(), source, count=1, flags=re.I)
-    html = replace_tag(TOOLBAR, bar, r'</body>', html)
-    html = replace_tag(COMMENTS, comments, r'</body>', html)
-    html = replace_tag(ENGAGEMENT_CSS, style, r'</head>', html)
+        # HTML permits omitted head/body end tags. A stylesheet link is also body-ok.
+        for boundary in closing:
+            match = re.search(boundary, source, re.I)
+            if match: return source[:match.start()] + tag + "\n" + source[match.start():]
+        return source + "\n" + tag + "\n"
+    html = replace_tag(TOOLBAR, bar, (r'</body\s*>', r'</html\s*>'), html)
+    html = replace_tag(COMMENTS, comments, (r'</body\s*>', r'</html\s*>'), html)
+    html = replace_tag(ENGAGEMENT_CSS, style, (r'</head\s*>', r'<body\b[^>]*>', r'</body\s*>', r'</html\s*>'), html)
     return html
 
 def run(root, check=False, require_manifest=True):
