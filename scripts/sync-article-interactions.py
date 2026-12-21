@@ -82,7 +82,17 @@ def run(root, check=False, require_manifest=True):
     active_paths = set()
     changed = 0
     for path in paths:
-        with path.open(encoding="utf-8", newline="") as fh: original = fh.read()
+        # The Pages archive also contains legacy source snapshots, some in
+        # non-UTF-8 encodings. Never read or rewrite those non-public folders.
+        rel = path.relative_to(root)
+        if any(part in SKIP or part.startswith(".") for part in rel.parts): continue
+        try:
+            with path.open(encoding="utf-8", newline="") as fh: original = fh.read()
+        except UnicodeDecodeError:
+            if path.resolve() in listed or route(rel).split("/")[0] in ROOTS:
+                raise SystemExit(f"Published article has an unsupported encoding: {rel}")
+            print(f"Skipping non-article legacy file: {rel}")
+            continue
         if not active(path, root, original, listed): continue
         active_paths.add(path.resolve())
         updated = refresh(path, root, original)
