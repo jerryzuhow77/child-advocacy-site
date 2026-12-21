@@ -1,0 +1,19 @@
+/* Shared article action row, including pages with their own navigation. */
+.cpa-article-engagement{box-sizing:border-box;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr);gap:8px;align-items:stretch;width:min(960px,calc(100% - 24px));max-width:100%;margin:18px auto;padding:10px;border:1px solid #d9dfe0;border-radius:18px;background:#fbfaf7;color:#385452;font:700 14px/1.35 system-ui,-apple-system,"Noto Sans TC","Noto Sans JP",sans-serif;box-shadow:0 6px 24px #35413c0c}
+.cpa-article-engagement *{box-sizing:border-box}
+.cpa-article-engagement button,.cpa-article-engagement .is-view{display:flex;justify-content:center;align-items:center;gap:6px;min-width:0;min-height:44px;max-width:100%;padding:7px 6px;border:1px solid #dce2de;border-radius:12px;background:#fff;color:inherit;font:inherit;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.cpa-article-engagement button{cursor:pointer}
+.cpa-article-engagement button:focus-visible{outline:2px solid #466c6b;outline-offset:2px}
+.cpa-article-engagement button:hover{background:#eef4ef;color:#254b48}
+.cpa-article-engagement button[aria-pressed=true]{background:#f5e7e8;color:#874c58;border-color:#d2a7a9}
+.cpa-article-engagement button.is-bookmark[aria-pressed=true]{background:#f5ebd7;color:#755323;border-color:#c9ad77}
+.cpa-article-engagement button[aria-busy=true]{opacity:.7;cursor:wait}
+.cpa-article-engagement .is-view{margin-left:0;background:#f1eee8;cursor:default}
+.cpa-article-engagement em{min-width:0;max-width:100%;color:#775f35;font-style:normal;font-variant-numeric:tabular-nums}
+.cpa-article-engagement output{grid-column:1/-1;overflow-wrap:anywhere;color:#52645f;font-size:13px;padding:3px 4px}
+.cpa-article-engagement output:empty{display:none}
+@media(max-width:680px){
+ .cpa-article-engagement{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:calc(100% - 16px);margin:14px auto;padding:8px}
+ .cpa-article-engagement .is-view{grid-column:1/-1;min-height:36px}
+}
+@media print{.cpa-article-engagement{display:none!important}}

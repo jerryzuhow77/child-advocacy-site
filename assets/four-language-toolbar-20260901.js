@@ -5,8 +5,9 @@
   window.__cpaFourLanguageToolbar = true;
 
   const ROOT = "/child-advocacy-site/";
+  const INTERACTIONS_ONLY = !!document.currentScript?.hasAttribute("data-cpa-article-interactions-only") || !!document.currentScript?.hasAttribute("data-cpa-actions-only");
   const TOOLBAR_STYLE = `${ROOT}assets/four-language-toolbar-20260901.css?v=20261221-actions2`;
-  if (document.createElement && !document.querySelector('link[data-cpa-four-language-toolbar-style]')) {
+  if (!INTERACTIONS_ONLY && document.createElement && !document.querySelector('link[data-cpa-four-language-toolbar-style]')) {
     const style = document.createElement("link");
     style.rel = "stylesheet";
     style.href = TOOLBAR_STYLE;
@@ -214,6 +215,9 @@
   function supportsComments(route){const path=route.replace(/\/+$/g,"");const articleRoute=/^(?:cases|hearing-records|activity-records|features|historical-cases|news|court-comics)\//.test(path);const articleMetadata=!!document.querySelector('meta[property="og:type"][content="article"],script[type="application/ld+json"]');return !COMMENT_INDEX_ROUTES.has(path)&&(articleRoute||articleMetadata)}
   function ensureComments(){if(document.querySelector('script[data-cpa-site-layer="article-comments"]'))return;const s=document.createElement("script");s.src=`${ROOT}assets/article-comments-20260828.js?v=20260905-comment-key-3&fix=20261215-hk-2`;s.defer=true;s.dataset.cpaSiteLayer="article-comments";document.head.appendChild(s)}
   function renderEngagement(route){if(!route||!isArticle()||!supportsComments(route)||document.querySelector(".cpa-article-engagement"))return;const words=copy[locale()],key=articleKey(route),bar=document.createElement("section");bar.className="cpa-article-engagement";bar.setAttribute("aria-label",`${words.like}、${words.comment}、${words.bookmark}、${words.share}、${words.views}`);bar.innerHTML=`<button type="button" class="is-like" aria-pressed="false"><span>♡</span><b>${words.like}</b><em>—</em></button><button type="button" class="is-comment"><span>💬</span><b>${words.comment}</b><em>—</em></button><button type="button" class="is-bookmark" aria-pressed="false"><span>☆</span><b>${words.bookmark}</b></button><span class="is-view"><span>◉</span><b>${words.views}</b><em>—</em></span>`;
+    if(!document.querySelector('link[data-cpa-article-engagement-style]')){
+      const style=document.createElement("link");style.rel="stylesheet";style.href=ROOT+"assets/article-engagement-20261221.css?v=1";style.dataset.cpaArticleEngagementStyle="";document.head.appendChild(style);
+    }
     const main=document.querySelector("main")||document.body,anchor=main.querySelector(":scope > article,:scope > .report-wrap")||main.firstElementChild;const slot=main.querySelector("[data-article-actions],[data-rainbow-actions]");if(slot)slot.append(bar);else if(anchor)anchor.before(bar);else main.prepend(bar);
     const like=bar.querySelector(".is-like"),comment=bar.querySelector(".is-comment"),bookmark=bar.querySelector(".is-bookmark");
     const liked=hasStored(LIKED_KEY,key);like.setAttribute("aria-pressed",String(liked));if(liked)like.classList.add("is-active");
@@ -274,7 +278,7 @@
     document.addEventListener("cpa:article-metrics",event=>{
       if(event.detail?.key===key)paintMetrics(event.detail);
     });
-    sharedCounter(route);
+    sharedCounter(route).then(data=>{if(!validCount(data?.viewCount)){const el=bar.querySelector(".is-view em");if(el.textContent==="—")el.title=({ "zh-Hant":"瀏覽次數暫時無法讀取","zh-Hans":"浏览次数暂时无法读取",en:"Views temporarily unavailable",ja:"閲覧数を一時的に取得できません" })[locale()]}}).catch(()=>{});
   }
   const navigationCopy = {
     'zh-Hant': ['回首頁','章節','分享','連結已複製','請複製連結','目前無法按讚，請稍後再試。'],
@@ -404,9 +408,10 @@
   async function init(){
     renderEngagement(neutralRoute());
     // The standalone reader already provides its own chapter and language navigation.
-    if(document.querySelector("script[data-cpa-actions-only]"))return;
+    if(INTERACTIONS_ONLY||document.querySelector("script[data-cpa-actions-only]"))return;
     if(document.querySelector("[data-rainbow-actions]")){render(null);addNavigation();return;}const homeRoute=neutralRoute()==="";if(homeRoute){render(null);addNavigation();}let manifest=null;try{const r=await boundedFetch(ROUTES_URL,{cache:"no-store"});if(r.ok)manifest=await r.json()}catch(_){}if(!homeRoute)render(manifest);repairOnlineSafetyVisual();addNavigation();let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;addNavigation()})}).observe(document.querySelector("main")||document.body,{childList:true,subtree:true})}
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",init,{once:true}):init();
   // A cached or restored page must not lose its reading controls.
   if(typeof window.addEventListener==="function")window.addEventListener("pageshow",()=>{if(!document.getElementById("cpa-four-language-toolbar")){try{init()}catch(_){}}});
 })();
+
