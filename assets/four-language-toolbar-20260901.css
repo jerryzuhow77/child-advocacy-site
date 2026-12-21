@@ -196,3 +196,21 @@ body{padding-top:0!important}
   html:lang(en) .cpa-article-engagement button b{white-space:nowrap}
   html:lang(en) .cpa-article-engagement button em{min-width:1em}
 }
+
+/* Article controls remain in the reading flow, including at 320px. */
+.cpa-article-engagement,.cpa-article-engagement>*{box-sizing:border-box}
+.cpa-article-engagement button,.cpa-article-engagement .is-view{min-height:44px;min-width:0;color:#234d49}
+.cpa-article-engagement button:focus-visible{outline:3px solid #96622c;outline-offset:2px}
+.cpa-article-engagement button[aria-busy=true]{cursor:progress;opacity:.7}
+.cpa-article-engagement em{color:#805321;overflow-wrap:anywhere}
+.cpa-article-engagement output{flex-basis:100%;grid-column:1/-1;padding:4px 8px;text-align:center;line-height:1.5}
+.cpa-article-engagement output:empty{display:none}
+[data-article-actions] .cpa-article-engagement{margin:8px auto 18px;width:100%;max-width:960px}
+@media screen and (max-width:820px){
+  .cpa-article-engagement{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .cpa-article-engagement button{gap:4px;padding:7px 4px;flex-wrap:wrap}
+  .cpa-article-engagement .is-view{grid-column:1/-1;min-height:34px;border:0;background:transparent}
+}
+@media(prefers-reduced-motion:reduce){
+  .cpa-article-engagement button{transition:none;transform:none!important}
+}

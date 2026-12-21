@@ -199,6 +199,9 @@
     }
     request().then(data => {
       showViews(data);
+      document.dispatchEvent(new CustomEvent("cpa:article-metrics",{detail:{
+        key:item.key,viewCount:data.viewCount,likeCount:data.likeCount,commentCount:data.commentCount
+      }}));
       const comments = Array.isArray(data.comments) ? data.comments : [];
       count.textContent = new Intl.NumberFormat(locale === "zh-Hans" ? "zh-CN" : locale === "zh-Hant" ? "zh-TW" : locale).format(comments.length);
       list.replaceChildren(...(comments.length ? comments.map(commentNode) : [Object.assign(document.createElement("p"), { className: "cpa-comment-state", textContent: words.empty })]));
