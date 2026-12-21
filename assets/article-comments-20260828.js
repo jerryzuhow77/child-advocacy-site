@@ -199,7 +199,7 @@
     }
     request().then(data => {
       showViews(data);
-      document.dispatchEvent(new CustomEvent("cpa:article-metrics",{detail:{
+      if(typeof CustomEvent==="function")document.dispatchEvent?.(new CustomEvent("cpa:article-metrics",{detail:{
         key:item.key,viewCount:data.viewCount,likeCount:data.likeCount,commentCount:data.commentCount
       }}));
       const comments = Array.isArray(data.comments) ? data.comments : [];

@@ -5,7 +5,7 @@
   window.__cpaFourLanguageToolbar = true;
 
   const ROOT = "/child-advocacy-site/";
-  const TOOLBAR_STYLE = `${ROOT}assets/four-language-toolbar-20260901.css?v=20261221-actions1`;
+  const TOOLBAR_STYLE = `${ROOT}assets/four-language-toolbar-20260901.css?v=20261221-actions2`;
   if (document.createElement && !document.querySelector('link[data-cpa-four-language-toolbar-style]')) {
     const style = document.createElement("link");
     style.rel = "stylesheet";
@@ -259,7 +259,7 @@
       const go=()=>{
         const section=document.querySelector("[data-article-comments]");
         if(!section){
-          if(attempts++<60)setTimeout(go,120);
+          if(attempts++<40)setTimeout(go,120);
           else status.textContent=messages[3];
           return;
         }
