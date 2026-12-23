@@ -117,7 +117,7 @@
     return sendInteraction(item, { ...payload, clientId: payload.clientId || viewClientId || (Date.now() + "-" + Math.random().toString(36).slice(2)) });
   }
 
-  function recordView() {
+  function recordView(onView) {
     if (window.__cpaFourLanguageToolbar) return;
     const seenKey = `cpa_article_viewed_${item.key}`;
     try {
@@ -140,6 +140,7 @@
     }).then(response => {
       if (!response.ok) throw new Error(`View counter returned ${response.status}`);
       try { sessionStorage.setItem(seenKey, "1"); } catch (_) {}
+      if (onView) response.json().then(onView).catch(()=>{});
     }).catch(() => {
       // Do not permanently suppress a retry when the cross-origin request fails.
       try { sessionStorage.removeItem(seenKey); } catch (_) {}
@@ -161,7 +162,8 @@
   }
 
   function mount() {
-    recordView();
+    const views = document.querySelector("[data-rainbow-views]");
+    recordView(views ? showViews : null);
     if (document.querySelector("[data-article-comments]")) return;
     const section = document.createElement("section");
     section.className = "cpa-article-comments";
@@ -177,7 +179,29 @@
 
     const list = section.querySelector("[data-comment-list]");
     const count = section.querySelector("[data-comment-count]");
+
+    function showViews(data) {
+      if (!views || data?.viewCount == null || !/^\d+$/.test(String(data.viewCount))) return;
+      const n = Number(data.viewCount);
+      if (!Number.isSafeInteger(n) || n <= Number(views.dataset.value ?? -1)) return;
+      views.dataset.value = String(n);
+      views.textContent = new Intl.NumberFormat(locale).format(n);
+    }
+    if (views) {
+      const sync = () => {
+        const el = document.querySelector(".cpa-article-engagement .is-view em");
+        if (el) showViews({viewCount:el.textContent.replace(/[,\s]/g,"")});
+      };
+      sync();
+      const observer = new MutationObserver(sync);
+      observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+      setTimeout(()=>observer.disconnect(),20000);
+    }
     request().then(data => {
+      showViews(data);
+      if(typeof CustomEvent==="function")document.dispatchEvent?.(new CustomEvent("cpa:article-metrics",{detail:{
+        key:item.key,viewCount:data.viewCount,likeCount:data.likeCount,commentCount:data.commentCount
+      }}));
       const comments = Array.isArray(data.comments) ? data.comments : [];
       count.textContent = new Intl.NumberFormat(locale === "zh-Hans" ? "zh-CN" : locale === "zh-Hant" ? "zh-TW" : locale).format(comments.length);
       list.replaceChildren(...(comments.length ? comments.map(commentNode) : [Object.assign(document.createElement("p"), { className: "cpa-comment-state", textContent: words.empty })]));
