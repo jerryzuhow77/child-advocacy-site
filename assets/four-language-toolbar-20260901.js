@@ -5,8 +5,9 @@
   window.__cpaFourLanguageToolbar = true;
 
   const ROOT = "/child-advocacy-site/";
-  const TOOLBAR_STYLE = `${ROOT}assets/four-language-toolbar-20260901.css?v=20261113-scroll-with-page-1`;
-  if (document.createElement && !document.querySelector('link[data-cpa-four-language-toolbar-style]')) {
+  const INTERACTIONS_ONLY = !!document.currentScript?.hasAttribute("data-cpa-article-interactions-only") || !!document.currentScript?.hasAttribute("data-cpa-actions-only");
+  const TOOLBAR_STYLE = `${ROOT}assets/four-language-toolbar-20260901.css?v=20261221-actions2`;
+  if (!INTERACTIONS_ONLY && document.createElement && !document.querySelector('link[data-cpa-four-language-toolbar-style]')) {
     const style = document.createElement("link");
     style.rel = "stylesheet";
     style.href = TOOLBAR_STYLE;
@@ -29,10 +30,6 @@
     location.replace("https://" + HK_MIRROR_HOST + location.pathname);
     return;
   }
-  // Every published article has necessarily been opened at least once during
-  // authoring or publication.  A zero therefore means that a counter key was
-  // reset/split during a migration, not that the article has never been read.
-  const MIN_PUBLISHED_VIEW_COUNT = 1;
   function normalizedLocale(value){
     return ({"zh-hant":"zh-Hant","zh-tw":"zh-Hant","zh-hans":"zh-Hans","zh-cn":"zh-Hans",en:"en",ja:"ja"})[String(value||"").trim().toLowerCase()]||"";
   }
@@ -99,6 +96,11 @@
     document.documentElement.dataset.cpaLocale="zh-Hans";
     const href=new URL(location.href);
     href.hash="";
+    const simplifiedNewsPath = ROOT + "news/zh-Hans/";
+    if (href.pathname === simplifiedNewsPath || href.pathname === simplifiedNewsPath + "index.html") {
+      href.pathname = simplifiedNewsPath;
+      href.search = "";
+    }
     const canonical=document.querySelector('link[rel="canonical"]');
     if(canonical)canonical.href=href.href;
     const alternate=document.querySelector('link[rel="alternate"][hreflang="zh-Hans"]');
@@ -130,7 +132,17 @@
   function neutralRoute(){let p=location.pathname.replace(/^\/child-advocacy-site\/?/i,"").replace(/index\.html$/i,"").replace(/^\/+|\/+$/g,"");const parts=p.split("/").filter(Boolean);if(/^(?:en|ja|zh-hans|zh-hant)$/i.test(parts[0]||""))parts.shift();const l=locale();if((l==="en"||l==="ja")&&parts[parts.length-1]?.toLowerCase()===l)parts.pop();p=parts.filter(x=>!/^zh-hans$/i.test(x)).join("/");return p?`${p}/`:""}
   function articleKey(route){const slug=route.replace(/\/+$/g,"").toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");return slug?`official-${slug}`:"homepage-all-languages-v1"}
   function format(value){const l=locale(),tag=l==="zh-Hans"?"zh-CN":l==="zh-Hant"?"zh-TW":l;try{return new Intl.NumberFormat(tag).format(value)}catch(_){return String(value)}}
-  async function historicalView(route,key){const floor=Math.max(MIN_PUBLISHED_VIEW_COUNT,ARTICLE_HISTORY_FLOORS[route]||0),slug=key.replace(/^official-/,""),values=[floor];try{const r=await boundedFetch(`${WORKER_API}?page=${encodeURIComponent(`page-${slug}`)}&increment=0&ts=${Date.now()}`,{cache:"no-store",credentials:"omit"});const d=await r.json(),n=Number(d.count);if(r.ok&&Number.isFinite(n))values.push(n)}catch(_){}return Math.max(...values)}
+  async function historicalView(route,key) {
+    let value=ARTICLE_HISTORY_FLOORS[route] ?? null;
+    try {
+      const slug=key.replace(/^official-/,"");
+      const response=await boundedFetch(`${WORKER_API}?page=${encodeURIComponent("page-"+slug)}&increment=0&ts=${Date.now()}`,{cache:"no-store",credentials:"omit"});
+      const data=await response.json();
+      if(response.ok && validCount(data.count)) value=Math.max(value??0,Number(data.count));
+    } catch (_) {}
+    return value;
+  }
+  function validCount(n){return /^\d+$/.test(String(n)) && Number.isSafeInteger(Number(n))}
   // Suppress only the published QA fixture while central moderation is pending.
   function publicMetrics(key, data) {
     if (key !== "official-news-kaikai-mother-20261215" || !Array.isArray(data.comments)) return data;
@@ -139,24 +151,139 @@
     if (!removed) return data;
     return { ...data, comments, commentCount: Math.max(comments.length, (Number(data.commentCount) || 0) - removed) };
   }
-  async function request(key,payload={action:"read"}){const r=await boundedFetch(ENGAGEMENT_API,{method:"POST",cache:"no-store",credentials:"omit",headers:{"content-type":"application/json"},body:JSON.stringify({...payload,channel:"official-article",articleKey:key})});if(!r.ok)throw new Error(`engagement ${r.status}`);return publicMetrics(key,await r.json())}
-  async function recordOrReadView(route,element){if(!route||document.querySelector("[data-home-view-counter]"))return null;const key=articleKey(route),seen=`cpa_article_viewed_${key}`;let inc=true;try{inc=!sessionStorage.getItem(seen)}catch(_){};try{if(inc)sessionStorage.setItem(seen,"pending");let data=await request(key,{action:inc?"view":"read",clientId:clientId()});let current=Number(data.viewCount);if(!Number.isFinite(current)||current<0)throw new Error("invalid counter");if(!inc&&current===0){data=await request(key,{action:"view",clientId:clientId()});current=Number(data.viewCount);if(!Number.isFinite(current)||current<0)throw new Error("invalid repaired counter")}sessionStorage.setItem(seen,"1");const value=Math.max(MIN_PUBLISHED_VIEW_COUNT,current,await historicalView(route,key));element.querySelector("b").textContent=format(value);element.hidden=false;return {...data,viewCount:value}}catch(_){try{if(inc)sessionStorage.removeItem(seen)}catch(_){}}try{const value=await historicalView(route,key);element.querySelector("b").textContent=format(value);element.hidden=false;return {viewCount:value}}catch(_){}return null}
-  function setFromStorage(name,key,value=true){try{const set=new Set(JSON.parse(localStorage.getItem(name)||"[]"));value?set.add(key):set.delete(key);localStorage.setItem(name,JSON.stringify([...set].slice(-300)));return set.has(key)}catch(_){return false}}
+  async function request(key,payload={action:"read"}){
+    const response=await boundedFetch(ENGAGEMENT_API,{
+      method:"POST",cache:"no-store",credentials:"omit",headers:{"content-type":"application/json"},
+      body:JSON.stringify({...payload,channel:"official-article",articleKey:key})
+    });
+    if(!response.ok)throw new Error("engagement "+response.status);
+    const data=await response.json();
+    if(!data || data.ok===false || data.error)throw new Error("Invalid response");
+    return publicMetrics(key,data);
+  }
+
+  // Mount independently of the translation manifest. A late read must never
+  // replace an acknowledged like or reduce the count shown on this page.
+  function paintMetrics(data){
+    const bar=document.querySelector(".cpa-article-engagement");
+    if(!bar || !data)return;
+    for(const [name,field] of [["like","likeCount"],["comment","commentCount"],["view","viewCount"]]){
+      const node=bar.querySelector(".is-"+name+" em");
+      if(!node || !validCount(data[field]))continue;
+      const n=Number(data[field]);
+      if(name!=="comment" && n<Number(node.dataset.value??-1))continue;
+      node.dataset.value=String(n);
+      node.textContent=format(n);
+    }
+  }
+  let counterPromise;
+  function sharedCounter(route){
+    if(!counterPromise)counterPromise=loadCounter(route);
+    return counterPromise;
+  }
+  async function loadCounter(route){
+    if(!route||document.querySelector("[data-home-view-counter]"))return null;
+    const key=articleKey(route),seen="cpa_article_viewed_"+key;
+    let inc=true,data={};
+    try{inc=!sessionStorage.getItem(seen);if(inc)sessionStorage.setItem(seen,"pending")}catch(_){}
+    try{
+      data=await request(key,{action:inc?"view":"read",clientId:clientId()});
+      if(!validCount(data.viewCount))throw new Error("Invalid count");
+      try{sessionStorage.setItem(seen,"1")}catch(_){}
+    }catch(_){
+      try{if(inc)sessionStorage.removeItem(seen)}catch(_){}
+      // An uncertain write is never repeated.
+      if(inc)try{data=await request(key)}catch(_){}
+    }
+    paintMetrics(data);
+    const previous=await historicalView(route,key);
+    if(previous!==null)data.viewCount=Math.max(previous,validCount(data.viewCount)?Number(data.viewCount):0);
+    paintMetrics(data);
+    return data;
+  }
+  async function recordOrReadView(route,element){
+    const data=await sharedCounter(route);
+    if(!validCount(data?.viewCount))return;
+    element.querySelector("b").textContent=format(Number(data.viewCount));
+    element.hidden=false;
+  }
+  function setFromStorage(name,key,value=true){
+    try{
+      const set=new Set(JSON.parse(localStorage.getItem(name)||"[]"));
+      value?set.add(key):set.delete(key);
+      localStorage.setItem(name,JSON.stringify([...set].slice(-300)));
+      return true;
+    }catch(_){return false}
+  }
   function hasStored(name,key){try{return new Set(JSON.parse(localStorage.getItem(name)||"[]")).has(key)}catch(_){return false}}
   function isArticle(){return supportsComments(neutralRoute())}
   function supportsComments(route){const path=route.replace(/\/+$/g,"");const articleRoute=/^(?:cases|hearing-records|activity-records|features|historical-cases|news|court-comics)\//.test(path);const articleMetadata=!!document.querySelector('meta[property="og:type"][content="article"],script[type="application/ld+json"]');return !COMMENT_INDEX_ROUTES.has(path)&&(articleRoute||articleMetadata)}
   function ensureComments(){if(document.querySelector('script[data-cpa-site-layer="article-comments"]'))return;const s=document.createElement("script");s.src=`${ROOT}assets/article-comments-20260828.js?v=20260905-comment-key-3&fix=20261215-hk-2`;s.defer=true;s.dataset.cpaSiteLayer="article-comments";document.head.appendChild(s)}
-  function renderEngagement(route,initial){if(!route||!isArticle()||!supportsComments(route)||document.querySelector(".cpa-article-engagement"))return;const words=copy[locale()],key=articleKey(route),bar=document.createElement("section");bar.className="cpa-article-engagement";bar.setAttribute("aria-label",`${words.like}、${words.comment}、${words.bookmark}、${words.share}、${words.views}`);bar.innerHTML=`<button type="button" class="is-like" aria-pressed="false"><span>♡</span><b>${words.like}</b><em>—</em></button><button type="button" class="is-comment"><span>💬</span><b>${words.comment}</b><em>—</em></button><button type="button" class="is-bookmark" aria-pressed="false"><span>☆</span><b>${words.bookmark}</b></button><span class="is-view"><span>◉</span><b>${words.views}</b><em>—</em></span>`;
-    const main=document.querySelector("main")||document.body,anchor=main.querySelector(":scope > article,:scope > .report-wrap")||main.firstElementChild;anchor?anchor.before(bar):main.prepend(bar);
-    const like=bar.querySelector(".is-like"),comment=bar.querySelector(".is-comment"),bookmark=bar.querySelector(".is-bookmark"),view=bar.querySelector(".is-view em");
+  function renderEngagement(route){if(!route||!isArticle()||!supportsComments(route)||document.querySelector(".cpa-article-engagement"))return;const words=copy[locale()],key=articleKey(route),bar=document.createElement("section");bar.className="cpa-article-engagement";bar.setAttribute("aria-label",`${words.like}、${words.comment}、${words.bookmark}、${words.share}、${words.views}`);bar.innerHTML=`<button type="button" class="is-like" aria-pressed="false"><span>♡</span><b>${words.like}</b><em>—</em></button><button type="button" class="is-comment"><span>💬</span><b>${words.comment}</b><em>—</em></button><button type="button" class="is-bookmark" aria-pressed="false"><span>☆</span><b>${words.bookmark}</b></button><span class="is-view"><span>◉</span><b>${words.views}</b><em>—</em></span>`;
+    if(!document.querySelector('link[data-cpa-article-engagement-style]')){
+      const style=document.createElement("link");style.rel="stylesheet";style.href=ROOT+"assets/article-engagement-20261221.css?v=1";style.dataset.cpaArticleEngagementStyle="";document.head.appendChild(style);
+    }
+    const main=document.querySelector("main")||document.body,anchor=main.querySelector(":scope > article,:scope > .report-wrap")||main.firstElementChild;const slot=main.querySelector("[data-article-actions],[data-rainbow-actions]");if(slot)slot.append(bar);else if(anchor)anchor.before(bar);else main.prepend(bar);
+    const like=bar.querySelector(".is-like"),comment=bar.querySelector(".is-comment"),bookmark=bar.querySelector(".is-bookmark");
     const liked=hasStored(LIKED_KEY,key);like.setAttribute("aria-pressed",String(liked));if(liked)like.classList.add("is-active");
     const saved=hasStored(BOOKMARK_KEY,key);bookmark.setAttribute("aria-pressed",String(saved));bookmark.classList.toggle("is-active",saved);bookmark.querySelector("span").textContent=saved?"★":"☆";bookmark.querySelector("b").textContent=saved?words.bookmarked:words.bookmark;
-    function paint(data){if(data){bar.querySelector(".is-like em").textContent=format(Number(data.likeCount)||0);bar.querySelector(".is-comment em").textContent=format(Number(data.commentCount)||0);view.textContent=format(Number(data.viewCount)||0)}}paint(initial);if(!initial)request(key).then(paint).catch(()=>{});
-    like.addEventListener("click",async()=>{if(like.getAttribute("aria-busy")==="true"||like.getAttribute("aria-pressed")==="true")return;like.setAttribute("aria-busy","true");try{const data=await request(key,{action:"like",clientId:clientId()});setFromStorage(LIKED_KEY,key,true);like.setAttribute("aria-pressed","true");like.classList.add("is-active");like.querySelector("em").textContent=format(Number(data.likeCount)||0)}catch(_){const status=bar.querySelector("output");if(status)status.textContent=navigationCopy[locale()][5]}finally{like.removeAttribute("aria-busy")}});
-    bookmark.addEventListener("click",()=>{const next=bookmark.getAttribute("aria-pressed")!=="true";setFromStorage(BOOKMARK_KEY,key,next);bookmark.setAttribute("aria-pressed",String(next));bookmark.classList.toggle("is-active",next);bookmark.querySelector("span").textContent=next?"★":"☆";bookmark.querySelector("b").textContent=next?words.bookmarked:words.bookmark});
-    comment.addEventListener("click",()=>{ensureComments();let attempts=0;const go=()=>{const target=document.querySelector("[data-article-comments]");if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});else if(attempts++<40)setTimeout(go,120)};go()});
+    const messages={
+      "zh-Hant":["已收藏在這個瀏覽器","已取消收藏","無法儲存收藏，請檢查瀏覽器設定","留言區暫時無法載入，請重新整理","瀏覽次數"],
+      "zh-Hans":["已收藏在此浏览器","已取消收藏","无法保存收藏，请检查浏览器设置","留言区暂时无法加载，请刷新页面","浏览次数"],
+      en:["Saved in this browser","Removed from saved articles","Cannot save. Check browser storage settings.","Comments could not load. Refresh the page.","Views"],
+      ja:["このブラウザに保存しました","保存を解除しました","保存できません。ブラウザの設定をご確認ください","コメントを読み込めません。再読み込みしてください","閲覧回数"]
+    }[locale()];
+    const status=addShare(bar);
+    bar.id="cpa-article-actions";
+    bar.querySelector(".is-view b").textContent=messages[4];
+    bar.querySelectorAll("button span,.is-view span").forEach(el=>el.setAttribute("aria-hidden","true"));
+    like.querySelector("span").textContent=liked?"♥":"♡";
+    like.addEventListener("click",async()=>{
+      if(like.getAttribute("aria-busy")==="true"||like.getAttribute("aria-pressed")==="true")return;
+      like.setAttribute("aria-busy","true");
+      status.textContent="";
+      try{
+        const data=await request(key,{action:"like",clientId:clientId()});
+        if(!validCount(data.likeCount))throw new Error("Missing like count");
+        setFromStorage(LIKED_KEY,key);
+        like.setAttribute("aria-pressed","true");
+        like.classList.add("is-active");
+        like.querySelector("span").textContent="♥";
+        paintMetrics({likeCount:data.likeCount});
+      }catch(_){status.textContent=navigationCopy[locale()][5]}
+      finally{like.removeAttribute("aria-busy")}
+    });
+    bookmark.addEventListener("click",()=>{
+      const next=bookmark.getAttribute("aria-pressed")!=="true";
+      if(!setFromStorage(BOOKMARK_KEY,key,next)){status.textContent=messages[2];return}
+      bookmark.setAttribute("aria-pressed",String(next));
+      bookmark.classList.toggle("is-active",next);
+      bookmark.querySelector("span").textContent=next?"★":"☆";
+      bookmark.querySelector("b").textContent=next?words.bookmarked:words.bookmark;
+      status.textContent=messages[next?0:1];
+    });
+    comment.addEventListener("click",()=>{
+      ensureComments();
+      let attempts=0;
+      const go=()=>{
+        const section=document.querySelector("[data-article-comments]");
+        if(!section){
+          if(attempts++<40)setTimeout(go,120);
+          else status.textContent=messages[3];
+          return;
+        }
+        const input=section.querySelector('textarea[name="content"]');
+        const target=input?.closest("form")||section;
+        input?.focus({preventScroll:true});
+        target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"center"});
+      };
+      go();
+    });
     ensureComments();
-    addShare(bar);
+    document.addEventListener("cpa:article-metrics",event=>{
+      if(event.detail?.key===key)paintMetrics(event.detail);
+    });
+    sharedCounter(route).then(data=>{if(!validCount(data?.viewCount)){const el=bar.querySelector(".is-view em");if(el.textContent==="—")el.title=({ "zh-Hant":"瀏覽次數暫時無法讀取","zh-Hans":"浏览次数暂时无法读取",en:"Views temporarily unavailable",ja:"閲覧数を一時的に取得できません" })[locale()]}}).catch(()=>{});
   }
   const navigationCopy = {
     'zh-Hant': ['回首頁','章節','分享','連結已複製','請複製連結','目前無法按讚，請稍後再試。'],
@@ -166,15 +293,18 @@
   };
   function addShare(bar) {
     const words=navigationCopy[locale()],button=document.createElement('button');
-    button.type='button';button.className='is-share';button.textContent=words[2];
+    button.type='button';button.className='is-share';button.innerHTML='<span aria-hidden="true">↗</span><b>'+words[2]+'</b>';
     bar.querySelector('.is-bookmark').before(button);
     const status=document.createElement('output');status.setAttribute('aria-live','polite');bar.append(status);
     button.addEventListener('click',async()=>{
+      status.textContent='';
       const url=new URL(location.href);url.hash='';
+      for(const param of [...url.searchParams.keys()])if(/^(utm_|fbclid$|gclid$|publish_verify$|cpa_source$)/i.test(param))url.searchParams.delete(param);if(bar.closest('[data-rainbow-actions]'))url.searchParams.delete('v');
       try {if(navigator.share){await navigator.share({title:document.title,url:url.href});return;}
         await navigator.clipboard.writeText(url.href);status.textContent=words[3];
       } catch(error) {if(error.name!=='AbortError')window.prompt(words[4],url.href);}
     });
+    return status;
   }
   function addNavigation() {
     const toolbar=document.getElementById('cpa-four-language-toolbar');if(!toolbar)return;
@@ -220,7 +350,7 @@
       target.scrollIntoView({block:'start',behavior:'auto'});history.replaceState(null,'','#'+encodeURIComponent(target.id));
     });
     toolbar.querySelector('.cpa-four-language-actions').prepend(select);
-    if(location.hash)select.value=decodeURIComponent(location.hash.slice(1));
+    if(location.hash){const id=decodeURIComponent(location.hash.slice(1));if(targets.some(h=>h.id===id))select.value=id;}
   }
   function languageUrl(key,href){
     if(!href){
@@ -268,8 +398,8 @@
     toolbar.innerHTML=`<a class="cpa-four-language-brand" href="${ROOT}"><span aria-hidden="true">♥</span><b>${words.brand}</b><small>${words.official}</small></a><div class="cpa-four-language-actions"><span class="cpa-four-language-views" hidden aria-live="polite"><span>◉ ${words.views}</span><b>—</b></span><nav class="cpa-four-language-nav" aria-label="${words.aria}"><label class="cpa-language-picker"><span>${language==="en"?"Language":language==="ja"?"言語":language==="zh-Hans"?"语言":"語言"}</span><select class="cpa-language-select" aria-label="${words.aria}">${options}</select></label></nav></div>`;
     document.body.prepend(toolbar);
     document.querySelectorAll(".public-view-count-article,#cpa-page-views,[data-lx-counter],[data-km-view-counter]").forEach(n=>n.remove());
-    renderEngagement(route,null);
-    recordOrReadView(route,toolbar.querySelector(".cpa-four-language-views")).then(data=>{if(data){const count=document.querySelector(".cpa-article-engagement .is-view em");if(count)count.textContent=format(data.viewCount)}});
+    renderEngagement(route);
+    recordOrReadView(route,toolbar.querySelector(".cpa-four-language-views"));
   }
   function repairOnlineSafetyVisual(){
     if(!location.pathname.includes('/online-safety-help-route-20261024/'))return;
@@ -280,8 +410,13 @@
     cover.style.objectFit='cover';
     cover.src='/child-advocacy-site/assets/art/child-online-safety-help-route-20261024-visual.webp?v=20261024-visual-2';
   }
-  async function init(){const homeRoute=neutralRoute()==="";if(homeRoute){render(null);addNavigation();}let manifest=null;try{const r=await boundedFetch(ROUTES_URL,{cache:"no-store"});if(r.ok)manifest=await r.json()}catch(_){}if(!homeRoute)render(manifest);repairOnlineSafetyVisual();addNavigation();let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;addNavigation()})}).observe(document.querySelector("main")||document.body,{childList:true,subtree:true})}
+  async function init(){
+    renderEngagement(neutralRoute());
+    // The standalone reader already provides its own chapter and language navigation.
+    if(INTERACTIONS_ONLY||document.querySelector("script[data-cpa-actions-only]"))return;
+    if(document.querySelector("[data-rainbow-actions]")){render(null);addNavigation();return;}const homeRoute=neutralRoute()==="";if(homeRoute){render(null);addNavigation();}let manifest=null;try{const r=await boundedFetch(ROUTES_URL,{cache:"no-store"});if(r.ok)manifest=await r.json()}catch(_){}if(!homeRoute)render(manifest);repairOnlineSafetyVisual();addNavigation();let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;addNavigation()})}).observe(document.querySelector("main")||document.body,{childList:true,subtree:true})}
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",init,{once:true}):init();
   // A cached or restored page must not lose its reading controls.
   if(typeof window.addEventListener==="function")window.addEventListener("pageshow",()=>{if(!document.getElementById("cpa-four-language-toolbar")){try{init()}catch(_){}}});
 })();
+

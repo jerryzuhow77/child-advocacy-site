@@ -32,6 +32,9 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --delete --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
+          node scripts/test-article-interactions.mjs
+          python3 scripts/sync-article-interactions.py --root _site
+          python3 scripts/sync-article-interactions.py --root _site --check
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
