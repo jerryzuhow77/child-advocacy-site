@@ -96,6 +96,11 @@
     document.documentElement.dataset.cpaLocale="zh-Hans";
     const href=new URL(location.href);
     href.hash="";
+    const simplifiedNewsPath = ROOT + "news/zh-Hans/";
+    if (href.pathname === simplifiedNewsPath || href.pathname === simplifiedNewsPath + "index.html") {
+      href.pathname = simplifiedNewsPath;
+      href.search = "";
+    }
     const canonical=document.querySelector('link[rel="canonical"]');
     if(canonical)canonical.href=href.href;
     const alternate=document.querySelector('link[rel="alternate"][hreflang="zh-Hans"]');
