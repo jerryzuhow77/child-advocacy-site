@@ -16,7 +16,7 @@
       <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#17364b" flood-opacity=".22"/>
     </filter>
   </defs>
-  <image href="/child-advocacy-site/assets/art/liangping-naimilk-jiajia-hearing-20261007-paperclay.png" x="0" y="0" width="1080" height="1350" preserveAspectRatio="xMidYMid slice"/>
+  <image href="/child-advocacy-site/assets/art/liangping-naimilk-jiajia-hearing-20261007-paperclay.webp" x="0" y="0" width="1080" height="1350" preserveAspectRatio="xMidYMid slice"/>
   <rect x="0" y="0" width="1080" height="720" fill="url(#veil)"/>
   <rect x="54" y="44" width="972" height="590" rx="38" fill="#f8f3e9" fill-opacity=".96" stroke="#29475a" stroke-opacity=".25" filter="url(#shadow)"/>
   <text x="88" y="104" class="eyebrow">COURT OBSERVATION · 2026.10.07</text>
