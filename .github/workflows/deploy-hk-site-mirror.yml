@@ -8,6 +8,11 @@ on:
       - '.github/workflows/deploy-hk-site-mirror.yml'
       - 'assets/site.js'
       - 'assets/legal-notice.js'
+      - 'assets/four-language-toolbar-20260901.js'
+      - 'assets/article-comments-20260828.js'
+      - 'assets/article-engagement-20261221.css'
+      - 'scripts/sync-article-interactions.py'
+      - 'scripts/test-article-interactions.mjs'
   push:
     branches: [main]
   workflow_dispatch:
@@ -33,6 +38,7 @@ jobs:
           python3 -m pip install --quiet PyYAML
           python3 scripts/test-hk-nginx-isolation.py
           node scripts/test-article-comment-routing.mjs
+          node scripts/test-article-interactions.mjs
           node scripts/test-hk-article-relay.mjs
           node scripts/test-hk-inbox.mjs
 
@@ -54,6 +60,8 @@ jobs:
               --exclude '__pycache__/' --exclude '*.pyc' \
               "$dir/" "$root/$dir/"
           done
+          python3 scripts/sync-article-interactions.py --root "$root"
+          python3 scripts/sync-article-interactions.py --root "$root" --check
           tar -C mirror -czf hk-child-advocacy-site.tgz child-advocacy-site
 
       - name: Validate published routes and redirect coverage

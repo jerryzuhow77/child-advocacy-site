@@ -41,6 +41,8 @@
     const mother = briefs.findIndex(section => section.id === 'mother-feature');
     const memorial = main.querySelector(':scope > #kaikai-film');
     if (mother >= 0 && memorial) briefs.splice(mother + 1, 0, memorial);
+    const rainbow = main.querySelector(':scope > #rainbow-kai');
+    if (mother >= 0 && memorial && rainbow) briefs.splice(mother + 2, 0, rainbow);
     let previous = hero;
     for (const brief of briefs) {
       if (!previous) break;
