@@ -179,7 +179,7 @@ try{
    // Bound each post-baseline block independently. Count only visible boxes.
    const extraModules=[
     ['#home-latest-25-20261118',innerWidth<=760?3900:2800],
-    ['#mother-feature',1500],['#kaikai-film',innerWidth<=800?820:600],['#court-hearing-home-20270108',1350],
+    ['#mother-feature',1500],['#eve-letter',innerWidth<=740?850:620],['#kaikai-film',innerWidth<=800?820:600],['#court-hearing-home-20270108',1350],
     ['.cpa-hearing-feature',850],['.who-was-deceived-home',850],['.coordination-home',850],
     ['.cpa-daily-lead',900],['#weekend-roundup-pinned',900],['#daily-pinned-20261121',1800]
    ].flatMap(([selector,limit])=>[...document.querySelectorAll('main>'+selector)].map(e=>({selector,limit,height:footprint(e)})));
