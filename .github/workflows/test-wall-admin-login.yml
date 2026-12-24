@@ -1,0 +1,28 @@
+name: Wall admin login name checks
+on:
+  pull_request:
+    paths:
+      - '.github/wall-admin-login/**'
+      - '.github/workflows/test-wall-admin-login.yml'
+  push:
+    branches: ['integration/wall-login-name-20261218']
+permissions:
+  contents: read
+jobs:
+  isolated-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/wall-admin-login
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exercise alias form, account lookup, rollback and permission checks
+        working-directory: .github/wall-admin-login
+        run: |
+          set -euo pipefail
+          for f in server/*.mjs client/*.mjs tests/*.mjs; do node --check "$f"; done
+          node --test tests/*.mjs
