@@ -56,6 +56,9 @@ article p:last-child{padding:0 5%;margin:1em auto}
 @media(prefers-reduced-motion:no-preference){.spark,.night:after{animation:glint 2.6s infinite alternate ease-in-out}.night:after{animation-duration:.86s}@keyframes glint{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}}
 @media(prefers-reduced-motion:reduce){.replay{display:none}}
 @media(max-width:480px){article p{padding:1em}article p:nth-of-type(6){font-size:21px}}
+.eve-motion header:after,.eve-motion .night:after,.eve-motion .mail:after,.eve-motion .spark{display:none}
+.eve-motion .mail{isolation:isolate}
+.eve-motion .night{overflow:hidden}
 </style><link rel="alternate" hreflang="en" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/en/">
 <link rel="alternate" hreflang="ja" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://cn.globalprotectionwall.com/child-advocacy-site/news/kaikai-letter-20261224/zh-Hans/">
@@ -73,11 +76,80 @@ article p:last-child{padding:0 5%;margin:1em auto}
 <p>We’re so afraid that one day the world will slowly forget you. <strong>Three years on, we only miss you more.</strong></p><i aria-hidden="true">✦</i><p>Today I want to write to you using the two characters “愷愷” for your name, to express how deeply a mother misses her precious child.</p></article><div class="night"><img src="/child-advocacy-site/news/kaikai-letter-20261224/night.webp" width="1300" height="650" alt=""><span class="spark" aria-hidden="true">✦</span><span class="spark" aria-hidden="true">✧</span></div>
 <nav class="letter"><a href="/child-advocacy-site/en/">← Home</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/" lang="zh-Hant">繁中</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/zh-Hans/" lang="zh-Hans">简中</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/en/" lang="en">English</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/ja/" lang="ja">日本語</a></nav></main>
 <script>
-const eveButton=document.querySelector('.replay');
-function openEveLetter(){eveButton.classList.remove('open');void eveButton.offsetWidth;eveButton.classList.add('open')}
-eveButton.addEventListener('click',openEveLetter);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)openEveLetter();
-addEventListener('DOMContentLoaded',()=>{if(window.gsap&&window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){gsap.from(e.target,{opacity:.4,y:16,duration:.85,clearProps:'transform,opacity'});io.unobserve(e.target)}}));document.querySelectorAll('article p,.night').forEach(p=>io.observe(p))}})</script>
+addEventListener('DOMContentLoaded',()=>{
+ const main=document.getElementById('main-content'), hero=main.querySelector('header'), night=main.querySelector('.night'), button=main.querySelector('.replay');
+ if(!window.gsap||!window.IntersectionObserver){
+  button.onclick=()=>{button.classList.remove('open');void button.offsetWidth;button.classList.add('open')};return
+ }
+ const G=window.gsap,mm=G.matchMedia();
+ mm.add('(prefers-reduced-motion: no-preference)',()=>{
+  const added=[],watchers=[],rand=G.utils.random;
+  function deco(parent,style,txt=''){
+   const el=document.createElement('span');el.setAttribute('aria-hidden','true');
+   el.style.cssText='position:absolute;display:block;pointer-events:none;line-height:1;'+style;
+   el.textContent=txt;parent.append(el);added.push(el);return el
+  }
+  main.classList.add('eve-motion');
+  function watch(el,fn,once=false){
+   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(once&&!entry.isIntersecting)return;
+    fn(entry.isIntersecting);if(once)observer.disconnect()
+   }),{threshold:.02});observer.observe(el);watchers.push(observer)
+  }
+  function scene(el,count){
+   const t=G.timeline({paused:true,repeat:-1});
+   const layer=deco(el,'inset:0;overflow:hidden');
+   for(let i=0;i<count;i++){
+    const size=rand(2,5),duration=rand(7,15);
+    const flake=deco(layer,'top:-8%;left:'+rand(0,100)+'%;color:#fff;width:'+size+'px;height:'+size+'px;opacity:'+rand(.38,.95)+';'+(i%6?'border-radius:50%;background:white;box-shadow:0 0 4px #fff9':'font-size:clamp(10px,1.4vw,19px)'),i%6?'':'❄');
+    t.to(flake,{y:()=>el.clientHeight*1.22,x:rand(-55,55),rotation:rand(-160,160),ease:'none',duration,repeat:-1,repeatRefresh:true},rand(0,4))
+   }
+   const star=deco(layer,'left:'+(el===hero?83.2:87.4)+'%;top:'+(el===hero?12.5:14.4)+'%;color:#fff8ca;font-size:clamp(19px,4vw,52px);text-shadow:0 0 14px #ffbb43,0 0 30px #ffdd8a','✦');
+   G.set(star,{xPercent:-50,yPercent:-50});
+   t.fromTo(star,{scale:.55,opacity:.36},{scale:1.15,opacity:1,rotation:35,duration:2.4,yoyo:true,repeat:-1,ease:'sine.inOut'},0);
+   if(el===hero){
+    const wire=deco(layer,'inset:0 0 auto;height:12%');
+    wire.innerHTML='<svg viewBox="0 0 1000 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><path d="M0 0 Q250 122 500 0 Q750 122 1000 0" stroke="#cba967" stroke-width="2" fill="none"/></svg>';
+    for(let i=0;i<20;i++){
+     const x=(i+.5)/20,k=(x*2)%1,c=['#ffe3a0','#ffab8b','#ffefbe','#b4e1cc'][i%4];
+     const bulb=deco(wire,'left:'+x*100+'%;top:'+244*k*(1-k)+'%;background:'+c+';box-shadow:0 0 6px 2px '+c+',0 0 15px '+c+';width:clamp(4px,.75vw,9px);aspect-ratio:.78;border-radius:60%;transform:translateX(-50%)');
+     t.fromTo(bulb,{opacity:.35},{opacity:1,duration:1.35,repeat:-1,yoyo:true,ease:'sine.inOut'},i*.16)
+    }
+   }else{
+    const glow=deco(layer,'left:14%;top:51%;width:10%;aspect-ratio:1;background:radial-gradient(#fffde2,#ffc45e55 32%,transparent 70%);mix-blend-mode:screen');
+    t.to(glow,{opacity:.52,scaleY:1.22,scaleX:.87,duration:.72,repeat:-1,yoyo:true,ease:'sine.inOut'},0)
+   }
+   t.time(16);watch(el,visible=>visible?t.play():t.pause())
+  }
+  scene(hero,innerWidth<700?30:55);scene(night,24);
+  const mail=button.querySelector('.mail'),note=mail.querySelector('span');
+  const flap=deco(mail,'inset:0;transform-origin:top;background:linear-gradient(#f7d9a7,#deb072);clip-path:polygon(0 0,100% 0,50% 66%);z-index:3');
+  const opening=G.timeline({paused:true});
+  opening.fromTo(mail,{rotation:-4,scale:.93},{rotation:0,scale:1,duration:.55})
+    .to(flap,{rotationX:178,duration:.65,ease:'sine.inOut'}).set(flap,{zIndex:0})
+    .to(note,{yPercent:-55,duration:.75,ease:'power2.out'})
+    .to(note,{yPercent:0,duration:.65},'+=1.2').set(flap,{zIndex:3})
+    .to(flap,{rotationX:0,duration:.65,ease:'sine.inOut'});
+  for(let i=0;i<12;i++){
+   const glint=deco(mail,'left:48%;top:12%;color:#b77725;font-size:14px;opacity:0','✦');
+   opening.fromTo(glint,{x:0,y:0,opacity:0},{x:(i-5.5)*16,y:-rand(28,53),rotation:90,opacity:1,duration:.86},1.28+i*.035).to(glint,{opacity:0,duration:.7},2.25+i*.035)
+  }
+  const replay=()=>opening.restart();button.addEventListener('click',replay);watch(button,replay,true);
+  const elements=main.querySelectorAll('article p,.night');
+  const reveal=G.context(()=>{});
+  reveal.add('show',(p,i)=>{
+   const t=G.timeline({defaults:{ease:'power2.out',clearProps:'transform,opacity'}});
+   t.from(p,{y:22,opacity:.48,duration:1});
+   const toy=p.querySelector('.toy');
+   if(toy)t.from(toy,{x:i===1?-38:15,rotation:i===1?0:5,scale:.89,opacity:.25,duration:1.35},.12);
+   const quote=p.querySelector('strong');
+   if(quote)t.from(quote,{scale:.94,opacity:.45,duration:1.8},.35)
+  });
+  elements.forEach((p,i)=>watch(p,()=>reveal.show(p,i),true));
+  return ()=>{watchers.forEach(o=>o.disconnect());button.removeEventListener('click',replay);reveal.revert();added.forEach(e=>e.remove());main.classList.remove('eve-motion')}
+ })
+});
+</script>
 <script data-cpa-four-language-toolbar-script src="/child-advocacy-site/assets/four-language-toolbar-20260901.js?v=20260911-hk-site-home-4"></script>
 <script data-cpa-legal-notice-script src="/child-advocacy-site/assets/legal-notice.js?v=20260905-footer-1"></script>
 <script defer data-cpa-site-layer="article-comments" src="/child-advocacy-site/assets/article-comments-20260828.js?v=20260905-comment-key-3&amp;fix=20261215-hk-2"></script>
