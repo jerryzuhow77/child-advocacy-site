@@ -24,23 +24,60 @@ article p:nth-of-type(n+7){background:#123541;color:#fff4dc;border-color:#dfc792
 article p:last-child{background:transparent;text-align:center;box-shadow:none;border:none;color:#fff4dc;width:100%}
 article strong{display:block;color:#ffe19c;font-size:1.35em;margin-top:1em}
 nav.letter a{display:inline-block;color:#fff6e6;padding:.5em}article i{color:#ffc868;font-size:38px;text-shadow:0 0 20px gold;font-style:normal}
+
+#main-content{background:linear-gradient(#fff7e7 42%,#efdebf 51%,#224b54 64%,#082438 87%);padding-bottom:1.5rem}
+header:after{pointer-events:none}
+.replay{display:block;margin:32px auto 12px;cursor:pointer;border:0;background:none;color:#842d20;font:600 16px Georgia,serif}
+.mail{display:block;position:relative;width:108px;height:66px;margin:0 auto 14px;background:#cb9f68;border-radius:5px;perspective:420px;box-shadow:0 7px 12px #66331126}
+.mail:before,.mail:after,.mail span{content:"";position:absolute;inset:0;border-radius:5px}
+.mail:before{background:#ffdfaf;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2}
+.mail:after{background:#ecc591;clip-path:polygon(0 0,100% 0,50% 64%);transform-origin:top;z-index:3}
+.mail span{inset:7% 7% 10%;background:#fffdf3;color:#ab3929;font:27px/1.3 Georgia;z-index:1}
+.open .mail:after{animation:flap 3.6s ease-in-out}
+.open .mail span{animation:note 3.6s ease-in-out}
+@keyframes flap{0%,100%{transform:rotateX(0);z-index:3}22%,78%{transform:rotateX(178deg);z-index:0}}
+@keyframes note{0%,21%,79%,100%{transform:none}37%,63%{transform:translateY(-53%)}}
+article p{line-height:1.85;isolation:isolate}
+article .toy{display:block;mix-blend-mode:multiply;width:clamp(135px,48%,225px);height:auto;margin:5px 0 -8px auto}
+article p:nth-of-type(odd) .toy{margin-right:auto;margin-left:0}
+article p:first-of-type .toy{float:right;width:clamp(72px,24%,125px);margin:0 0 0 8px}
+article p:first-of-type{display:flow-root}
+article p:nth-of-type(6){background:#fff2d9;color:#763524;text-align:center}
+article p:nth-of-type(9){background:transparent;border:0;text-align:center;box-shadow:none;width:100%;padding:1em .4em}
+article p:nth-of-type(9) strong{font-size:clamp(28px,5vw,43px);line-height:1.6;text-wrap:balance;text-shadow:0 0 24px #f4b34166}
+article p:last-child{padding:0 5%;margin:1em auto}
+.night{position:relative;margin:0 auto;max-width:1120px;mask-image:linear-gradient(transparent,#000 23%,#000 92%,transparent)}
+.night img{display:block;width:100%;height:auto}
+.spark{position:absolute;top:20%;left:82%;font:clamp(18px,3vw,36px)/1 Georgia;color:#fff6c3;text-shadow:0 0 12px gold;pointer-events:none}
+.spark+ .spark{left:33%;top:14%;font-size:16px;animation-delay:-1s}
+.night:after{content:"";position:absolute;left:14%;top:51%;width:10%;aspect-ratio:1;background:radial-gradient(#fff9b898,transparent 70%)}
+#main-content{position:relative;isolation:isolate}
+#main-content:before{content:"";position:absolute;inset:58% 0 0;pointer-events:none;z-index:-1;background:radial-gradient(circle,#fff9 1px,transparent 1.6px) 0 0/93px 121px,radial-gradient(circle,#ffd782ad 1px,transparent 1.8px) 6px 23px/157px 179px}
+@media(prefers-reduced-motion:no-preference){.spark,.night:after{animation:glint 2.6s infinite alternate ease-in-out}.night:after{animation-duration:.86s}@keyframes glint{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}}
+@media(prefers-reduced-motion:reduce){.replay{display:none}}
+@media(max-width:480px){article p{padding:1em}article p:nth-of-type(6){font-size:21px}}
 </style><link rel="alternate" hreflang="en" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/en/">
 <link rel="alternate" hreflang="ja" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://cn.globalprotectionwall.com/child-advocacy-site/news/kaikai-letter-20261224/zh-Hans/">
 <link rel="alternate" hreflang="zh-Hant" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/">
-</head><body><main id="main-content"><header><img src="/child-advocacy-site/news/kaikai-letter-20261224/cover.webp" width="1300" height="650" style="height:auto" alt=""></header>
-<article><time datetime="2026-12-24">クリスマスイブ · 2026.12.24</time><h1>愷愷へ、心をこめて</h1>
-<p><b>あれから三年。</b>今、元気にしていますか。</p>
-<p>もし今もここにいたら、また少し大きくなっていたね。走ったり跳ねたり、お気に入りのおもちゃもあったでしょう。</p>
-<p>ある日の午後には、大人の手を引いて、チキンナゲットとコーンスープとヤクルトをおねだりしていたかもしれないね。</p>
+</head><body><main id="main-content"><header><img src="/child-advocacy-site/news/kaikai-letter-20261224/cover.webp" width="1300" height="650" style="height:auto" alt=""><span class="spark" aria-hidden="true">✦</span><span class="spark" aria-hidden="true">✧</span></header>
+<article><time datetime="2026-12-24">クリスマスイブ · 2026.12.24</time><h1>愷愷へ、心をこめて</h1><button class="replay" type="button"><span class="mail" aria-hidden="true"><span>♥</span></span>封筒を開く</button>
+<p><img class="toy" src="/child-advocacy-site/news/kaikai-letter-20261224/vignette3.webp" width="627" height="627" alt=""><b>あれから三年。</b>今、元気にしていますか。</p>
+<p>もし今もここにいたら、また少し大きくなっていたね。走ったり跳ねたり、お気に入りのおもちゃもあったでしょう。<img class="toy" src="/child-advocacy-site/news/kaikai-letter-20261224/vignette0.webp" width="627" height="627" alt=""></p>
+<p>ある日の午後には、大人の手を引いて、チキンナゲットとコーンスープとヤクルトをおねだりしていたかもしれないね。<img class="toy" src="/child-advocacy-site/news/kaikai-letter-20261224/vignette1.webp" width="627" height="627" alt=""></p>
 <p>たくさんの「初めて」が待っていたね。</p>
-<p>初めて学校に行く日、初めて友だちができる日、初めて自転車に乗る日。子ども時代の小さな幸せが、ほかにもたくさん。</p>
+<p>初めて学校に行く日、初めて友だちができる日、初めて自転車に乗る日。子ども時代の小さな幸せが、ほかにもたくさん。<img class="toy" src="/child-advocacy-site/news/kaikai-letter-20261224/vignette2.webp" width="627" height="627" alt=""></p>
 <p>でも、あなたのものだったはずの未来は、三年前のクリスマスイブに永遠に止まってしまいました。</p>
 <p>あなたがこの世界で過ごした時間は、あまりにも短かった。幸せをゆっくり味わうことも、この世界の美しさを目にすることもできないうちに、子どもが決して味わうべきではない苦しみや痛みを、嫌というほど味わいました。</p>
 <p>愷愷、この世界はあなたを守れませんでした。私たちにできるのは、何度でもあなたのことを語ること。あなたの名前を呼び、あなたの物語を、そしてあなたが背負わずにすんだはずのことを語り続けること。</p>
-<p>いつか世界が少しずつあなたを忘れてしまうのではないかと、私たちはとても心配です。 <strong>三年がたち、あなたへの思いは深まるばかりです。</strong></p><i aria-hidden="true">✦</i><p>今日は「愷愷」という二文字に、わが子を恋しく思う母の気持ちを託して、あなたに手紙を書きます。</p></article>
+<p>いつか世界が少しずつあなたを忘れてしまうのではないかと、私たちはとても心配です。 <strong>三年がたち、あなたへの思いは深まるばかりです。</strong></p><i aria-hidden="true">✦</i><p>今日は「愷愷」という二文字に、わが子を恋しく思う母の気持ちを託して、あなたに手紙を書きます。</p></article><div class="night"><img src="/child-advocacy-site/news/kaikai-letter-20261224/night.webp" width="1300" height="650" alt=""><span class="spark" aria-hidden="true">✦</span><span class="spark" aria-hidden="true">✧</span></div>
 <nav class="letter"><a href="/child-advocacy-site/ja/">← ホーム</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/" lang="zh-Hant">繁中</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/zh-Hans/" lang="zh-Hans">简中</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/en/" lang="en">English</a><a href="/child-advocacy-site/news/kaikai-letter-20261224/ja/" lang="ja">日本語</a></nav></main>
-<script>addEventListener('DOMContentLoaded',()=>{if(window.gsap&&window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){gsap.from(e.target,{opacity:.4,y:16,duration:.85,clearProps:'transform,opacity'});io.unobserve(e.target)}}));document.querySelectorAll('article p').forEach(p=>io.observe(p))}})</script>
+<script>
+const eveButton=document.querySelector('.replay');
+function openEveLetter(){eveButton.classList.remove('open');void eveButton.offsetWidth;eveButton.classList.add('open')}
+eveButton.addEventListener('click',openEveLetter);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)openEveLetter();
+addEventListener('DOMContentLoaded',()=>{if(window.gsap&&window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){gsap.from(e.target,{opacity:.4,y:16,duration:.85,clearProps:'transform,opacity'});io.unobserve(e.target)}}));document.querySelectorAll('article p,.night').forEach(p=>io.observe(p))}})</script>
 <script data-cpa-four-language-toolbar-script src="/child-advocacy-site/assets/four-language-toolbar-20260901.js?v=20260911-hk-site-home-4"></script>
 <script data-cpa-legal-notice-script src="/child-advocacy-site/assets/legal-notice.js?v=20260905-footer-1"></script>
 <script defer data-cpa-site-layer="article-comments" src="/child-advocacy-site/assets/article-comments-20260828.js?v=20260905-comment-key-3&amp;fix=20261215-hk-2"></script>
