@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>愷愷へ、心をこめて · 2026.12.24</title><meta name="description" content="あれから三年。 今、元気にしていますか。">
 <link rel="canonical" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/ja/">
-<meta property="og:title" content="愷愷へ、心をこめて"><meta property="og:image" content="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/cover.webp"><meta property="og:url" content="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/ja/">
+<meta property="og:title" content="愷愷へ、心をこめて"><meta property="og:image" content="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/letter.gif"><meta property="og:url" content="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/ja/">
 <link data-cpa-four-language-toolbar-style rel="stylesheet" href="/child-advocacy-site/assets/four-language-toolbar-20260901.css?v=20260909-5">
 <script data-cpa-four-language-toolbar-flag>window.__cpaFourLanguageToolbar=true;</script>
 
@@ -63,7 +63,10 @@ article p:last-child{padding:0 5%;margin:1em auto}
 <link rel="alternate" hreflang="ja" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://cn.globalprotectionwall.com/child-advocacy-site/news/kaikai-letter-20261224/zh-Hans/">
 <link rel="alternate" hreflang="zh-Hant" href="https://jerryzuhow77.github.io/child-advocacy-site/news/kaikai-letter-20261224/">
-</head><body><main id="main-content"><header><img src="/child-advocacy-site/news/kaikai-letter-20261224/cover.webp" width="1300" height="650" style="height:auto" alt=""><span class="spark" aria-hidden="true">✦</span><span class="spark" aria-hidden="true">✧</span></header>
+<style>#main-content header{max-width:540px;border-radius:0 0 36px 36px}
+#main-content header picture,#main-content header img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;mask-image:none}
+#main-content header+article{padding-top:20px}</style>
+</head><body><main id="main-content"><header><picture><source media="(prefers-reduced-motion: reduce)" srcset="/child-advocacy-site/news/kaikai-letter-20261224/still.webp"><img width="312" height="312" src="/child-advocacy-site/news/kaikai-letter-20261224/letter.gif" alt=""></picture><span class="spark" aria-hidden="true">✦</span><span class="spark" aria-hidden="true">✧</span></header>
 <article><time datetime="2026-12-24">クリスマスイブ · 2026.12.24</time><h1>愷愷へ、心をこめて</h1><button class="replay" type="button"><span class="mail" aria-hidden="true"><span>♥</span></span>封筒を開く</button>
 <p><img class="toy" src="/child-advocacy-site/news/kaikai-letter-20261224/vignette3.webp" width="627" height="627" alt=""><b>あれから三年。</b>今、元気にしていますか。</p>
 <p>もし今もここにいたら、また少し大きくなっていたね。走ったり跳ねたり、お気に入りのおもちゃもあったでしょう。<img class="toy" src="/child-advocacy-site/news/kaikai-letter-20261224/vignette0.webp" width="627" height="627" alt=""></p>
@@ -104,7 +107,7 @@ addEventListener('DOMContentLoaded',()=>{
     const flake=deco(layer,'top:-8%;left:'+rand(0,100)+'%;color:#fff;width:'+size+'px;height:'+size+'px;opacity:'+rand(.38,.95)+';'+(i%6?'border-radius:50%;background:white;box-shadow:0 0 4px #fff9':'font-size:clamp(10px,1.4vw,19px)'),i%6?'':'❄');
     t.to(flake,{y:()=>el.clientHeight*1.22,x:rand(-55,55),rotation:rand(-160,160),ease:'none',duration,repeat:-1,repeatRefresh:true},rand(0,4))
    }
-   const star=deco(layer,'left:'+(el===hero?83.2:87.4)+'%;top:'+(el===hero?12.5:14.4)+'%;color:#fff8ca;font-size:clamp(19px,4vw,52px);text-shadow:0 0 14px #ffbb43,0 0 30px #ffdd8a','✦');
+   const star=deco(layer,'left:'+(el===hero?24:87.4)+'%;top:'+(el===hero?12.5:14.4)+'%;color:#fff8ca;font-size:clamp(19px,4vw,52px);text-shadow:0 0 14px #ffbb43,0 0 30px #ffdd8a','✦');
    G.set(star,{xPercent:-50,yPercent:-50});
    t.fromTo(star,{scale:.55,opacity:.36},{scale:1.15,opacity:1,rotation:35,duration:2.4,yoyo:true,repeat:-1,ease:'sine.inOut'},0);
    if(el===hero){
@@ -121,7 +124,7 @@ addEventListener('DOMContentLoaded',()=>{
    }
    t.time(16);watch(el,visible=>visible?t.play():t.pause())
   }
-  scene(hero,innerWidth<700?30:55);scene(night,24);
+  scene(hero,innerWidth<700?14:20);scene(night,24);
   const mail=button.querySelector('.mail'),note=mail.querySelector('span');
   const flap=deco(mail,'inset:0;transform-origin:top;background:linear-gradient(#f7d9a7,#deb072);clip-path:polygon(0 0,100% 0,50% 66%);z-index:3');
   const opening=G.timeline({paused:true});
