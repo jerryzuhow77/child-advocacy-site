@@ -123,8 +123,8 @@ try{
   assert(layout.visible&&layout.count===25&&layout.unique===25&&layout.first?.includes('/chen-shangjie-appeal-issues-20261115/')&&
     layout.dates.every((d,i)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&(i===0||d<=layout.dates[i-1]))&&
     (width<1024||layout.rows===5),`${region}/${locale}/${width}: invalid latest 25 ${JSON.stringify(layout)}`);
-  // Check the independent memorial feature and its translated article before counting its footprint.
-  const memorial=page.locator('main > #mother-feature + #kaikai-film');
+  // Check that the Christmas Eve letter sits between the mother feature and the memorial film.
+  const memorial=page.locator('main > #mother-feature + #eve-letter + #kaikai-film');
   const articlePath='/child-advocacy-site/news/kaikai-memorial-film-20261224/'+(locale==='zh-Hant'?'':locale+'/');
   assert(await memorial.count()===1 && await memorial.locator('video[data-memorial][playsinline][preload="none"]').isVisible() &&
     await memorial.locator('.kf-start').isVisible() && await memorial.locator('a').isVisible() &&
