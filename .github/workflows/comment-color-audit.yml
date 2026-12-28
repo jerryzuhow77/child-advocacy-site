@@ -1,0 +1,78 @@
+name: Read-only comment color audit
+on:
+  push:
+    branches: ['qa/comment-color-20261228-25b8373']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q beautifulsoup4 requests lxml
+      - run: |
+          python -u - <<'PY'
+          import subprocess,os,re,concurrent.futures as C,requests,time,collections,urllib.parse as U,threading,json,gzip,base64,csv
+          from bs4 import BeautifulSoup
+          root='/child-advocacy-site/'
+          hosts=['https://jerryzuhow77.github.io','https://cn.globalprotectionwall.com']
+          paths={U.urlsplit(x).path[len(root):] for x in re.findall(r'<loc>(.*?)</loc>',open('sitemap.xml').read()) if U.urlsplit(x).path.startswith(root)}
+          print('map',len(paths),flush=True)
+          for p in subprocess.check_output(['git','ls-files','*.html','*.htm']).decode().splitlines():
+           if not any(x.startswith(('.','_')) or x=='node_modules' for x in p.split('/')):paths.add(U.quote(p.removesuffix('index.html')))
+          paths=sorted(paths)
+          print('total',len(paths),flush=True)
+          local=threading.local()
+          def get(url):
+           if not hasattr(local,'s'):local.s=requests.Session()
+           for i in range(2):
+            try:
+             time.sleep(.14+i*2)
+             r=local.s.get(url,timeout=12,allow_redirects=False)
+             if r.status_code not in [429,500,502,503,504]:return r
+            except requests.RequestException:pass
+           return None
+          def check(item):
+           h,p=item
+           u=hosts[h]+root+p
+           r=get(u)
+           if r is None:return [h,p,0,'','error','']
+           if r.status_code!=200:return [h,p,r.status_code,'','redirect' if r.is_redirect else 'error','']
+           s=BeautifulSoup(r.content.decode('utf8','replace'),'lxml')
+           lang=s.html.get('lang','') if s.html else ''
+           src=[U.urljoin(u,t['src']) for t in s.select('script[src]')]
+           a=next((x for x in src if '/article-comments-20260828.js' in x),None) or next((x for x in src if U.urlsplit(x).path.endswith('/assets/site.js')),None)
+           n='/'.join(x for x in p.strip('/').split('/') if x.lower() not in ['en','ja','zh-hans','zh-hant'])
+           article=bool(n not in ['','about','social','news','cases','hearing-records','activity-records','activity-records/albums','court-comics','global-protection-wall'] and (re.match(r'^(cases|hearing-records|activity-records|features|historical-cases|news|court-comics)/',n) or s.select_one('meta[property="og:type"][content="article"],script[type="application/ld+json"]')))
+           status='redirect' if s.find('meta',attrs={'http-equiv':re.compile('^refresh$',re.I)}) else ('direct' if a and 'article-comments-' in a else 'loader' if a else 'missing') if article else 'other'
+           return [h,p,200,lang,status,a or '']
+          with C.ThreadPoolExecutor(10) as pool:
+           rows=[]
+           for i,row in enumerate(pool.map(check,[(h,p) for p in paths for h in [0,1]])):
+            rows.append(row)
+            if i%200==0:print('progress',i,collections.Counter(x[2] for x in rows),flush=True)
+          def asset(url):
+           if not any(url.startswith(h+root+'assets/') for h in hosts):return False
+           r=get(url)
+           if r is None or r.status_code!=200:return False
+           if '/site.js' in url:
+            m=re.search("commentVersion\\s*=\\s*['\"]([^'\"]+)",r.text)
+            return bool(m and 'article-comments-20260828.js' in r.text and asset(U.urljoin(url,'article-comments-20260828.js?v='+m[1])))
+           return '#4a4a4a' in r.text.lower() and 'content.setAttribute("style"' in r.text
+          assets={a:asset(a) for a in sorted({x[-1] for x in rows if x[-1] and x[4] in ['loader','direct']})}
+          for row in rows:
+           if row[4] in ['loader','direct'] and not assets[row[-1]]:row[4]='asset-error'
+          for h in [0,1]:print('RESULT',h,collections.Counter((x[2],x[4]) for x in rows if x[0]==h))
+          for i in range(0,len(rows),120):print('AUDITDATA',base64.b64encode(gzip.compress(json.dumps(rows[i:i+120]).encode())).decode())
+          with open('audit.csv','w',encoding='utf-8-sig') as f:
+           w=csv.writer(f);w.writerow(['URL','HTTP','Language','Comment check','Script'])
+           for h,p,*cols in rows:w.writerow([hosts[h]+root+p,*cols])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comment-audit
+          path: audit.csv
+          retention-days: 7
