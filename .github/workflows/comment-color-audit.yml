@@ -19,6 +19,7 @@ jobs:
             *.css
             sitemap.xml
             assets/site.js
+            assets/four-language-toolbar-20260901.js
             assets/article-comments-20260828.js
       - run: python -m pip install -q beautifulsoup4 requests lxml playwright
       - run: |
@@ -31,7 +32,7 @@ jobs:
           print('map',len(paths),flush=True)
           for p in subprocess.check_output(['git','-c','core.quotePath=false','ls-files','*.html','*.htm']).decode().splitlines():
            if not any(x.startswith(('.','_')) or x=='node_modules' for x in p.split('/')):paths.add(U.quote(p.removesuffix('index.html')))
-          paths=['news/hong-kong-mandatory-reporting-nine-months-20261222/zh-Hans/']
+          paths=["child-advocacy-site-main/","child-advocacy-site-main/about/","child-advocacy-site-main/activity-records/20260801-ketagal-rally/","child-advocacy-site-main/activity-records/albums/20260801-ketagal-rally/","child-advocacy-site-main/cases/","child-advocacy-site-main/cases/chen-shangjie/","child-advocacy-site-main/cases/dui-police-killing/","child-advocacy-site-main/cases/kaikai/","child-advocacy-site-main/cases/kaikai/features/chair-bound-child/","child-advocacy-site-main/cases/pan-cai-children/","child-advocacy-site-main/cases/tucheng-two-year-old/","child-advocacy-site-main/court-comics/episode-01/","child-advocacy-site-main/court-comics/episode-02/","child-advocacy-site-main/court-comics/episode-03/","child-advocacy-site-main/en/","child-advocacy-site-main/en/about/","child-advocacy-site-main/en/activity-records/20260801-ketagal-rally/","child-advocacy-site-main/en/activity-records/albums/20260801-ketagal-rally/","child-advocacy-site-main/en/cases/","child-advocacy-site-main/en/cases/chen-shangjie/","child-advocacy-site-main/en/cases/dui-police-killing/","child-advocacy-site-main/en/cases/kaikai/","child-advocacy-site-main/en/cases/kaikai/features/chair-bound-child/","child-advocacy-site-main/en/cases/pan-cai-children/","child-advocacy-site-main/en/cases/tucheng-two-year-old/","child-advocacy-site-main/en/court-comics/episode-01/","child-advocacy-site-main/en/court-comics/episode-02/","child-advocacy-site-main/en/court-comics/episode-03/","child-advocacy-site-main/en/hearing-records/tucheng-two-year-old-20260806/","child-advocacy-site-main/hearing-records/tucheng-two-year-old-20260806/","child-advocacy-site-main/ja/","child-advocacy-site-main/ja/about/","child-advocacy-site-main/ja/activity-records/20260801-ketagal-rally/","child-advocacy-site-main/ja/activity-records/albums/20260801-ketagal-rally/","child-advocacy-site-main/ja/cases/","child-advocacy-site-main/ja/cases/chen-shangjie/","child-advocacy-site-main/ja/cases/dui-police-killing/","child-advocacy-site-main/ja/cases/kaikai/","child-advocacy-site-main/ja/cases/kaikai/features/chair-bound-child/","child-advocacy-site-main/ja/cases/pan-cai-children/","child-advocacy-site-main/ja/cases/tucheng-two-year-old/","child-advocacy-site-main/ja/court-comics/episode-01/","child-advocacy-site-main/ja/court-comics/episode-02/","child-advocacy-site-main/ja/hearing-records/tucheng-two-year-old-20260806/","child-advocacy-site/court-comics/episode-03/","child-advocacy-site/en/court-comics/episode-03/","hearing-records/prison-watch/kaikai-final-chapter/medical-responsibility/","hearing-records/prison-watch/kaikai-final-chapter/medical-responsibility/zh-Hans/","hearing-records/prison-watch/kaikai-final-chapter/two-trials-complete-testimony/","source/en/hearing-records/prison-watch/kaikai-day3-20250425/","source/en/hearing-records/prison-watch/kaikai-day5-20250429/","source/hearing-records/prison-watch/kaikai-day3-20250425/","source/hearing-records/prison-watch/kaikai-day5-20250429/","source/ja/hearing-records/prison-watch/kaikai-day3-20250425/","source/ja/hearing-records/prison-watch/kaikai-day5-20250429/"]
           print('total',len(paths),flush=True)
           import asyncio, shutil, pathlib
           from playwright.async_api import async_playwright
@@ -45,7 +46,7 @@ jobs:
             if r.status_code!=200:return
             s=BeautifulSoup(r.content.decode('utf8','replace'),'lxml')
             for t in s.find_all(['script','iframe','meta','img','video','audio','source','link','object','embed']):
-             if t.name=='script' and t.get('src') and U.urlsplit(U.urljoin(r.url,t['src'])).path in [root+'assets/site.js',root+'assets/article-comments-20260828.js']:continue
+             if t.name=='script' and t.get('src') and U.urlsplit(U.urljoin(r.url,t['src'])).path in [root+'assets/four-language-toolbar-20260901.js',root+'assets/site.js',root+'assets/article-comments-20260828.js']:continue
              if t.name=='meta' and not t.get('http-equiv'):continue
              if t.name=='link' and 'stylesheet' in t.get('rel',[]):continue
              t.decompose()
@@ -62,7 +63,7 @@ jobs:
             return await route.fulfill(json={'comments':[{'nickname':'QA','content':'文字測試 Test'}],'commentCount':1,'viewCount':1},headers={'Access-Control-Allow-Origin':'*'})
            if u.path.startswith(root) and r.method=='GET' and r.resource_type in ['document','stylesheet','script']:
             p=u.path[len(root):]
-            if r.resource_type=='script' and p not in ['assets/site.js','assets/article-comments-20260828.js']:return await route.fulfill(body='',content_type='application/javascript')
+            if r.resource_type=='script' and p not in ['assets/four-language-toolbar-20260901.js','assets/site.js','assets/article-comments-20260828.js']:return await route.fulfill(body='',content_type='application/javascript')
             data=live.get((int(u.hostname=='cn.globalprotectionwall.com'),p)) if r.resource_type=='document' else read(p)
             if data is not None:return await route.fulfill(body=data,content_type={'document':'text/html;charset=utf-8','stylesheet':'text/css','script':'application/javascript'}[r.resource_type])
            return await route.abort()
@@ -78,6 +79,7 @@ jobs:
              for h,p in batch:
               try:
                await pg.goto(hosts[h]+root+p,wait_until='load',timeout=6500)
+               await pg.wait_for_timeout(350)
                v=await pg.evaluate("""()=>{let el=document.querySelector('[data-comment-list] article p');if(!el)return document.querySelector('[data-comment-list]')?'empty':'none';let c=getComputedStyle(el);return [c.color,c.webkitTextFillColor,el.getClientRects().length>0,c.visibility,c.opacity]}""")
                if isinstance(v,list) and v==['rgb(74, 74, 74)','rgb(74, 74, 74)',True,'visible','1']:v='gray'
               except Exception:v='error'
