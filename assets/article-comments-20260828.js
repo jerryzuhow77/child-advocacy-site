@@ -156,6 +156,9 @@
     avatar.textContent = (comment.nickname || words.visitor).trim().slice(0, 1).toUpperCase() || "♡";
     name.textContent = comment.nickname || words.visitor;
     content.textContent = comment.content || "";
+    // Keep public comments legible even on pages with light paragraph text.
+    content.style.setProperty("color", "#4a4a4a", "important");
+    content.style.setProperty("-webkit-text-fill-color", "currentColor", "important");
     body.append(name, content);
     article.append(avatar, body);
     return article;
