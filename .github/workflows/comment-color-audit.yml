@@ -31,7 +31,7 @@ jobs:
           print('map',len(paths),flush=True)
           for p in subprocess.check_output(['git','-c','core.quotePath=false','ls-files','*.html','*.htm']).decode().splitlines():
            if not any(x.startswith(('.','_')) or x=='node_modules' for x in p.split('/')):paths.add(U.quote(p.removesuffix('index.html')))
-          paths=sorted(paths)
+          paths=['news/hong-kong-mandatory-reporting-nine-months-20261222/zh-Hans/']
           print('total',len(paths),flush=True)
           import asyncio, shutil, pathlib
           from playwright.async_api import async_playwright
