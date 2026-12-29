@@ -27,9 +27,11 @@ for (const hostname of [HK, TW]) {
       querySelector(s) { return s.includes("button") ? button : s === "output" ? output : nickname; },
       addEventListener(name, cb) { this["on" + name] = cb; }
     };
+    const wallLinks = [];
+    const heading = { parentElement: { append: link => wallLinks.push(link) } };
     const stub = () => ({
-      dataset: {}, append() {}, appendChild() {}, setAttribute() {}, replaceChildren() {}, addEventListener() {}, showModal() {},
-      querySelector(s) { return s === "form" ? form : s === "[data-comment-count]" ? count : s === "output" ? output : stub(); }
+      style: {}, dataset: {}, append() {}, appendChild() {}, setAttribute() {}, replaceChildren() {}, addEventListener() {}, showModal() {},
+      querySelector(s) { return s === "#articleCommentsTitle" ? heading : s === "form" ? form : s === "[data-comment-count]" ? count : s === "output" ? output : stub(); }
     });
     const ctx = {
       navigator: {language:"en-US"}, window: { __cpaFourLanguageToolbar:true }, location, URL, URLSearchParams, AbortController,
@@ -54,6 +56,14 @@ for (const hostname of [HK, TW]) {
     vm.runInNewContext(read("assets/article-comments-20260828.js"),ctx);
     await tick();
     assert.equal(count.textContent,"1");
+    assert.equal(wallLinks.length,1);
+    const wallUrl = new URL(wallLinks[0].href);
+    assert.equal(wallUrl.origin,location.origin);
+    assert.equal(wallUrl.pathname,"/child-advocacy-site/global-protection-wall/");
+    assert.equal(wallUrl.searchParams.get("region"),hostname === HK ? "hk" : "tw");
+    assert.equal(wallUrl.searchParams.get("lang"),lang);
+    assert.equal(wallUrl.searchParams.get("article"),articleKey);
+    assert.equal(wallUrl.hash,"#articleVoices");
     assert.equal(calls[0].body.action,"read");
     assert.equal(calls[0].url,expected);
     assert.equal(calls[0].body.articleKey,articleKey);
