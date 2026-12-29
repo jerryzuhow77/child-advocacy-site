@@ -465,3 +465,34 @@ html[lang="en"] #spring27{--jr-pin:"Pinned"}
   #spring27 #main-content #guardian-wall-gateway .gwg-wheel-head{gap:8px}
   #spring27 #main-content #ny-memory h2{flex:1}
 }
+/* Tablet reading lists: keep dates and full titles while giving the ten records five balanced rows. */
+@media (min-width:701px) and (max-width:1199px){
+  #spring27 #main-content #kaikai-ten-hearings .ten-hearing-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:12px 16px!important;
+  }
+  #spring27 #main-content #kaikai-ten-hearings .ten-hearing-grid .ten-hearing-card{
+    display:grid!important;grid-template-columns:23% minmax(0,1fr)!important;
+    align-items:stretch!important;gap:0!important;min-height:88px!important;
+  }
+  #spring27 #main-content #kaikai-ten-hearings .ten-hearing-grid .ten-hearing-card img{
+    width:100%!important;height:100%!important;min-height:0!important;
+    object-fit:cover!important;aspect-ratio:1!important;
+  }
+  #spring27 #main-content #kaikai-ten-hearings .ten-hearing-card .ten-card-copy{
+    align-self:center!important;padding:10px 12px!important;gap:4px!important;
+  }
+  #spring27 #main-content #kaikai-ten-hearings .ten-card-copy h3{
+    font-size:16px!important;line-height:1.42!important;
+  }
+  #spring27 #main-content #kaikai-ten-hearings .ten-read{display:none!important}
+  #spring27 #main-content #kaikai-ten-hearings .ten-meta{display:flex!important;gap:10px!important;margin:0!important}
+}
+@media (min-width:701px) and (max-width:1023px){
+  #spring27 #main-content #home-latest-25-20261118 #cpa-latest-cards{gap:18px 16px!important}
+  #spring27 #main-content #cpa-latest-cards .cpa-latest-cover{aspect-ratio:2.06!important}
+  #spring27 #main-content #cpa-latest-cards .cpa-latest-copy{padding-top:9px!important;gap:4px!important}
+  #spring27 #main-content #cpa-latest-cards strong{font-size:16px!important;line-height:1.48!important}
+}
+/* The court card already has a localized kicker. Suppress the winter pseudo-heading. */
+#spring27 #main-content #court-hearing-home-20270108::before{content:none!important;display:none!important}
