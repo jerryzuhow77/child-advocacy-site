@@ -43,6 +43,9 @@
     if (mother >= 0 && memorial) briefs.splice(mother + 1, 0, memorial);
     const rainbow = main.querySelector(':scope > #rainbow-kai');
     if (mother >= 0 && memorial && rainbow) briefs.splice(mother + 2, 0, rainbow);
+    // Insert the short film before the rainbow section on every sort.
+    const shortFilm = main.querySelector(':scope > #caixuan-film');
+    if (mother >= 0 && memorial && shortFilm) briefs.splice(mother + 2, 0, shortFilm);
     const letter = main.querySelector(':scope > #eve-letter');
     if (mother >= 0 && letter) briefs.splice(mother + 1, 0, letter);
     let previous = hero;
