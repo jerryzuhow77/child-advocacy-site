@@ -192,3 +192,35 @@ html:is([lang=en],[lang=ja]) #ny-hero .ny-copy p{font-size:clamp(13px,3.8vw,18px
 #spring27 #main-content #home-latest-25-20261118 #cpa-latest-cards{padding-top:6px!important}
 @media(min-width:701px){html[lang=en] #spring27 #ny-hero #home-title .ny-glyph:last-of-type{display:block!important}}
 @media(max-width:700px){html[lang=en] #spring27 #ny-hero #home-title{font-size:min(7.3vw,40px)!important}html[lang=en] #ny-focus .ny-editor h2{font-size:19px;line-height:1.25;max-width:65%}html[lang=en] #ny-memory h2{font-size:18px}html[lang=en] #ny-memory:after{display:none}}
+
+/* Legacy reading sections already carry their own gutters. Avoid doubling the inset. */
+#spring27 #court-hearing-home-20270108 .court-home-snow{display:none!important}
+#spring27 #main-content #guardian-wall-gateway{margin-inline:auto!important}
+@media (max-width:560px){
+ #spring27 #main-content{width:100%!important;max-width:100%!important}
+ #spring27 #main-content>:is(#ny-focus,#ny-memory,#mother-feature,#eve-letter,#kaikai-film,#home-latest-25-20261118,#ny-close){width:var(--ny-max)!important;justify-self:center!important}
+ #spring27 #main-content>:is(#caixuan-film,#court-hearing-home-20270108,#october-action-focus,.home-section,#home-special-features,#home-case-patterns,#guardian-wall-gateway){width:calc(100% - 24px)!important;margin-inline:auto!important}
+ #spring27 #main-content #guardian-wall-gateway{padding-block:18px!important;margin-block:26px!important}
+ #spring27 #guardian-wall-gateway .gmc{padding:13px!important}
+ #spring27 #guardian-wall-gateway .gwg-layout aside{padding:20px 15px!important}
+ #spring27 #main-content #home-special-features>.grid>.feature-card>.card-link{grid-template-columns:minmax(64px,24%) minmax(0,1fr)!important;gap:10px!important}
+ #spring27 #main-content #home-special-features .card-copy{min-width:0!important;overflow-wrap:anywhere!important}
+ #spring27 #main-content .home-section{margin-block:18px!important}
+ #spring27 #main-content #observation-directory a{padding-block:9px!important}
+ #spring27 #ny-top .header-inner>*{min-width:0}
+ #spring27 #ny-close,#spring27 #ny-close .hero-view-counter,#spring27 #ny-close .home-view-counter,#spring27 #ny-close .home-view-counter-copy{max-width:100%!important;min-width:0!important;white-space:normal!important;flex-wrap:wrap!important;overflow-wrap:anywhere}
+ #spring27 :is(.ny-row b,.ny-note,.ny-editor h2,.ny-copy p,.ny-copy h1,.ny-more,.site-footer a){overflow-wrap:anywhere}
+ #spring27 #ny-top .brand strong{overflow-wrap:anywhere!important}
+ #spring27 #main-content>:is(.cpa-daily-lead,.cpa-hearing-feature,.who-was-deceived-home,.coordination-home){max-width:calc(100% - 24px)!important;margin-inline:auto!important}
+}
+@media (max-width:370px){
+ html[lang=en] #spring27 #ny-top .brand img{width:29px!important;height:29px!important}
+ html[lang=en] #spring27 #ny-top .brand strong{font-size:12px!important;max-width:135px}
+ html[lang=en] #spring27 #ny-hero .ny-actions a{font-size:13px;padding:0 9px}
+ html[lang=en] #spring27 #ny-top .header-inner{gap:4px!important}
+ #spring27 #main-content #ny-calendar{padding-inline:12px}
+ #spring27 #main-content #ny-calendar .ny-row b{min-width:0}
+ #spring27 #ny-close .home-view-counter-copy{flex-direction:column!important;align-items:center!important}
+ #spring27 #main-content #home-special-features .card-link>img{max-width:100%!important}
+ #spring27 #main-content #home-special-features .card-link .card-copy{padding-inline:0!important}
+}

@@ -17,6 +17,9 @@
    const toggle=$('#home-latest-25-20261118 button');
    if(toggle) toggle.hidden=true;
  }
+ // Keep the hearing video with its invitation before the detailed schedule.
+ const feature=$('#court-hearing-home-20270108'), schedule=$('#october-action-focus');
+ if(feature&&schedule&&feature.parentElement===schedule.parentElement) schedule.before(feature);
  const calendar=$('#ny-calendar');
  function dates(){
    const now=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
