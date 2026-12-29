@@ -12,7 +12,7 @@
     en:'How can we bear what we cannot change?',
     ja:'どうにもならないこの世で、どう耐えればいいのか'
   };
-  if (latest && !latest.querySelector('[data-mother-letter]')) {
+  if (!document.getElementById('ny-memory') && latest && !latest.querySelector('[data-mother-letter]')) {
     const entry = document.createElement('li');
     entry.dataset.motherLetter = '';
     entry.dataset.dailyDate = '2026-12-15';
@@ -33,7 +33,7 @@
   const orderLatest = (a, b) => priority(b) - priority(a) ||
     cardDate(b).localeCompare(cardDate(a));
   const update = () => {
-    const hero = main.querySelector(':scope > .ink-scroll-hero.editorial-hero');
+    const hero = main.querySelector(':scope > #ny-hero, :scope > .ink-scroll-hero.editorial-hero');
     if (hero && main.firstElementChild !== hero) main.prepend(hero);
     const briefs = [...main.querySelectorAll(':scope > [data-daily-brief][data-daily-date]')];
     briefs.sort(byDate);
@@ -48,7 +48,7 @@
     if (mother >= 0 && memorial && shortFilm) briefs.splice(mother + 2, 0, shortFilm);
     const letter = main.querySelector(':scope > #eve-letter');
     if (mother >= 0 && letter) briefs.splice(mother + 1, 0, letter);
-    let previous = hero;
+    let previous = document.getElementById('ny-memory') || hero;
     for (const brief of briefs) {
       if (!previous) break;
       if (previous.nextElementSibling !== brief) previous.after(brief);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ensure the complete localized action row on every public article in a release.
 
-Only shared interaction tags are modified. Existing content, locale metadata,
+Only shared interaction and public seasonal script tags are modified. Existing content, locale metadata,
 canonical links, original navigation, and IDs are preserved.
 """
 from argparse import ArgumentParser
@@ -66,6 +66,17 @@ def refresh(path, root, html):
     html = replace_tag(ENGAGEMENT_CSS, style, (r'</head\s*>', r'<body\b[^>]*>', r'</body\s*>', r'</html\s*>'), html)
     return html
 
+PETALS = '<script defer data-ny-petals src="/child-advocacy-site/assets/spring-2027/petals.js"></script>'
+
+def seasonal(html):
+    if 'data-ny-petals' in html:
+        if html.count(PETALS) != 1 or html.count('data-ny-petals') != 1:
+            raise SystemExit("Invalid spring loader count or version")
+        return html
+    close = re.search(r'</body\s*>|</html\s*>', html, re.I)
+    pos = close.start() if close else len(html)
+    return html[:pos] + PETALS + "\n" + html[pos:]
+
 def run(root, check=False, require_manifest=True):
     root = root.resolve()
     paths = sorted(root.rglob("*.html"))
@@ -81,6 +92,8 @@ def run(root, check=False, require_manifest=True):
               for url in editions.values()}
     active_paths = set()
     changed = 0
+    public_pages = 0
+    spring = (root / 'assets/spring-2027/petals.js').is_file()
     for path in paths:
         # The Pages archive also contains legacy source snapshots, some in
         # non-UTF-8 encodings. Never read or rewrite those non-public folders.
@@ -93,9 +106,24 @@ def run(root, check=False, require_manifest=True):
                 raise SystemExit(f"Published article has an unsupported encoding: {rel}")
             print(f"Skipping non-article legacy file: {rel}")
             continue
-        if not active(path, root, original, listed): continue
+        article = active(path, root, original, listed)
+        public = spring and not REDIRECT.search(original) and (
+            article or (not NOINDEX.search(original)
+                        and rel.parts[0] not in {"assets", "scripts", "tests", "tools", "admin", "api"}
+                        and re.search(r'<body\b', original, re.I)))
+        if not article and not public: continue
+        updated = original
+        if public:
+            public_pages += 1
+            updated = seasonal(updated)
+        if not article:
+            if updated != original:
+                changed += 1
+                if not check:
+                    with path.open("w", encoding="utf-8", newline="") as fh: fh.write(updated)
+            continue
         active_paths.add(path.resolve())
-        updated = refresh(path, root, original)
+        updated = refresh(path, root, updated)
         if len(TOOLBAR.findall(updated)) != 1 or len(COMMENTS.findall(updated)) != 1 or len(ENGAGEMENT_CSS.findall(updated)) != 1:
             raise SystemExit(f"Interaction tag count failed: {path.relative_to(root)}")
         if updated != original:
@@ -115,7 +143,8 @@ def run(root, check=False, require_manifest=True):
                     if REDIRECT.search(text): continue
                 if p.resolve() not in active_paths: missing.append(f"{name} {lang} {p.relative_to(root)}")
         if missing: raise SystemExit("Article editions missing interaction coverage:\n"+"\n".join(missing[:40]))
-    if check and changed: raise SystemExit(f"{changed} articles need interaction sync")
+    if spring: print(f"Spring animation coverage: {public_pages} public pages, one shared script each.")
+    if check and changed: raise SystemExit(f"{changed} pages need interaction or seasonal sync")
     print(f"Article interaction coverage: {len(active_paths)} physical article pages, {changed} updated; toolbar, comments and style present once per page.")
 
 if __name__ == "__main__":
