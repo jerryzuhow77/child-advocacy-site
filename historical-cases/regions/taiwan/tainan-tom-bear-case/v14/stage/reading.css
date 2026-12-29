@@ -1,0 +1,72 @@
+/* Responsive adjustments for multilingual material, site navigation and fallback reading. */
+main{position:relative;overflow-wrap:anywhere}
+html,body{overflow-x:clip;max-width:100%;margin:0}
+main [hidden]{display:none!important}
+main img{max-width:100%}
+main .opening-curtain{z-index:2147482100}
+main .act-curtain-overlay{z-index:2147482000;pointer-events:none}
+main .reading-note{z-index:1050}
+main .opening-title{pointer-events:none}
+main .opening-curtain button{z-index:8}
+main .topbar{top:var(--v14-offset,42px)}
+main .topbar button,main .director-console button,main .storyboard-rail button{cursor:pointer}
+main .storyboard-scene .storyboard-backdrop,main .storyboard-scene .storyboard-foreground{transform-origin:center}
+main .character-pose{transition:opacity .48s ease,visibility .48s ease}
+main .dialogue-character.speaking .character-glow{opacity:.9}
+main .game-dialogue-text{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+main .director-console,main .dialogue-stage,main details,main [id^="chapter-"]{scroll-margin-top:75px}
+main .game-dialogue-live{scrollbar-width:thin}
+main .dialogue-stage .director-console,main .dialogue-stage .storyboard-rail{position:relative;top:auto}
+main .dialogue-stage .cinematic-theatre .dialogue-cast{position:absolute}
+main .director-actions button{min-height:44px}
+main .theatre-panel{pointer-events:none}
+main .closing-sticky .theatre-panel.left{transform:translateX(-104%)}
+main .closing-sticky .theatre-panel.right{transform:translateX(104%)}
+main .closing-seal{opacity:0}
+main .mobile-nav-panel{max-height:min(68svh,650px);overflow:auto}
+main .character-pose-stack img{max-width:none}
+main .storyboard-scene img{max-width:none}
+main .mobile-nav-trigger strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main.quiet-mode .cinematic-theatre,main.quiet-mode .director-console,main.quiet-mode .storyboard-rail{display:none!important}
+main.quiet-mode .dialogue-stage > .dialogue-list{position:relative;display:grid!important;width:min(920px,100%);gap:1rem;inset:auto;margin:auto;height:auto;min-height:0}
+main.quiet-mode .dialogue-list .dialogue-line{display:block;position:relative;opacity:1;visibility:visible;min-height:0;height:auto;inset:auto;transform:none;outline:1px solid #edcc8d44;border-radius:1rem;padding:1.2rem;max-width:95%;margin:0;background:#163a40;color:#fff7e7}
+main.quiet-mode .dialogue-list .dialogue-line.man{margin-left:auto;background:#4d3430}
+main.quiet-mode .dialogue-line small{display:block;color:#ecd092;font-size:.81rem}
+main.quiet-mode .dialogue-line p{font:500 1.07rem/1.8 var(--serif);margin:.4rem 0}
+main.quiet-mode *{animation:none!important;transition:none!important}
+main .is-guided{scroll-margin-top:85px}
+main :focus-visible{outline:3px solid #b67521;outline-offset:4px}
+html[lang=en] main :is(h1,h2,h3,.chapter-links a,.storyboard-rail button,.opening-title strong){word-break:normal;overflow-wrap:normal;hyphens:auto;letter-spacing:-.02em}
+html[lang=en] main .hero-copy h1{font-size:clamp(2.6rem,5.4vw,5.7rem);line-height:1.04}
+html[lang=en] main .hero-copy h1 span{font-size:inherit;line-height:inherit}
+html[lang=en] main .game-dialogue-text{font-size:clamp(.95rem,1.2vw,1.14rem);line-height:1.45}
+html[lang=en] main .chapter h2{font-size:clamp(2.3rem,4.5vw,5rem);line-height:1.08}
+html[lang=en] main :is(.fact-grid,.chapter-inner,.after-curtain-index,.judgment-grid,.director-console,.guidance-accordion)>*{min-width:0}
+html[lang=en] main .after-curtain-index button span{writing-mode:horizontal-tb;font-size:clamp(.63rem,1vw,.96rem);overflow-wrap:anywhere;letter-spacing:0}
+html[lang=en] main .brand{font-size:.96rem;letter-spacing:0}
+html[lang=en] main .ticket-ribbon{font-size:.68rem;letter-spacing:.02em}
+@media(max-width:740px){
+main .topbar{top:46px}
+main .reading-note{max-height:42svh;overflow:auto}
+main .cinematic-theatre .game-dialogue-live{max-height:39svh;width:calc(100% - 1.5rem);bottom:.9rem;padding:.76rem .83rem .6rem}
+main .game-dialogue-text{padding:0;font-size:.94rem;line-height:1.54}
+main .game-dialogue-meta{gap:.55rem;flex-wrap:wrap}
+main .hero-actions{flex-wrap:wrap}
+html[lang=en] main .topbar .release-link{display:none}
+html[lang=en] main .brand{max-width:50%;font-size:.73rem;line-height:1.18}
+html[lang=en] main .brand small{font-size:.49rem}
+html[lang=en] main .hero-copy h1{font-size:clamp(2.1rem,9.3vw,3rem)}
+html[lang=en] main .hero-deck{font-size:.94rem;line-height:1.5}
+html[lang=en] main .director-actions button{padding:.44rem}
+html[lang=en] main .director-actions small{font-size:.6rem}
+html[lang=en] main .storyboard-rail span{font-size:.8rem;line-height:1.25}
+html[lang=en] main .storyboard-rail button{padding-inline:.22rem;min-width:0}
+html[lang=en] main .storyboard-rail small{font-size:.61rem;letter-spacing:0}
+html[lang=en] main :is(.section-heading,.post-game-guidance header,.closing-sticky,.chapter,.curtain-quote,.finale,.puppet-prologue) :is(h2,h3){font-size:clamp(1.7rem,7.5vw,2.7rem);line-height:1.1}
+html[lang=en] main .after-curtain-index{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[lang=en] main .dialogue-stage>header h2{font-size:2.3rem}
+html[lang=en] main .opening-title strong{font-size:2.04rem;line-height:1.16}
+html[lang=en] main .game-dialogue-text{font-size:.9rem}
+html[lang=en] main .game-dialogue-scene{letter-spacing:.01em}
+main .game-dialogue-next{font-size:.6rem}
+}
