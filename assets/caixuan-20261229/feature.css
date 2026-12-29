@@ -1,0 +1,26 @@
+#caixuan-film{--pine:#234a42;--russet:#8b422c;position:relative;isolation:isolate;z-index:100;box-sizing:border-box;width:min(1180px,calc(100% - 28px));margin:clamp(18px,3vw,36px) auto;display:grid;grid-template-columns:minmax(265px,31%) minmax(0,1fr);grid-template-areas:"player head" "player story" "player dates";gap:0 clamp(22px,3.6vw,54px);padding:clamp(20px,3vw,40px);background:radial-gradient(ellipse at top left,#e2eadf,transparent 54%),linear-gradient(132deg,#fffdf6,#faf1df);color:#293f39;border-radius:10px 34px 10px 32px;border:1px solid #c8b697;box-shadow:0 8px 24px #51341b0a;text-align:left;font:500 clamp(16px,1.25vw,18px)/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+#caixuan-film *{box-sizing:border-box}
+#caixuan-film .cx-head{grid-area:head;align-self:end}
+#caixuan-film .cx-tag{color:var(--russet);letter-spacing:.07em;font:700 14px/1.6 system-ui}
+#caixuan-film h2{margin:.18em 0 .35em;font:800 clamp(30px,3.4vw,46px)/1.27 Georgia,"Songti TC","Noto Serif CJK TC",serif;color:var(--pine);letter-spacing:.01em;text-wrap:balance}
+#caixuan-film :is(h2,h3)::before,#caixuan-film :is(h2,h3)::after{display:none}
+#caixuan-film .cx-media{grid-area:player;align-self:center;position:relative;width:100%;margin:0 auto;isolation:isolate;border-radius:20px 6px;overflow:hidden;background:#132a27;box-shadow:0 12px 28px #1b342933}
+#caixuan-film video{position:static;display:block;width:100%;height:auto;max-height:none;aspect-ratio:9/16;object-fit:contain;background:#101817}
+#caixuan-film video:fullscreen{width:100%;height:100%;background:#000}
+#caixuan-film button{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;padding:0;margin:0;cursor:pointer;color:#fffaf0;border:0;background:linear-gradient(0deg,#0e241f5c,transparent 65%);border-radius:0}
+#caixuan-film button[hidden]{display:none!important}
+#caixuan-film button svg{width:68px;height:68px;border-radius:50%;background:#183d36e8;border:1px solid #fff4dc;box-shadow:0 0 0 5px #fff5de6b,0 6px 16px #182e2a42}
+#caixuan-film button:is(:hover,:focus-visible) svg{background:#83402c;outline:3px solid #fff}
+#caixuan-film .cx-body{grid-area:story}
+#caixuan-film p{margin:0 0 .6em;font:inherit;color:#34433d}
+#caixuan-film .cx-ask{font-weight:750;font-size:1.08em;color:var(--russet);border-left:3px solid #b77c52;padding-left:14px;margin:.8em 0}
+#caixuan-film .cx-refs{display:flex;flex-wrap:wrap;gap:6px 18px;font:600 14px/1.6 system-ui;margin:0 0 16px}
+#caixuan-film a{color:var(--pine);text-decoration:underline;text-underline-offset:3px}
+#caixuan-film .cx-dates{grid-area:dates;align-self:start;border-top:1px solid #bcaa8b;padding-top:12px}
+#caixuan-film h3{margin:0 0 6px;font:750 19px/1.5 system-ui;color:var(--pine)}
+#caixuan-film .cx-row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 12px;border-bottom:1px solid #ded5c1;padding:7px 0;font:600 16px/1.55 system-ui}
+#caixuan-film time{color:var(--russet);font-variant-numeric:tabular-nums}
+#caixuan-film small{display:block;font:500 14px/1.6 system-ui;color:#52615b;margin:4px 0 0}
+#caixuan-film .cx-note{margin-top:10px}
+@media(max-width:850px){#caixuan-film{grid-template-columns:100%;grid-template-areas:"head" "player" "story" "dates";padding:clamp(16px,4vw,30px)}#caixuan-film .cx-media{max-width:min(330px,37vh);margin:8px auto 20px}#caixuan-film .cx-head{text-align:center}}
+@media(max-width:560px){#caixuan-film .cx-row{grid-template-columns:1fr;gap:0}#caixuan-film .cx-refs{gap:8px 16px}#caixuan-film .cx-tag{letter-spacing:0}}
