@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://jerryzuhow77.github.io/child-advocacy-site/global-protection-wall/">
   <link rel="icon" href="../assets/brand/favicon.jpg">
   <link rel="stylesheet" href="../assets/global-protection-wall-portal.css?v=20261105-kaikai-ink-1">
+  <link rel="stylesheet" href="../assets/guardian-article-wall-20261229.css">
 </head>
 <body>
   <a class="portal-skip" href="#wallLaunchPanel" data-i18n="skip">跳至留言牆內容</a>
@@ -59,6 +60,7 @@
         <div class="curated-wall-actions">
           <button type="button" data-wall-section="guest-message">留下你的觀點</button>
           <a href="#curatedMessages">閱讀精選留言</a>
+          <a href="#articleVoices" data-av="heading">文章留言專區</a>
         </div>
       </div>
       <figure class="curated-wall-art">
@@ -76,6 +78,34 @@
       <div class="curated-message-grid" id="curatedMessageGrid" aria-live="polite">
         <p class="curated-message-status">正在讀取公開留言…</p>
       </div>
+    </section>
+
+    <section id="articleVoices" class="article-voices" aria-labelledby="voiceHeading">
+      <div class="av-heading">
+        <div><span>ARTICLE COMMENTS</span><h2 id="voiceHeading" data-av="heading">文章留言專區</h2></div>
+        <p data-av="intro">選一篇文章，閱讀台灣與香港讀者已公開的留言。</p>
+      </div>
+      <div class="av-tools">
+        <label><span data-av="search">搜尋文章</span><input type="search" id="avSearch" placeholder="標題或日期" disabled></label>
+        <label><span data-av="choose">選擇文章</span><span class="av-select"><select id="avSelect" disabled></select></span></label>
+        <button type="button" id="avSettings" aria-expanded="false" aria-controls="avPrefs" data-av="settings">顯示設定</button>
+      </div>
+      <div id="avPrefs" hidden>
+        <label><span data-av="view">呈現方式</span><span class="av-select"><select id="avView"><option value="slide" data-av="slide">單則輪播</option><option value="list" data-av="list">全部列出</option></select></span></label>
+        <label><span data-av="speed">自動換頁</span><span class="av-select"><select id="avSpeed"><option value="0" data-av="off">關閉</option><option value="6">6 秒</option><option value="10" selected>10 秒</option><option value="16">16 秒</option></select></span></label>
+        <label class="av-check"><input type="checkbox" id="avMotion" checked><span data-av="motion">淡入動畫</span></label>
+        <p data-av="local">顯示設定只儲存在這個瀏覽器。</p>
+      </div>
+      <div class="av-meta"><a id="avTitle" target="_blank" rel="noopener noreferrer"></a><span id="avTotal"></span></div>
+      <div class="av-stage"><div id="avCards" aria-live="off"></div>
+        <p id="avStatus" role="status">正在讀取文章目錄…</p><button type="button" id="avRetry" hidden data-av="retry">重新讀取</button>
+      </div>
+      <div class="av-bottom">
+        <nav aria-label="瀏覽留言" id="avNav" hidden><button type="button" id="avPrev" data-av="prev">上一則</button><span id="avNumber"></span><button type="button" id="avNext" data-av="next">下一則</button><button type="button" id="avPlay" data-av="pause">暫停</button></nav>
+        <a id="avOpen" target="_blank" rel="noopener noreferrer" data-av="open">前往原文留言</a>
+      </div>
+      <p id="avNotice" hidden></p>
+      <div class="av-admin"><a id="avLogin" href="https://cn.globalprotectionwall.com/admin?region=tw" data-av="admin">留言審核中心</a></div>
     </section>
 
     <section class="portal-purpose" aria-label="官網與留言牆的分工">
@@ -98,8 +128,9 @@
   <noscript><p class="portal-noscript">請啟用 JavaScript，或直接前往 <a href="https://global-protection.jerryzuhow77.chatgpt.site/">全球守護留言牆</a>。</p></noscript>
   <script src="../assets/vendor/gsap-3.13.0.min.js"></script>
   <script src="../assets/global-protection-wall-motion-20260908.js?v=20260908-1"></script>
-  <script src="../assets/global-protection-wall-portal.js?v=20261105-region-link-fix-3"></script>
+  <script src="../assets/global-protection-wall-portal.js?v=20261229-article-voices"></script>
 <script data-cpa-legal-notice-script src="/child-advocacy-site/assets/legal-notice.js?v=20260901-legal-1"></script>
+  <script src="../assets/guardian-article-wall-20261229.js"></script>
 </body>
 </html>
 

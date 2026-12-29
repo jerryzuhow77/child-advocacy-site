@@ -1,0 +1,44 @@
+/* Article comments follow the existing Guardian Wall ink and paper palette. */
+.article-voices{--av-ink:#163f3f;--av-line:#214e4838;--av-red:#985137;color:var(--av-ink);background:#fffdf68a;padding:clamp(20px,4vw,48px);margin:0 auto 64px;border-block:1px solid var(--av-line);scroll-margin-top:130px;min-width:0}
+.article-voices [hidden]{display:none!important}
+.article-voices *{box-sizing:border-box;min-width:0}
+.av-heading,.av-meta,.av-bottom,.av-admin,.av-bottom nav,.av-by{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.av-heading>div>span{letter-spacing:.19em;font:700 .9rem/1.5 Georgia,serif;color:var(--av-red)}
+.av-heading h2{margin:6px 0 0;letter-spacing:.04em;font:750 clamp(28px,3vw,40px)/1.35 "Noto Serif TC","Songti TC",serif}
+.av-heading p,#avPrefs p,#avNotice{font-size:1rem;line-height:1.65;max-width:37em;color:#4d625f;margin:0}
+.av-tools,#avPrefs{display:grid;align-items:end;grid-template-columns:minmax(160px,1fr) minmax(200px,2.5fr) auto;gap:16px;margin:26px 0 18px}
+.article-voices label{display:grid;gap:6px;font-size:.94rem;font-weight:700}
+.article-voices button,.article-voices select,.article-voices input{font:inherit;font-size:1rem;font-weight:500;line-height:1.5;background:#fffdf7;color:var(--av-ink);border:1px solid #43625f77;border-radius:3px;min-height:46px;padding:9px 14px;appearance:none}
+.article-voices button,.article-voices select{cursor:pointer}
+.article-voices input,.article-voices select{width:100%}
+.article-voices select{padding-right:37px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.av-select{position:relative;display:block}
+.av-select:after{content:"";position:absolute;top:36%;right:18px;border:solid #355e59;border-width:0 2px 2px 0;transform:rotate(45deg);width:8px;height:8px;pointer-events:none}
+.article-voices button:hover,.article-voices button[aria-expanded=true],#avPlay{background:var(--av-ink);color:#fff}
+.article-voices :focus-visible{outline:3px solid #be6d44;outline-offset:4px}
+.article-voices a{color:var(--av-ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#ac7354}
+#avPrefs{margin:0 0 22px;padding:16px 18px;background:#dce8de8f;grid-template-columns:1fr 1fr auto}
+#avPrefs p{font-size:.9rem;grid-column:1/-1}
+#avPrefs .av-check{display:flex;align-items:center;gap:10px;align-self:end;min-height:46px}
+#avMotion{appearance:auto;min-height:20px;width:20px;height:20px;accent-color:var(--av-ink)}
+.av-meta{margin:30px 0 14px;align-items:baseline}
+#avTitle{flex:1 1 320px;font:700 1.2rem/1.65 "Noto Serif TC",serif;overflow-wrap:anywhere}
+#avTotal,#avNumber{font-size:.94rem;font-variant-numeric:tabular-nums;color:#4c605e}
+.av-stage{position:relative;isolation:isolate;padding:clamp(22px,4vw,42px);background:radial-gradient(ellipse at 95% 10%,#ca9c7422,transparent 54%),linear-gradient(128deg,#e5ede4,#f6f1e6 65%);border-left:4px solid #628882;min-height:180px}
+.av-stage:before{content:"“";font:9rem/1 Georgia,serif;position:absolute;top:0;left:6px;color:#51787124;pointer-events:none;z-index:-1}
+#avCards{display:grid;gap:20px}
+#avCards[data-view=list]{grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr))}
+#avCards article{display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow-wrap:anywhere}
+#avCards[data-view=list] article{background:#fffdf8dc;padding:20px;border:1px solid var(--av-line)}
+#avCards blockquote{font:500 clamp(1.18rem,2vw,1.6rem)/1.9 "Noto Serif TC","Songti TC",serif;margin:0;white-space:pre-wrap;letter-spacing:.025em}
+#avCards[data-view=list] blockquote{font-size:1.07rem}
+.av-by{border-top:1px solid var(--av-line);padding-top:15px;gap:7px;font-size:1rem}
+.av-by time{color:#495d58;font-size:.92rem}
+#avStatus{margin:12px 0;line-height:1.7}
+.av-bottom{margin-top:18px}
+.av-bottom nav{gap:10px}
+#avOpen{font-weight:bold}
+#avNotice{margin-top:14px;font-size:.93rem}
+.av-admin{justify-content:flex-end;margin-top:24px;border-top:1px solid var(--av-line);padding-top:15px;font-size:.95rem}
+@media(max-width:800px){.av-tools,#avPrefs{grid-template-columns:1fr 1fr;gap:12px}.av-tools label:nth-child(2){grid-column:1/-1;grid-row:2}.article-voices{margin-bottom:34px;scroll-margin-top:155px}.av-tools>button{padding-inline:6px}.av-bottom nav{justify-content:flex-start;gap:8px}.av-bottom button{font-size:.94rem;padding:9px 11px}}
+@media(max-width:520px){.article-voices{padding:20px 12px}.av-tools,#avPrefs{grid-template-columns:minmax(0,1fr)}.av-stage{padding:25px 16px}.av-bottom nav{width:100%;display:grid;grid-template-columns:1fr auto 1fr}.av-bottom nav #avPlay{grid-column:1/-1}.av-by{flex-direction:column;align-items:flex-start}.av-meta{margin-top:20px}.av-select select{font-size:1rem}}

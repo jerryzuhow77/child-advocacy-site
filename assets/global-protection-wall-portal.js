@@ -70,7 +70,7 @@
     if(section!=='home')params.set('section',section);
     params.set('region',region);
     const query=params.toString();
-    history.replaceState({locale,section,region},'',`${location.pathname}${query?`?${query}`:''}`);
+    history.replaceState({locale,section,region},'',`${location.pathname}${query?`?${query}`:''}${location.hash==='#articleVoices'?'#articleVoices':''}`);
   };
 
   const renderCopy=()=>{
