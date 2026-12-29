@@ -81,7 +81,7 @@
    const cards=entries.filter(e=>e.isIntersecting).map(e=>e.target);
    for(const card of cards)io.unobserve(card);
    if(!cards.length||paused||document.hidden)return;
-   const tween=gs.fromTo(cards,{y:12,opacity:.72},{y:0,opacity:1,duration:.48,stagger:.08,ease:'power2.out',clearProps:'opacity,transform',onComplete:()=>reveals.delete(tween)});
+   const tween=gs.fromTo(cards,{y:12,opacity:.72},{y:0,opacity:1,duration:.48,stagger:{each:.065,grid:'auto'},ease:'power2.out',clearProps:'opacity,transform',onComplete:()=>reveals.delete(tween)});
    reveals.add(tween);
   },{threshold:.05});
   document.querySelectorAll('#cpa-latest-cards>li,#observation-directory>a,#home-sections .portal-card').forEach(card=>io.observe(card));

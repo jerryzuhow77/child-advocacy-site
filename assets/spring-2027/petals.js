@@ -26,15 +26,15 @@
  function build(){
    petals.forEach(a=>a.cancel());petals.length=0;host.replaceChildren();
    if(pause||!host.animate)return;
-   const compact=narrow.matches, count=home?(compact?7:14):(compact?4:8);
+   const compact=narrow.matches, count=home?(compact?7:14):(compact?2:5);
    for(let i=0;i<count;i++){
      const el=document.createElement('i'),w=(home?7:5)+i%4,side=i%2?1:-1;
-     const offset=1+(i*7%11)*(home&&!compact?.95:compact?.34:.72);
+     const offset=1+(i*7%11)*(home&&!compact?.95:compact?.22:.38);
      const x=home&&!compact&&i%3===0?40+(i*13%42):side<0?offset:100-offset;
      const d=compact?.62:home?3.5:1.25;
      el.style.cssText='position:absolute!important;pointer-events:none!important;background:linear-gradient(125deg,#b33125,#e97a5c 75%,#f8b497);border-radius:84% 24% 75% 20%;box-shadow:inset 1px 0 #962d2455;left:'+x+'%;top:-3%;width:'+w+'px;height:'+w*1.56+'px;will-change:transform,opacity';
      host.append(el);
-     const duration=10500+(i*1693)%5550,opacity=home?.72:.48;
+     const duration=10500+(i*1693)%5550,opacity=home?.66:.36;
      const frames=[[-.1,0,0,0],[19,1,.8,91],[43,-.8,.95,162],[67,1.2,.83,250],[86,-.65,.68,323],[108,.4,0,419]].map(([y,dx,o,a],j)=>({opacity:o*opacity,transform:'translate3d('+side*d*dx+'vw,'+y+'vh,0) rotate('+(a+33*i)+'deg) rotateY('+(j%2?57:8)+'deg)'}));
      petals.push(el.animate(frames,{duration,iterations:Infinity,delay:-duration*((i*13%17)/17),easing:'linear'}));
    }

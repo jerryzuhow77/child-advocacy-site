@@ -90,6 +90,9 @@
     let index=0;
     let timer=0;
     let paused=false;
+    let onScreen=true;
+    let mediaBusy=false;
+    let stopped=document.getElementById('ny-motion')?.dataset.paused==='true';
     let lastChangedAt=0;
 
     const ensureCuratedVoices=()=>{
@@ -115,13 +118,15 @@
     const updateControls=()=>{
       count.textContent=`${String(index+1).padStart(2,'0')} / ${String(slides.length||1).padStart(2,'0')}`;
       [prev,next,pause].forEach(button=>button.disabled=slides.length<2);
+      pause.hidden=reducedMotion()||stopped;
       pause.textContent=paused?'▶':'Ⅱ';
       pause.setAttribute('aria-pressed',String(paused));
       pause.setAttribute('aria-label',paused?(label('Resume messages','自動切り替えを再開',hans?'继续留言轮播':'繼續留言輪播')):(label('Pause messages','自動切り替えを停止',hans?'暂停留言轮播':'暫停留言輪播')));
     };
     const startTimer=()=>{
       stop();
-      if(!paused&&!reducedMotion()&&slides.length>1)timer=window.setTimeout(()=>{go(1);startTimer()},4800);
+      if(!paused&&!stopped&&!reducedMotion()&&!mediaBusy&&!document.hidden&&onScreen&&slides.length>1)
+        timer=window.setTimeout(()=>{go(1);startTimer()},8500);
     };
     const go=(delta,manual=false)=>{
       if(slides.length<2)return;
@@ -134,7 +139,7 @@
       const outgoing=slides[old];
       const incoming=slides[index];
       slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',String(i!==index)));
-      if(window.gsap&&!reducedMotion()){
+      if(window.gsap&&!reducedMotion()&&!stopped){
         slides.forEach((slide,i)=>{
           if(i===old||i===index)return;
           window.gsap.killTweensOf(slide);
@@ -149,6 +154,11 @@
       }else{
         outgoing.classList.remove('is-active');
         incoming.classList.add('is-active');
+        if(window.gsap){
+          window.gsap.killTweensOf(slides);
+          window.gsap.set(outgoing,{autoAlpha:0,y:0,rotateX:0});
+          window.gsap.set(incoming,{autoAlpha:1,y:0,rotateX:0});
+        }
       }
       updateControls();
       if(manual)startTimer();
@@ -167,6 +177,13 @@
       startTimer();
     };
 
+    if('IntersectionObserver' in window) new IntersectionObserver(([e])=>{
+      onScreen=e.isIntersecting;
+      startTimer();
+    }).observe(voices);
+    document.addEventListener('visibilitychange',startTimer);
+    document.addEventListener('ny-media-state',e=>{mediaBusy=e.detail;startTimer()});
+    document.addEventListener('ny-motion-state',e=>{stopped=e.detail;updateControls();startTimer()});
     prev.addEventListener('click',()=>go(-1,true));
     next.addEventListener('click',()=>go(1,true));
     pause.addEventListener('click',()=>{paused=!paused;updateControls();startTimer()});
