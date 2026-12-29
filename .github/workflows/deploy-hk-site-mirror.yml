@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deploy-hk-site-mirror.yml'
+      - '.github/scripts/hk-ssh.sh'
       - 'assets/site.js'
       - 'assets/legal-notice.js'
       - 'assets/four-language-toolbar-20260901.js'
@@ -21,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hong-kong-child-advocacy-mirror
+  group: ${{ github.event_name == 'pull_request' && format('hk-mirror-pr-{0}', github.event.pull_request.number) || 'hong-kong-child-advocacy-mirror' }}
   cancel-in-progress: false
 
 jobs:
@@ -33,9 +34,44 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check pinned SSH configuration offline
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          RUNNER_TEMP="$(mktemp -d)"
+          export RUNNER_TEMP
+          trap 'rm -rf -- "$RUNNER_TEMP"' EXIT
+          mkdir "$RUNNER_TEMP/bin"
+          # ssh -G parses the real config but never opens a connection.
+          cat > "$RUNNER_TEMP/bin/ssh" <<'TEST'
+          #!/usr/bin/env bash
+          exec /usr/bin/ssh -G "$@" > "$RUNNER_TEMP/effective"
+          TEST
+          chmod 700 "$RUNNER_TEMP/bin/ssh"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/fixture"
+          export HK_HOST=example.invalid HK_PORT=2222 HK_USER=fixture
+          export HK_KEY_A="$(cat "$RUNNER_TEMP/fixture")"
+          export HK_KNOWN_HOSTS="[$HK_HOST]:$HK_PORT $(cut -d' ' -f1,2 "$RUNNER_TEMP/fixture.pub")"
+          bash .github/scripts/hk-ssh.sh deploy
+          grep -Fxq 'port 2222' "$RUNNER_TEMP/effective"
+          grep -Eq '^stricthostkeychecking (true|yes)$' "$RUNNER_TEMP/effective"
+          grep -Fxq "userknownhostsfile $RUNNER_TEMP/hk-ssh/known_hosts" "$RUNNER_TEMP/effective"
+          bash .github/scripts/hk-ssh.sh cleanup
+          test ! -e "$RUNNER_TEMP/hk-ssh/key"
+          rmdir "$RUNNER_TEMP/hk-ssh"
+          rm "$RUNNER_TEMP/effective"
+          if HK_PORT=22 bash .github/scripts/hk-ssh.sh deploy 2>"$RUNNER_TEMP/rejection"; then
+            exit 1
+          fi
+          grep -Fq 'pin or host/port/key format mismatch' "$RUNNER_TEMP/rejection"
+          test ! -e "$RUNNER_TEMP/effective"
+
       - name: Verify nginx route isolation and rollback
         run: |
           python3 -m pip install --quiet PyYAML
+          bash -n .github/scripts/hk-ssh.sh
           python3 scripts/test-hk-nginx-isolation.py
           node scripts/test-article-comment-routing.mjs
           node scripts/test-article-interactions.mjs
@@ -149,36 +185,37 @@ jobs:
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    env:
-      HK_HOST: ${{ secrets.TENCENT_SSH_HOST }}
-      HK_USER: ${{ secrets.TENCENT_SSH_USER }}
-      HK_PORT: ${{ secrets.TENCENT_SSH_PORT }}
-      HK_KEY_A: ${{ secrets.TENCENT_SSH_PRIVATE_KEY }}
-      HK_KEY_B: ${{ secrets.TENCENT_CVM_SSH_KEY }}
-      HK_KEY_C: ${{ secrets.SSH_PRIVATE_KEY }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/hk-ssh.sh
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           name: hk-child-advocacy-site
 
       - name: Configure SSH
         shell: bash
+        env:
+          HK_HOST: ${{ secrets.TENCENT_SSH_HOST }}
+          HK_USER: ${{ secrets.TENCENT_SSH_USER }}
+          HK_PORT: ${{ secrets.TENCENT_SSH_PORT }}
+          HK_KEY_A: ${{ secrets.TENCENT_SSH_PRIVATE_KEY }}
+          HK_KEY_B: ${{ secrets.TENCENT_CVM_SSH_KEY }}
+          HK_KEY_C: ${{ secrets.SSH_PRIVATE_KEY }}
+          HK_KNOWN_HOSTS: ${{ secrets.TENCENT_SSH_KNOWN_HOSTS }}
+        run: bash .github/scripts/hk-ssh.sh deploy
+
+      - name: Require explicit enablement before production changes
+        shell: bash
+        env:
+          ENABLED: ${{ vars.HK_DEPLOY_ENABLED }}
         run: |
-          set -Eeuo pipefail
-          umask 077
-          host="${HK_HOST:-150.109.69.104}"
-          user="${HK_USER:-ubuntu}"
-          port="${HK_PORT:-22}"
-          key="${HK_KEY_A:-${HK_KEY_B:-${HK_KEY_C:-}}}"
-          if [ -z "$key" ]; then
-            echo '::error::Hong Kong deployment requires a configured TENCENT_SSH_PRIVATE_KEY, TENCENT_CVM_SSH_KEY, or SSH_PRIVATE_KEY repository secret.'
+          if [[ "$ENABLED" != true ]]; then
+            echo "::error::Preflight only. HK_DEPLOY_ENABLED is disabled."
             exit 1
           fi
-          mkdir -p ~/.ssh
-          printf '%s\n' "$key" > ~/.ssh/hk_key
-          chmod 600 ~/.ssh/hk_key
-          ssh-keyscan -p "$port" "$host" > ~/.ssh/known_hosts
-          printf 'HOST=%s\nUSER=%s\nPORT=%s\n' "$host" "$user" "$port" >> "$GITHUB_ENV"
 
       - name: Upload versioned mirror release
         shell: bash
@@ -187,32 +224,17 @@ jobs:
         run: |
           set -Eeuo pipefail
           archive="/tmp/hk-child-advocacy-site-$RELEASE_SHA.tgz"
-          # Keep the active release intact, but remove abandoned archives,
-          # staging directories and superseded releases before uploading.
-          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'sudo bash -s' <<'CLEANUP'
-          set -Eeuo pipefail
-          base=/srv/child-advocacy-site
-          current="$(readlink -f "$base/current" 2>/dev/null || true)"
-          find /tmp -maxdepth 1 -type f -name 'hk-child-advocacy-site-*.tgz' -delete
-          if [ -d "$base/releases" ]; then
-            find "$base/releases" -mindepth 1 -maxdepth 1 -type d -name '*.staging' -exec rm -rf -- {} +
-            for candidate in "$base"/releases/*; do
-              [ -e "$candidate" ] || continue
-              [ "$(readlink -f "$candidate")" = "$current" ] || rm -rf -- "$candidate"
-            done
-          fi
-          df -h /tmp "$base" || true
-          CLEANUP
-          scp -i ~/.ssh/hk_key -P "$PORT" hk-child-advocacy-site.tgz "$USER@$HOST:$archive"
-          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" \
+          # Preserve previous releases for rollback. Pruning requires a separate review.
+          scp -F "$RUNNER_TEMP/hk-ssh/config" hk-child-advocacy-site.tgz "hk-origin:$archive"
+          ssh -F "$RUNNER_TEMP/hk-ssh/config" hk-origin \
             "sudo RELEASE_SHA='$RELEASE_SHA' ARCHIVE='$archive' bash -s" <<'REMOTE'
           set -Eeuo pipefail
           base=/srv/child-advocacy-site
           release="$base/releases/$RELEASE_SHA"
           staging="$base/releases/$RELEASE_SHA.staging"
           if [ ! -d "$release" ]; then
-            rm -rf "$staging"
-            mkdir -p "$staging"
+            mkdir -p "$base/releases"
+            mkdir "$staging" || { echo 'Cannot create clean staging directory'; exit 1; }
             tar -xzf "$ARCHIVE" -C "$staging"
             test -s "$staging/child-advocacy-site/index.html"
             mv "$staging" "$release"
@@ -224,7 +246,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'sudo python3 -' <<'PY'
+          ssh -F "$RUNNER_TEMP/hk-ssh/config" hk-origin 'sudo python3 -' <<'PY'
           from pathlib import Path
           import re, shutil, subprocess, time
 
@@ -528,7 +550,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'sudo bash -s' <<'REMOTE'
+          ssh -F "$RUNNER_TEMP/hk-ssh/config" hk-origin 'sudo bash -s' <<'REMOTE'
           set -Eeuo pipefail
           service=global-protection.service
           local_url=http://127.0.0.1:8787/
@@ -553,8 +575,7 @@ jobs:
             done
           fi
           test -n "$healthy" || {
-            systemctl --no-pager --full status "$service" || true
-            journalctl -u "$service" -n 80 --no-pager || true
+            systemctl is-active "$service" || true
             echo "Hong Kong wall service did not recover on port 8787"
             exit 1
           }
@@ -566,7 +587,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" 'bash -s' <<'REMOTE'
+          ssh -F "$RUNNER_TEMP/hk-ssh/config" hk-origin 'bash -s' <<'REMOTE'
           set -Eeuo pipefail
           result="$(mktemp)"
           trap 'rm -f "$result"' EXIT
@@ -616,7 +637,7 @@ jobs:
           RELEASE_SHA: ${{ github.sha }}
         run: |
           set -Eeuo pipefail
-          ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" "sudo RELEASE_SHA='$RELEASE_SHA' bash -s" <<'REMOTE'
+          ssh -F "$RUNNER_TEMP/hk-ssh/config" hk-origin "sudo RELEASE_SHA='$RELEASE_SHA' bash -s" <<'REMOTE'
           set -Eeuo pipefail
           base=/srv/child-advocacy-site
           release="$base/releases/$RELEASE_SHA"
@@ -636,8 +657,8 @@ jobs:
             curl --connect-timeout 10 --max-time 25 -sS -I -L --max-redirs 10 \
               'https://cn.globalprotectionwall.com/child-advocacy-site/?lang=zh-Hans' || true
             echo "Server-side exact route:"
-            ssh -i ~/.ssh/hk_key -p "$PORT" "$USER@$HOST" \
-              "curl -k -sS -I --resolve cn.globalprotectionwall.com:443:127.0.0.1 'https://cn.globalprotectionwall.com/child-advocacy-site/?lang=zh-Hans' || true"
+            ssh -F "$RUNNER_TEMP/hk-ssh/config" hk-origin \
+              "curl --connect-timeout 5 --max-time 20 -fsS -I --resolve cn.globalprotectionwall.com:443:127.0.0.1 'https://cn.globalprotectionwall.com/child-advocacy-site/?lang=zh-Hans'"
             exit 1
           }
           paths=(
@@ -688,3 +709,11 @@ jobs:
           test "$news_code" = 200 || { echo "Hong Kong news hub failed: status=${news_code:-none}"; exit 1; }
           grep -q 'news-hub-v2' /tmp/hk-news.html || { echo 'Hong Kong news hub marker is missing'; exit 1; }
           grep -q '2343 2255' /tmp/hk-news.html || { echo 'Hong Kong help route is missing'; exit 1; }
+
+      - name: Close SSH and remove temporary credentials
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f .github/scripts/hk-ssh.sh ]]; then
+            bash .github/scripts/hk-ssh.sh cleanup
+          fi
