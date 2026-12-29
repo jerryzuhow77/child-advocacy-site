@@ -17,3 +17,26 @@
  .cpa-article-engagement .is-view{grid-column:1/-1;min-height:36px}
 }
 @media print{.cpa-article-engagement{display:none!important}}
+
+/* Protect the article's shared count from inherited card/hero styles. */
+#cpa-article-actions.cpa-article-engagement .is-view{
+  display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:4px 7px;min-height:44px;line-height:1.45;
+  color:#184946;background:#f2f4ee;border-color:#c8d7cf;
+}
+#cpa-article-actions .is-view b{font-family:inherit;font-weight:600;font-size:15px;line-height:1.45;color:inherit;white-space:nowrap}
+#cpa-article-actions .is-view em{font:700 18px/1.35 system-ui,sans-serif;color:#923e27;font-variant-numeric:tabular-nums;white-space:nowrap}
+html:is([lang="zh-Hans" i],[lang="zh-CN" i]) body{
+  --sc-text:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Hiragino Sans GB",sans-serif;
+  --sc-title:"Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","Songti SC",var(--sc-text);
+}
+html:is([lang="zh-Hans" i],[lang="zh-CN" i]) :is(#cpa-article-actions,#cpa-four-language-toolbar),
+html:is([lang="zh-Hans" i],[lang="zh-CN" i]) main :where(p,li,blockquote,td,th,figcaption,summary):not([lang]):not(:where(pre *,code *,svg *)){
+  font-family:var(--sc-text);
+  line-break:strict;
+}
+html:is([lang="zh-Hans" i],[lang="zh-CN" i]) main :where(h1,h2,h3):not([lang]){
+  font-family:var(--sc-title);
+}
+html:is([lang="zh-Hans" i],[lang="zh-CN" i]) #cpa-article-actions :is(button,.is-view,b){font-family:var(--sc-text)!important}
+@media (max-width:680px){#cpa-article-actions.cpa-article-engagement .is-view{grid-column:1/-1}}

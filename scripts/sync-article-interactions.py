@@ -42,7 +42,7 @@ def refresh(path, root, html):
     name = route(path.relative_to(root))
     existing = TOOLBAR.search(html)
     only = name in BESPOKE and (not existing or 'data-cpa-article-interactions-only' in existing.group() or 'data-cpa-actions-only' in existing.group())
-    style = f'<link data-cpa-article-engagement-style rel="stylesheet" href="{BASE}assets/article-engagement-20261221.css?v=1">'
+    style = f'<link data-cpa-article-engagement-style rel="stylesheet" href="{BASE}assets/article-engagement-20261221.css?v=2-sc-views">'
     marker = " data-cpa-article-interactions-only data-cpa-actions-only" if only else ""
     bar = f'<script data-cpa-four-language-toolbar-script{marker} src="{BASE}assets/four-language-toolbar-20260901.js?v={VERSION}"></script>'
     comments = f'<script defer data-cpa-site-layer="article-comments" src="{BASE}assets/article-comments-20260828.js?v=20260905-comment-key-3&amp;fix=20261215-hk-2&amp;engagement={VERSION}"></script>'

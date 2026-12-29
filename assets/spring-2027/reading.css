@@ -1,0 +1,108 @@
+/* Use the localized display cut on simplified homepages only.
+   Noto Serif SC (SIL OFL 1.1) • see OFL-NotoSerifSC.txt. */
+@font-face {
+  font-family:"Spring Song SC";
+  src:url("./noto-serif-sc-home.woff2") format("woff2");
+  font-weight:600 900;
+  font-style:normal;
+  font-display:swap;
+}
+html[lang="zh-Hans"] #spring27 {
+  --sc-reading:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Hiragino Sans GB",sans-serif;
+  --ny-type:"Spring Song SC","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
+  font-family:var(--sc-reading)!important;
+  font-variant-east-asian:simplified;
+  font-synthesis:none;
+}
+html[lang="zh-Hans"] #spring27 #ny-top :is(a,button,summary,select),
+html[lang="zh-Hans"] #spring27 #main-content :is(.ny-row,.ny-label,.ny-note,.ny-more,.ny-actions a,.ny-wall,summary,button,.section-all,.upcoming-hearings-all,.card-meta,.card-summary,.card-action,.collection-copy,.card-copy,.jr-venue,.gwg-wheel p,.gwg-wheel small,.topic-group,.section-heading p,.cx-body,.ten-meta,.reading-card strong,.thumbnail-copy,.home-view-counter-copy),
+html[lang="zh-Hans"] #spring27 #main-content :is(#home-special-features,#home-court-comics,#home-sections,#news-flash,#home-media-reports,#home-historical-cases,#home-social-cases,#case-reading,#kaikai-ten-hearings,#news-activity,#jr-research,#guardian-wall-gateway,#ny-focus) :is(h3,.collection-copy h3,.card-copy h3,.ten-card-copy h3,.gwg-wheel article p,.reading-card strong,.jr-more,.section-all),
+html[lang="zh-Hans"] #spring27 #main-content :is(#mother-feature,#eve-letter,#kaikai-film) :is(strong,.kf-copy>a),
+html[lang="zh-Hans"] #spring27 #main-content #jr-research strong,
+html[lang="zh-Hans"] #spring27 #main-content #cpa-latest-cards strong,
+html[lang="zh-Hans"] #spring27 .site-footer {
+  font-family:var(--sc-reading)!important;
+  letter-spacing:.012em;
+  line-break:strict;
+  word-break:normal;
+}
+html[lang="zh-Hans"] #spring27 #ny-top .brand strong,
+html[lang="zh-Hans"] #spring27 #main-content :is(#ny-focus,#ny-memory,#caixuan-film,#rainbow-kai,.home-section,#october-action-focus,#news-hearing) h2,
+html[lang="zh-Hans"] #spring27 #main-content #home-title {
+  font-family:var(--ny-type)!important;
+}
+html[lang="zh-Hans"] #spring27 #main-content #home-title{letter-spacing:.035em!important;font-weight:850!important}
+html[lang="zh-Hans"] #spring27 #main-content #home-title i{font-family:"Kaiti SC","KaiTi",var(--ny-type)!important;font-weight:650}
+html[lang="zh-Hans"] #spring27 #ny-hero .ny-copy p{letter-spacing:.045em}
+html[lang="zh-Hans"] #spring27 #ny-focus .ny-editor h2{font-weight:750;line-height:1.55;letter-spacing:.025em}
+html[lang="zh-Hans"] #spring27 #ny-calendar .ny-note{font-size:14px;line-height:1.65}
+html[lang="zh-Hans"] #spring27 #main-content #cpa-latest-cards strong,
+html[lang="zh-Hans"] #spring27 #main-content :is(.card-copy,.collection-copy,.ten-card-copy) h3 {
+  font-weight:600!important;
+  line-height:1.55!important;
+}
+html[lang="zh-Hans"] #spring27 #main-content #guardian-wall-gateway .gwg-wheel article p{
+  font-weight:400!important;
+  line-height:1.75!important;
+}
+html[lang="zh-Hans"] #spring27 #main-content .section-heading p{font-weight:400!important;line-height:1.7!important}
+@media (max-width:700px){
+  html[lang="zh-Hans"] #spring27 #ny-calendar .ny-row b{font-size:15px;line-height:1.5}
+  html[lang="zh-Hans"] #spring27 #main-content #cpa-latest-cards strong{line-height:1.6!important}
+  html[lang="zh-Hans"] #spring27 #main-content #cpa-latest-cards time{font:500 14px/1.45 var(--sc-reading);letter-spacing:.025em}
+  html[lang="zh-Hans"] #spring27 #ny-calendar .ny-note{font-size:13px}
+}
+@media (max-width:360px){
+  html[lang="zh-Hans"] #spring27 #ny-calendar .ny-row b{font-size:14px}
+  html[lang="zh-Hans"] #spring27 #main-content #home-title{letter-spacing:.015em!important}
+}
+
+/* The original single live counter sits between the Spring artwork and the first story. */
+#spring27 #main-content #ny-views {
+  display:flex!important;order:-98;justify-content:center;align-items:center;gap:18px;min-height:66px;
+  position:static!important;inset:auto!important;isolation:isolate;visibility:visible!important;
+  margin:0!important;padding:12px 0!important;transform:none!important;opacity:1!important;
+  color:var(--ny-teal)!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+#spring27 #ny-views::before,#spring27 #ny-views::after {
+  display:block;flex:1;content:"";height:1px;
+  background:linear-gradient(90deg,transparent,var(--ny-line) 35%,#c8a775);
+}
+#spring27 #ny-views::after{transform:scaleX(-1)}
+#spring27 #main-content #ny-views .home-view-counter {
+  display:flex!important;align-items:center;justify-content:center;position:static!important;
+  min-width:0;max-width:100%;width:auto!important;min-height:0!important;gap:10px;
+  padding:0!important;margin:0!important;visibility:visible!important;opacity:1!important;
+  border:none!important;background:transparent!important;box-shadow:none!important;
+  color:inherit!important;text-shadow:none!important;transform:none!important;
+}
+#spring27 #main-content #ny-views .home-view-counter :is(.home-view-counter-copy,.home-view-counter-value) {
+  position:static!important;display:flex!important;gap:8px!important;
+  width:auto!important;align-items:center;justify-content:center;flex-wrap:wrap;
+  min-width:0;white-space:normal!important;background:transparent!important;
+  font-size:15px!important;line-height:1.5!important;letter-spacing:.02em;color:inherit!important;
+}
+#spring27 #main-content #ny-views .home-view-counter-label {
+  font-size:15px!important;font-weight:600!important;line-height:1.5!important;
+  color:inherit!important;text-align:center;white-space:normal!important;
+}
+#spring27 #main-content #ny-views [data-home-view-number] {
+  color:#9b3825!important;display:inline!important;min-width:0!important;padding:0!important;
+  font:700 23px/1.25 Georgia,"Times New Roman",serif!important;letter-spacing:.035em;
+  font-variant-numeric:lining-nums tabular-nums!important;
+}
+#spring27 #main-content #ny-views .home-view-counter-value {
+  flex-wrap:nowrap!important;white-space:nowrap!important;gap:5px!important;
+}
+#spring27 #main-content #ny-views .ny-icon{width:21px;height:21px;color:#926132}
+#spring27 #main-content #ny-views + #ny-focus{padding-top:0}
+@media (max-width:700px){
+  #spring27 #main-content #ny-views{min-height:54px;gap:9px;padding:9px 0!important}
+  #spring27 #main-content #ny-views .home-view-counter{gap:7px}
+  #spring27 #main-content #ny-views .home-view-counter-label{font-size:14px!important}
+  #spring27 #main-content #ny-views [data-home-view-number]{font-size:20px!important}
+  #spring27 #main-content #ny-views .ny-icon{width:18px;height:18px}
+}
+@media (max-width:360px){
+  #spring27 #ny-views::before,#spring27 #ny-views::after{display:none}
+}

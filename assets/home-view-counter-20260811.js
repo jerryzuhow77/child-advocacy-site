@@ -90,7 +90,7 @@
     }
     if (lang.startsWith('en')) {
       return ({
-        counterLabel: 'Total homepage views (both regions, including history)',
+        counterLabel: 'Homepage',
         counterUnit: 'views',
         counterTitle: 'Total homepage views across both regions, including historical data',
         counterLocale: 'en-US',
@@ -100,7 +100,7 @@
     }
     if (lang.startsWith('ja')) {
       return ({
-        counterLabel: 'ホーム累計閲覧数（2地域共通・履歴を含む）',
+        counterLabel: 'ホーム累計閲覧数',
         counterUnit: '回',
         counterTitle: '2地域共通・履歴を含むホーム累計閲覧数',
         counterLocale: 'ja-JP',
@@ -183,8 +183,9 @@
       });
       if (!response.ok) throw new Error(`Counter ${response.status}`);
       const data = await response.json();
-      const value = Number(data && (data.value ?? data.count));
-      if (!Number.isFinite(value) || value < 0) throw new Error('Invalid counter value');
+      const raw = data?.value ?? data?.count;
+      const value = /^\d+$/.test(String(raw)) ? Number(raw) : NaN;
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid counter value');
       if (increment) markSeen(key);
       return { value, shared: true };
     } finally {
@@ -246,6 +247,8 @@
   }
 
   function restoreHistoricalCount(key, current) {
+    // A device-only reading must never include the historical shared baseline.
+    if (!current.shared) return current;
     if (key === HOMEPAGE_CANONICAL_KEY) {
       return { ...current, value: current.value + HOMEPAGE_HISTORICAL_BASELINE };
     }
