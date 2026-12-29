@@ -28,10 +28,11 @@ for (const hostname of [HK, TW]) {
       addEventListener(name, cb) { this["on" + name] = cb; }
     };
     const wallLinks = [];
-    const heading = { parentElement: { append: link => wallLinks.push(link) } };
+    const commentHeader = { append: link => wallLinks.push(link) };
+    const heading = { parentElement: commentHeader };
     const stub = () => ({
       style: {}, dataset: {}, append() {}, appendChild() {}, setAttribute() {}, replaceChildren() {}, addEventListener() {}, showModal() {},
-      querySelector(s) { return s === "#articleCommentsTitle" ? heading : s === "form" ? form : s === "[data-comment-count]" ? count : s === "output" ? output : stub(); }
+      querySelector(s) { return s === "#articleCommentsTitle" ? heading : s === ".cpa-article-comments__inner > header" ? commentHeader : s === "form" ? form : s === "[data-comment-count]" ? count : s === "output" ? output : stub(); }
     });
     const ctx = {
       navigator: {language:"en-US"}, window: { __cpaFourLanguageToolbar:true }, location, URL, URLSearchParams, AbortController,
