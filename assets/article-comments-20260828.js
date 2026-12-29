@@ -173,7 +173,7 @@
     section.setAttribute("aria-labelledby", "articleCommentsTitle");
     section.innerHTML = `<div class="cpa-article-comments__inner"><header><small>${words.eyebrow}</small><h2 id="articleCommentsTitle">${words.title}</h2><p>${words.intro}</p></header><div class="cpa-article-comments__layout"><section class="cpa-comment-list" aria-labelledby="publishedCommentsTitle"><div class="cpa-comment-list__heading"><h3 id="publishedCommentsTitle">${words.list}</h3><span data-comment-count>—</span></div><div class="cpa-comment-list__items" data-comment-list aria-live="polite"><p class="cpa-comment-state">${words.loading}</p></div></section><form class="cpa-comment-form"><label><span>${words.name}</span><input name="nickname" maxlength="24" autocomplete="nickname" placeholder="${words.visitor}"></label><label><span>${words.content}</span><textarea name="content" minlength="2" maxlength="500" rows="5" placeholder="${words.placeholder}" required></textarea></label><label class="cpa-comment-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p class="cpa-comment-note"><span aria-hidden="true">♡</span>${words.note}</p><button type="submit">${words.submit}<span aria-hidden="true">→</span></button><output aria-live="polite"></output></form></div></div>`;
     // Open the wall with the same language, region and article as the comment form.
-    const heading=section.querySelector('#articleCommentsTitle');
+    const heading=section.querySelector('.cpa-article-comments__inner > header');
     if(heading){
       const target=new URL('/child-advocacy-site/global-protection-wall/',location.origin);
       target.searchParams.set('region',location.hostname==='cn.globalprotectionwall.com'?'hk':'tw');
@@ -184,8 +184,8 @@
       wallLink.href=target.href;
       wallLink.dataset.articleWallLink='';
       wallLink.textContent={'zh-Hant':'在留言牆瀏覽本篇留言','zh-Hans':'在留言墙浏览本篇留言',en:'View these comments on the wall',ja:'この記事のコメントをボードで見る'}[locale];
-      wallLink.style.cssText='display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:8px 15px;background:#f8f4e9;color:#194c48;border:1px solid #678985;border-radius:20px;font:600 1rem/1.55 system-ui,sans-serif;text-decoration:none;box-sizing:border-box;max-width:100%';
-      heading.parentElement.append(wallLink);
+      wallLink.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:8px 15px;background:#f8f4e9;color:#194c48;border:1px solid #678985;border-radius:20px;font:600 1rem/1.55 system-ui,sans-serif;text-decoration:none;box-sizing:border-box;max-width:100%');
+      heading.append(wallLink);
     }
     // Article content can contain source footers. Only the direct child is the
     // page footer; falling back to the final footer avoids mounting comments
