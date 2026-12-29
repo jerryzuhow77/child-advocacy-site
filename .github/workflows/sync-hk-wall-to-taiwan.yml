@@ -11,6 +11,7 @@ on:
       - .github/workflows/sync-hk-wall-to-taiwan.yml
       - scripts/sync-hk-wall-to-taiwan.mjs
       - scripts/unseal-hk-sync-secret.cjs
+      - .github/scripts/hk-ssh.sh
 
 permissions:
   contents: read
@@ -21,60 +22,84 @@ concurrency:
 
 jobs:
   reconcile:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      HK_KEY_A: ${{ secrets.TENCENT_SSH_PRIVATE_KEY }}
-      HK_KEY_B: ${{ secrets.TENCENT_CVM_SSH_KEY }}
-      HK_KEY_C: ${{ secrets.SSH_PRIVATE_KEY }}
       SEALED_SYNC_SECRET: "v1.PalilGDGWUEzUkbEnUGV4FyBMoDPDQTIVw319wxwRBw.KEchsTSuARmlu5y9.wEvF_wnkeBFdl1_KwVuq3x5TnyljmLwbImdXfak1DTiVaZi7Ze8_KnXZvZVuh2S2Gc-I26rPVvy5Sho1gMxp_3Uiyfd-ksOs0F6e9N6bh-A"
       SOURCE_ORIGIN: https://cn.globalprotectionwall.com
       TARGET_ORIGIN: https://global-protection.jerryzuhow77.chatgpt.site
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure SSH
+        shell: bash
+        env:
+          HK_HOST: ${{ secrets.TENCENT_SSH_HOST }}
+          HK_USER: ${{ secrets.TENCENT_SSH_USER }}
+          HK_PORT: ${{ secrets.TENCENT_SSH_PORT }}
+          HK_KEY_A: ${{ secrets.TENCENT_SSH_PRIVATE_KEY }}
+          HK_KEY_B: ${{ secrets.TENCENT_CVM_SSH_KEY }}
+          HK_KEY_C: ${{ secrets.SSH_PRIVATE_KEY }}
+          HK_KNOWN_HOSTS: ${{ secrets.TENCENT_SSH_KNOWN_HOSTS }}
+        run: bash .github/scripts/hk-ssh.sh sync
+
+      - name: Read Hong Kong public statistics through the host loopback
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          stats="$RUNNER_TEMP/hk-ssh/stats"
+          if ! code="$(curl --noproxy '*' --silent --show-error --connect-timeout 5 --max-time 20 \
+            -o "$stats" -w '%{http_code}' http://127.0.0.1:18787/api/public/submission-stats)"; then
+            echo "::error::HK SSH tunnel or loopback service unavailable"
+            exit 1
+          fi
+          if [[ $code != 200 ]]; then
+            echo "::error::HK loopback stats HTTP $code"
+            exit 1
+          fi
+          node - "$stats" <<'JS'
+          try {
+            const stats = JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8'));
+            if (stats.scope !== 'taiwan-hong-kong-shared' ||
+                !Number.isSafeInteger(stats.published) || stats.published < 0) throw Error();
+          } catch {
+            console.error('::error::Invalid HK stats JSON, scope or published count');
+            process.exit(1);
+          }
+          JS
+          printf 'SOURCE_STATS_ORIGIN=%s\n' 'http://127.0.0.1:18787' >> "$GITHUB_ENV"
+
+      - name: Require explicit enablement before production changes
+        shell: bash
+        env:
+          ENABLED: ${{ vars.HK_SYNC_APPLY_ENABLED }}
+        run: |
+          if [[ "$ENABLED" != true ]]; then
+            echo "::error::Preflight only. HK_SYNC_APPLY_ENABLED is disabled."
+            exit 1
+          fi
 
       - name: Unseal synchronization credential
         shell: bash
         run: |
           set -Eeuo pipefail
           umask 077
-          key="$HK_KEY_A"
-          if [ -z "$key" ]; then key="$HK_KEY_B"; fi
-          if [ -z "$key" ]; then key="$HK_KEY_C"; fi
-          test -n "$key"
-          key_file="$RUNNER_TEMP/hk_sync_key"
-          printf '%s\n' "$key" > "$key_file"
-          chmod 600 "$key_file"
+          key_file="$RUNNER_TEMP/hk-ssh/key"
           secret="$(node scripts/unseal-hk-sync-secret.cjs "$key_file")"
           test -n "$secret"
           echo "::add-mask::$secret"
           printf 'HK_SYNC_SECRET=%s\n' "$secret" >> "$GITHUB_ENV"
-
-      - name: Read Hong Kong public statistics through the host loopback
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          host="${TENCENT_SSH_HOST:-150.109.69.104}"
-          user="${TENCENT_SSH_USER:-ubuntu}"
-          port="${TENCENT_SSH_PORT:-22}"
-          known_hosts="$RUNNER_TEMP/hk_sync_known_hosts"
-          ssh-keyscan -H -p "$port" "$host" > "$known_hosts"
-          test -s "$known_hosts"
-          ssh -f -N -i "$RUNNER_TEMP/hk_sync_key" -p "$port" \
-            -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$known_hosts" \
-            -o ExitOnForwardFailure=yes -o ConnectTimeout=20 \
-            -L 127.0.0.1:18787:127.0.0.1:8787 "$user@$host"
-          curl --silent --show-error --fail-with-body --max-time 20 \
-            http://127.0.0.1:18787/api/public/submission-stats |
-            node -e 'let body="";process.stdin.on("data",chunk=>body+=chunk);process.stdin.on("end",()=>{const stats=JSON.parse(body);if(stats.scope!=="taiwan-hong-kong-shared"||!Number.isSafeInteger(stats.published)||stats.published<0)process.exit(1)})'
-          printf 'SOURCE_STATS_ORIGIN=%s\n' 'http://127.0.0.1:18787' >> "$GITHUB_ENV"
 
       - name: Verify Taiwan synchronization endpoint
         shell: bash
         run: |
           set -Eeuo pipefail
           code="$(curl --silent --show-error --max-time 30 \
-            -o "$RUNNER_TEMP/hk_sync_auth_probe" -w '%{http_code}' \
+            -o /dev/null -w '%{http_code}' \
             -X POST "$TARGET_ORIGIN/api/internal/hong-kong-reconcile" \
             -H 'content-type: application/json' \
             -H "x-hk-sync-secret: $HK_SYNC_SECRET" \
@@ -87,3 +112,11 @@ jobs:
 
       - name: Reconcile and verify public messages and photos
         run: node scripts/sync-hk-wall-to-taiwan.mjs --apply
+
+      - name: Close SSH and remove temporary credentials
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f .github/scripts/hk-ssh.sh ]]; then
+            bash .github/scripts/hk-ssh.sh cleanup
+          fi
