@@ -15,7 +15,7 @@
   <link rel="canonical" href="https://jerryzuhow77.github.io/child-advocacy-site/global-protection-wall/">
   <link rel="icon" href="../assets/brand/favicon.jpg">
   <link rel="stylesheet" href="../assets/global-protection-wall-portal.css?v=20261105-kaikai-ink-1">
-  <link rel="stylesheet" href="../assets/guardian-article-wall-20261229.css">
+  <link rel="stylesheet" href="../assets/guardian-article-wall-20261229.css?v=integrated-1">
 </head>
 <body>
   <a class="portal-skip" href="#wallLaunchPanel" data-i18n="skip">跳至留言牆內容</a>
@@ -51,6 +51,12 @@
     </div>
   </header>
 
+  <nav class="wall-switch" aria-label="留言牆專區" data-w-label="sections">
+    <a href="#wallLaunchPanel" data-w="full">原版留言牆</a>
+    <a href="#curatedMessages" data-w="picked">精選留言</a>
+    <a href="#articleVoices" data-w="articles">文章留言</a>
+    <a href="https://cn.globalprotectionwall.com/admin?region=tw" data-wall-review data-w="admin">審核中心</a>
+  </nav>
   <main class="portal-main">
     <section class="curated-wall-hero" aria-labelledby="curatedWallTitle">
       <div class="curated-wall-copy">
@@ -105,7 +111,7 @@
         <a id="avOpen" target="_blank" rel="noopener noreferrer" data-av="open">前往原文留言</a>
       </div>
       <p id="avNotice" hidden></p>
-      <div class="av-admin"><a id="avLogin" href="https://cn.globalprotectionwall.com/admin?region=tw" data-av="admin">留言審核中心</a></div>
+      <div class="av-admin"><a id="avLogin" data-wall-review data-context-article href="https://cn.globalprotectionwall.com/admin?region=tw" data-av="admin">留言審核中心</a></div>
     </section>
 
     <section class="portal-purpose" aria-label="官網與留言牆的分工">
@@ -114,23 +120,29 @@
       <div class="portal-purpose-pair" aria-hidden="true"><span data-i18n="facts">官網・事實</span><i>×</i><span data-i18n="voices">留言牆・聲音</span></div>
       <small data-i18n="fallbackHint">若登入或投稿受瀏覽器限制，可使用右上方「獨立開啟」。</small>
     </section>
-    <section class="portal-app-heading" aria-labelledby="wallAppTitle">
-      <span>FULL GUARDIAN WALL</span><h2 id="wallAppTitle">完整留言牆與投稿功能</h2><p>繼續瀏覽世界回聲、守護拼圖、訪客留言與會員投稿。</p>
-    </section>
-    <section class="portal-frame-shell" id="wallLaunchPanel" aria-label="開啟完整全球守護留言牆">
-      <div class="portal-open-panel">
-        <span aria-hidden="true">守</span>
-        <div><h3>前往完整留言牆</h3><p>為確保登入、投稿及匿名查詢功能正常，完整留言牆會在原站直接開啟。</p></div>
-        <a href="https://global-protection.jerryzuhow77.chatgpt.site/" data-launch-wall>開啟留言牆與投稿功能 →</a>
+    <section class="wall-native" id="wallLaunchPanel" aria-labelledby="wallAppTitle">
+      <div class="wall-bar">
+        <h2 id="wallAppTitle" data-w="full">原版留言牆</h2>
+        <a href="https://global-protection.jerryzuhow77.chatgpt.site/" data-launch-wall target="_blank" rel="noopener noreferrer" data-w="open">在新分頁開啟原站</a>
       </div>
+      <p data-w="info">可在下方瀏覽原留言牆。若登入或投稿受瀏覽器限制，請在新分頁開啟原站。</p>
+      <iframe id="wallOriginal" title="原版留言牆" loading="lazy" referrerpolicy="strict-origin" src="https://global-protection.jerryzuhow77.chatgpt.site/?region=tw"></iframe>
     </section>
   </main>
+  <dialog id="wallReview" aria-labelledby="wallReviewLabel">
+    <div class="wall-bar">
+      <strong id="wallReviewLabel" data-w="admin">審核中心</strong>
+      <a id="wallSeparate" href="https://cn.globalprotectionwall.com/admin" target="_blank" rel="noopener noreferrer" data-w="separate">獨立開啟</a>
+      <button type="button" id="wallDismiss" data-w="dismiss" autofocus>關閉</button>
+    </div>
+    <div id="wallPanel"></div>
+  </dialog>
   <noscript><p class="portal-noscript">請啟用 JavaScript，或直接前往 <a href="https://global-protection.jerryzuhow77.chatgpt.site/">全球守護留言牆</a>。</p></noscript>
   <script src="../assets/vendor/gsap-3.13.0.min.js"></script>
   <script src="../assets/global-protection-wall-motion-20260908.js?v=20260908-1"></script>
-  <script src="../assets/global-protection-wall-portal.js?v=20261229-article-voices"></script>
+  <script src="../assets/global-protection-wall-portal.js?v=20261229-integrated-1"></script>
 <script data-cpa-legal-notice-script src="/child-advocacy-site/assets/legal-notice.js?v=20260901-legal-1"></script>
-  <script src="../assets/guardian-article-wall-20261229.js"></script>
+  <script src="../assets/guardian-article-wall-20261229.js?v=integrated-1"></script>
 </body>
 </html>
 

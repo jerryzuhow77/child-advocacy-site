@@ -15,6 +15,7 @@
   const tw='https://jerryzuhow77.github.io',hk='https://cn.globalprotectionwall.com';
   const prefix='/child-advocacy-site/';
   const endpoint=location.origin===hk ? prefix+'api/public/view-count' : 'https://global-protection.jerryzuhow77.chatgpt.site/api/public/view-count';
+  const requestedKey=new URLSearchParams(location.search).get('article');
   let prefs={};
   try {prefs=JSON.parse(localStorage.getItem(prefKey)||'{}')||{}} catch {}
   $('View').value=prefs.view==='list'?'list':'slide';
@@ -57,6 +58,10 @@
     if(!entry){$('Title').textContent='';return}
     const path=entry[locale]||(locale==='zh-Hans'?entry.hk:entry.tw);
     const url=(region==='hk'?hk:tw)+prefix+path;
+    const reviewUrl=new URL(hk+'/admin');
+    reviewUrl.searchParams.set('region',region);
+    reviewUrl.searchParams.set('article',current);
+    $('Login').href=reviewUrl.href;
     $('Title').textContent=entry.title;
     $('Title').href=url;$('Open').href=url+'#articleCommentsTitle'
   }
@@ -79,7 +84,7 @@
   }
   function schedule(){
     clearTimeout(timer);
-    if(!visible||document.hidden||paused||$('View').value!=='slide'||rows.length<2||!Number($('Speed').value))return;
+    if(document.getElementById('wallReview')?.open||!visible||document.hidden||paused||$('View').value!=='slide'||rows.length<2||!Number($('Speed').value))return;
     timer=setTimeout(()=>{index=(index+1)%rows.length;show(true)},Number($('Speed').value)*1000);
   }
   function show(animate=false){
@@ -110,6 +115,13 @@
     request?.abort();
     const ctrl=request=new AbortController();
     index=0;rows=[];partial=false;current=Object.hasOwn(data,k)?k:'';
+    if(current&&location.href){
+      const url=new URL(location.href);
+      if(url.hash==='#articleVoices'||url.searchParams.has('article')){
+        url.searchParams.set('article',current);
+        history.replaceState(history.state,'',url.href)
+      }
+    }
     state=current?'loading':'none';show();
     if(!current)return;
     const deadline=setTimeout(()=>ctrl.abort(),18000);
@@ -169,8 +181,12 @@
       if(!r.ok)throw Error();
       data=await r.json();sort();if(!order.length)throw Error();
       $('Search').disabled=false;
-      choose(options(prefs.article||'official-news-kaikai-mother-20261215'));
-      refreshCatalog()
+      if(requestedKey&&!Object.hasOwn(data,requestedKey))await refreshCatalog();
+      if(requestedKey&&!Object.hasOwn(data,requestedKey)){
+        options('');$('Select').selectedIndex=-1;state='none';show();return
+      }
+      choose(options(requestedKey||prefs.article||'official-news-kaikai-mother-20261215'));
+      if(!requestedKey)refreshCatalog()
     }catch{state='fail';show()}
   }
   $('Settings').onclick=()=>{
@@ -199,6 +215,7 @@
   $('Select').onchange=()=>{clearTimeout(delay);choose($('Select').value)};
   $('Search').onkeydown=e=>{if(e.key==='Enter'&&$('Select').value){clearTimeout(delay);choose($('Select').value)}};
   reduced.addEventListener?.('change',()=>{if(reduced.matches){paused=true;$('Motion').checked=false}show()});
+  document.getElementById('wallReview')?.addEventListener('close',schedule);
   document.addEventListener('visibilitychange',schedule);
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(section);
   new MutationObserver(setLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-wall-region']});

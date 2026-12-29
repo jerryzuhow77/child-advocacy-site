@@ -5,9 +5,14 @@
  if (!hero) return;
  const locale = document.documentElement.lang;
  const hk = location.hostname === 'cn.globalprotectionwall.com';
- const wall = new URL(hk?'https://cn.globalprotectionwall.com/':'https://global-protection.jerryzuhow77.chatgpt.site/');
+ const wall = new URL('https://global-protection.jerryzuhow77.chatgpt.site/');
  wall.searchParams.set('region',hk?'hk':'tw');wall.searchParams.set('lang',locale);wall.hash='guest-message';
- document.querySelectorAll('[data-ny-wall],a[href*="region="][href*="#guest-message"]').forEach(el=>{el.href=wall.href;});
+ const hub=new URL('/child-advocacy-site/global-protection-wall/',location.origin);
+ hub.searchParams.set('region',hk?'hk':'tw');hub.searchParams.set('lang',locale);
+ document.querySelectorAll('[data-ny-wall],a[href*="region="][href*="#guest-message"]').forEach(el=>{
+   // Keep the explicit writing action pointed at the original guest form.
+   el.href=el.hasAttribute('data-ny-wall')&&!el.closest('.ny-actions')?hub.href:wall.href;
+ });
  const menu = $('#ny-top .mobile-menu');
  menu?.addEventListener('click',ev=>{if(ev.target.closest('a')) menu.open=false;});
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}});
