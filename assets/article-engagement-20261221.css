@@ -40,3 +40,13 @@ html:is([lang="zh-Hans" i],[lang="zh-CN" i]) main :where(h1,h2,h3):not([lang]){
 }
 html:is([lang="zh-Hans" i],[lang="zh-CN" i]) #cpa-article-actions :is(button,.is-view,b){font-family:var(--sc-text)!important}
 @media (max-width:680px){#cpa-article-actions.cpa-article-engagement .is-view{grid-column:1/-1}}
+
+/* Prevent a legacy feature's intrinsic image size from pushing its counter off-screen. */
+@media (max-width:960px){
+  .case-fu #case-main .case-fu__hero-inner{grid-template-columns:minmax(0,1fr)}
+  .case-fu .case-fu__hero-inner>*{min-width:0;overflow-wrap:anywhere}
+  .case-fu .case-fu__hero-media::before{right:0}
+  .case-fu .case-fu__hero-media img{max-width:100%;height:auto}
+  .case-fu .home-view-counter.case-fu__counter{box-sizing:border-box;max-width:100%;white-space:normal}
+  .case-fu .case-fu__counter :is(.home-view-counter-copy,.home-view-counter-label){min-width:0;white-space:normal;overflow-wrap:anywhere}
+}

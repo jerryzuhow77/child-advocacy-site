@@ -88,6 +88,12 @@
     if (lang.startsWith('zh-hant') && widget.dataset[`${field}Hant`]) {
       return widget.dataset[`${field}Hant`];
     }
+    // Dedicated article widgets keep their own key and localized labels in every edition.
+    const configured = cleanKey(widget.dataset.counterKey || widget.dataset.counterKeyHant || widget.dataset.counterKeyHans);
+    if (configured && !HOMEPAGE_KEYS.has(configured)) {
+      if (field === 'counterKey') return configured;
+      return widget.dataset[field] || widget.dataset[`${field}Hant`] || '';
+    }
     if (lang.startsWith('en')) {
       return ({
         counterLabel: 'Homepage',
@@ -206,8 +212,8 @@
       });
       if (!response.ok) throw new Error(`Engagement counter ${response.status}`);
       const data = await response.json();
-      const current = Number(data && data.viewCount);
-      if (!Number.isFinite(current) || current < 0) throw new Error('Invalid engagement counter value');
+      const current = /^\d+$/.test(String(data?.viewCount)) ? Number(data.viewCount) : NaN;
+      if (!Number.isSafeInteger(current) || current < 0) throw new Error('Invalid engagement counter value');
       if (increment) markSeen(key);
       return { value: current + CHAPTER_TWO_HISTORICAL_BASELINE, shared: true };
     } finally {
@@ -239,6 +245,11 @@
     if (label && labelCopy) label.textContent = result.shared ? labelCopy : fallbackLabel();
     if (unit && unitCopy) unit.textContent = unitCopy;
     number.textContent = formatted;
+    // Let the article action row reuse this confirmed read, including any migration baseline.
+    if (result.shared && widgetKey(widget) !== HOMEPAGE_CANONICAL_KEY && widget.dataset.sharedViewCount !== String(result.value)) {
+      widget.dataset.sharedViewCount = String(result.value);
+      widget.dispatchEvent(new CustomEvent('cpa:feature-views'));
+    }
     widget.classList.toggle('is-unavailable', !result.shared);
     widget.classList.toggle('is-local-fallback', !result.shared);
     widget.title = result.shared

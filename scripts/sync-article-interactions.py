@@ -11,7 +11,7 @@ import re
 from urllib.parse import urlsplit
 
 BASE = "/child-advocacy-site/"
-VERSION = "20261221-all-article-interactions-1"
+VERSION = "20261229-feature-views-2"
 ROOTS = {"news", "cases", "features", "historical-cases", "hearing-records", "activity-records", "court-comics"}
 LOCALES = {"en", "ja", "zh-hans", "zh-hant"}
 INDEXES = {"", "about", "social", "news", "cases", "features", "historical-cases", "hearing-records", "activity-records", "activity-records/albums", "court-comics", "global-protection-wall"}
@@ -40,9 +40,12 @@ def active(path, root, html, listed=None):
 
 def refresh(path, root, html):
     name = route(path.relative_to(root))
+    # Invalidate old article widgets that substituted the homepage key for English and Japanese.
+    html = re.sub(r'(<script\b[^>]*\bsrc=["\'][^"\']*home-view-counter-20260811\.js)(?:\?[^"\']*)?(?=["\'])',
+                  r'\1?v=12-feature-views', html, flags=re.I)
     existing = TOOLBAR.search(html)
     only = name in BESPOKE and (not existing or 'data-cpa-article-interactions-only' in existing.group() or 'data-cpa-actions-only' in existing.group())
-    style = f'<link data-cpa-article-engagement-style rel="stylesheet" href="{BASE}assets/article-engagement-20261221.css?v=2-sc-views">'
+    style = f'<link data-cpa-article-engagement-style rel="stylesheet" href="{BASE}assets/article-engagement-20261221.css?v=3-sc-views">'
     marker = " data-cpa-article-interactions-only data-cpa-actions-only" if only else ""
     bar = f'<script data-cpa-four-language-toolbar-script{marker} src="{BASE}assets/four-language-toolbar-20260901.js?v={VERSION}"></script>'
     comments = f'<script defer data-cpa-site-layer="article-comments" src="{BASE}assets/article-comments-20260828.js?v=20260905-comment-key-3&amp;fix=20261215-hk-2&amp;engagement={VERSION}"></script>'
