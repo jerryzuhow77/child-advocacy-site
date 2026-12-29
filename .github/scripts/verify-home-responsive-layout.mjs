@@ -179,7 +179,8 @@ try{
    // Bound each post-baseline block independently. Count only visible boxes.
    const extraModules=[
     ['#home-latest-25-20261118',innerWidth<=760?3900:2800],
-    ['#mother-feature',1500],['#eve-letter',innerWidth<=740?850:620],['#kaikai-film',innerWidth<=800?820:600],['#court-hearing-home-20270108',1350],
+    ['#mother-feature',1500],['#eve-letter',innerWidth<=740?850:620],['#kaikai-film',innerWidth<=800?820:600],
+    ['#caixuan-film',innerWidth<=480?1850:innerWidth<=850?1550:980],['#court-hearing-home-20270108',1350],
     ['.cpa-hearing-feature',850],['.who-was-deceived-home',850],['.coordination-home',850],
     ['.cpa-daily-lead',900],['#weekend-roundup-pinned',900],['#daily-pinned-20261121',1800]
    ].flatMap(([selector,limit])=>[...document.querySelectorAll('main>'+selector)].map(e=>({selector,limit,height:footprint(e)})));
@@ -188,6 +189,16 @@ try{
    if(events.length>2)extraModules.push({selector:'extra hearings',limit:(events.length-2)*520,height:Math.max(0,bottom(events)-bottom(events.slice(0,2)))});
    return {extraModules,modules,pinned:{cards:pinned.length,height:pinned.reduce((n,e)=>n+footprint(e),0)},news:extra.length?Math.max(0,bottom(cards)-bottom(original)):0,extraCards:extra.length};
   });
+  const shortFilm=await page.evaluate(()=>{
+   const card=document.querySelector('main>#caixuan-film');
+   const video=card?.querySelector('video');
+   const rect=video?.getBoundingClientRect();
+   return {afterMemorial:card?.previousElementSibling?.id==='kaikai-film',dates:card?.querySelectorAll('.cx-dates time').length,
+    src:video?.getAttribute('src'),inline:video?.playsInline,playable:!!video&&(video.controls||!!card.querySelector('button:not([hidden])')),
+    visible:!!rect&&rect.height>0&&rect.width>0&&rect.left>=-1&&rect.right<=innerWidth+1&&Math.abs(rect.width/rect.height-9/16)<0.02};
+  });
+  const filmMetrics=additions.extraModules.filter(m=>m.selector==='#caixuan-film');
+  assert(filmMetrics.length===1&&filmMetrics[0].height>0&&shortFilm.afterMemorial&&shortFilm.visible&&shortFilm.inline&&shortFilm.playable&&shortFilm.dates===4&&shortFilm.src?.endsWith(locale==='zh-Hans'?'/hans.mp4':'/hant.mp4'),`${region}/${locale}/${width}: short film layout, language or dates incorrect ${JSON.stringify(shortFilm)}`);
   const baseline=reports.find(r=>r.region===region&&r.locale==='zh-Hant'&&r.width===width);
   const translationScale=locale==='zh-Hant'?1:(width<=760?1.6:1.35);
   // The gateway is a deliberate homepage navigation and public-voice module.
