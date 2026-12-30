@@ -11,7 +11,7 @@ import re
 from urllib.parse import urlsplit
 
 BASE = "/child-advocacy-site/"
-VERSION = "20261229-feature-views-2"
+VERSION = "20261230-shelf-934ceb1"
 ROOTS = {"news", "cases", "features", "historical-cases", "hearing-records", "activity-records", "court-comics"}
 LOCALES = {"en", "ja", "zh-hans", "zh-hant"}
 INDEXES = {"", "about", "social", "news", "cases", "features", "historical-cases", "hearing-records", "activity-records", "activity-records/albums", "court-comics", "global-protection-wall"}
@@ -69,7 +69,7 @@ def refresh(path, root, html):
     html = replace_tag(ENGAGEMENT_CSS, style, (r'</head\s*>', r'<body\b[^>]*>', r'</body\s*>', r'</html\s*>'), html)
     return html
 
-PETALS = '<script defer data-ny-petals src="/child-advocacy-site/assets/spring-2027/petals.js"></script>'
+PETALS = '<script defer data-ny-petals src="/child-advocacy-site/assets/spring-2027/petals.js?v=934ceb1"></script>'
 
 def seasonal(html):
     if 'data-ny-petals' in html:

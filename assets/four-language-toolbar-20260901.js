@@ -437,6 +437,6 @@
 
 /* Community shelf */
 ;(()=>{if(typeof document==='undefined'||!document.createElement||!document.head||typeof window==='undefined'||window.cpaShelfRequested)return;
- function attach(){if(window.cpaShelfRequested)return;window.cpaShelfRequested=true;const s=document.createElement('script');s.src='/child-advocacy-site/assets/community-shelf.js?v=20261230-1';document.head.appendChild(s)}
+ function attach(){if(window.cpaShelfRequested)return;window.cpaShelfRequested=true;const s=document.createElement('script');s.src='/child-advocacy-site/assets/community-shelf.js?v=934ceb1';document.head.appendChild(s)}
  if(document.readyState==='loading')window.addEventListener?.('DOMContentLoaded',attach,{once:true});else attach();
 })();
