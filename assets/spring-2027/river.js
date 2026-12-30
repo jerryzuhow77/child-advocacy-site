@@ -230,7 +230,7 @@ function start(){
  });
  const book='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 4 Q6 3 7 3 H17 Q18 3 18 4 V21 L12 16 6 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
  shelf.insertAdjacentHTML('afterbegin',book);
- const tally=create('span');shelf.append(tally);
+ const tally=create('span');shelf.append(tally);tools.append(shelf);
  const current=new Map(),cards=$('#cpa-latest-cards');
  let catalog;
  function sync(){
