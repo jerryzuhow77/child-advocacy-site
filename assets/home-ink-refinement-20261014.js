@@ -63,7 +63,7 @@
 
 (()=>{window.addEventListener('load',()=>{window.setTimeout(()=>{if(document.getElementById('guardian-wall-gateway'))return;const s=document.createElement('script');s.src='/child-advocacy-site/assets/home-guardian-wall-gateway-20261105.js?v=20261228-zh-hant-news-1&retry=1';document.head.appendChild(s)},0)},{once:true})})();
 
-(()=>{const s=document.createElement('script');s.src='/child-advocacy-site/assets/home-kaikai-ink-accent-20261105.js?v=2027-journal-1';s.defer=true;document.head.appendChild(s)})();
+(()=>{const s=document.createElement('script');s.src='/child-advocacy-site/assets/home-kaikai-ink-accent-20261105.js?v=river-1';s.defer=true;document.head.appendChild(s)})();
 
 
 

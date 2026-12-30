@@ -8,7 +8,7 @@
     '/child-advocacy-site/assets/ink-card-05-history-20261105.webp',
     '/child-advocacy-site/assets/ink-card-06-action-20261105.webp'
   ];
-  const curatedVoices=[
+  let curatedVoices=[
     ['豆子','希望更多人关注儿童成长环境，关注剀剀小朋友。'],
     ['守护','守护儿童健康成长'],
     ['一束光','台灣寄養制度亟需改革，因為現行制度常忽略兒童的心理支持與長期安置規劃。寄養家庭不僅需要更多資源與培訓，也應建立完善的追蹤與輔導機制，避免孩子在制度中反覆流轉。'],
@@ -130,6 +130,7 @@
     };
     const go=(delta,manual=false)=>{
       if(slides.length<2)return;
+      if(slides.length<2)return;
       const now=Date.now();
       if(!manual&&now-lastChangedAt<4000)return;
       lastChangedAt=now;
@@ -194,6 +195,35 @@
     new MutationObserver(()=>window.setTimeout(()=>{if(!ensureCuratedVoices())rebuild()},0)).observe(voices,{childList:true});
     ensureCuratedVoices();
     rebuild();
+    // Signed-off public excerpts only. An unpublished draft never enters this list.
+    fetch('https://cn.globalprotectionwall.com/api/public/messages?limit=12',{credentials:'omit',cache:'no-store'})
+      .then(r=>r.ok?r.json():null).then(data=>{
+        if(!Array.isArray(data?.messages))return;
+        const lines=data.messages.filter(v=>v&&typeof v.excerpt==='string'&&v.excerpt.trim()&&
+          !v.hidden&&!v.removed&&!v.private&&!v.deleted&&!v.deletedAt&&!v.deleted_at&&v.approved!==false&&
+          v.isPublic!==false&&v.is_public!==false&&v.published!==false&&
+          (!v.status||/^(approved|published|visible|public)$/i.test(v.status)))
+          .slice(0,12).map(v=>[String(v.nickname||'—').slice(0,48),v.excerpt.trim().slice(0,320)]);
+        curatedVoices=lines;
+        if(lines.length){
+          ensureCuratedVoices();voices.dataset.live='true';
+          document.dispatchEvent(new Event('cp-public-voices'));
+        }
+        else {stop();voices.replaceChildren();voices.hidden=true;head.hidden=true}
+      }).catch(()=>{});
+    voices.style.touchAction='pan-y pinch-zoom';
+    let drag;
+    voices.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      drag=[e.clientX,e.clientY,e.pointerId];stop();
+    });
+    voices.addEventListener('pointercancel',()=>{drag=null;startTimer()});
+    voices.addEventListener('pointerup',e=>{
+      if(!drag||drag[2]!==e.pointerId)return;
+      const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=null;
+      if(Math.abs(dx)>35&&Math.abs(dx)>1.5*Math.abs(dy))go(dx<0?1:-1,true);
+      else startTimer();
+    });
   };
 
   const mount=()=>{
