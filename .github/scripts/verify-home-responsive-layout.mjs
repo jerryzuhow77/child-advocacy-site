@@ -86,7 +86,7 @@ try{
   const media=await page.evaluate(()=>({loopSource:document.querySelector('.cinema-loop')?.getAttribute('src'),filmSource:document.querySelector('.cinema-dialog video')?.getAttribute('src'),poster:document.querySelector('.cinema-poster')?.naturalWidth}));
   assert(!media.loopSource&&!media.filmSource&&media.poster>0,`${region}/${locale}/${width}: reduced-motion poster or deferred full film failed`);
   const artwork=await page.evaluate(()=>{const sections=[...document.querySelector('main').children].filter(e=>e.tagName==='SECTION').map(e=>e.id);const actionFocus=sections.indexOf('october-action-focus');return{cells:[...new Set([...document.querySelectorAll('.ink-vignette:not(:has(.ink-standalone))')].map(e=>Number(e.dataset.inkCell)))].sort(),banners:[...document.querySelectorAll('.ink-section-vignette')].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,image:e.querySelector('img').naturalWidth})),sections,actionFocus};});
-  assert(artwork.cells.join(',')==='0,1,2,3,4,5,6,7'&&artwork.banners.length===4&&artwork.banners.every(e=>e.width>0&&e.height>0&&e.image>0)&&artwork.actionFocus>=0&&artwork.sections.indexOf('home-film')>artwork.actionFocus,`${region}/${locale}/${width}: sixteen paintings or action-focus/film placement incomplete ${JSON.stringify(artwork)}`);
+  assert(artwork.cells.join(',')==='1,2,5,7'&&artwork.banners.length===4&&artwork.banners.every(e=>e.width>0&&e.height>0&&e.image>0)&&artwork.actionFocus>=0&&artwork.sections.indexOf('home-film')>artwork.actionFocus,`${region}/${locale}/${width}: remaining atlas paintings or action-focus/film placement incomplete ${JSON.stringify(artwork)}`);
   // Validate the two editorial layouts, including the closed legacy notices.
   const layout=await page.evaluate(()=>{
    const sections=[...document.querySelectorAll('main>section')];
@@ -221,17 +221,20 @@ try{
   const newEditorialAllowance=editorial.seriesHeight+editorial.added*(width<=760?65:40);
   const heightBudget=baseline?baseline.coreHeight*translationScale:(width<=760?17000:12500)+newEditorialAllowance;
   assert(report.coreHeight<heightBudget,`${region}/${locale}/${width}: excessive core page height ${report.coreHeight} (budget ${Math.round(heightBudget)}), total ${report.height}`);
-  // One illustrated prologue followed by the four original chapters in reading order.
+  // Five individual, fully loaded illustrations replace the former chapter atlas crops.
   const chapterCards=await page.locator('#kaikai-chapters .chapter-grid > .chapter-card').evaluateAll(cards=>cards.map(card=>{
    const img=card.querySelector('img');
    const title=card.querySelector('h3');
    const box=card.getBoundingClientRect();
-   return { href:card.href, prologue:card.classList.contains('chapter-prologue'),
+   return { href:card.href, cover:img?.currentSrc, prologue:card.classList.contains('chapter-prologue'),
     shown:!!(img?.naturalWidth && img.offsetWidth && img.offsetHeight && title?.innerText.trim() &&
       title.scrollHeight<=title.clientHeight+2 && box.width>0 && box.height>0 && box.left>=-1 && box.right<=innerWidth+1) };
   }));
   const prologuePath='/child-advocacy-site/'+(['en','ja'].includes(locale)?locale+'/':'')+'cases/kaikai/features/chair-bound-child/'+(locale.startsWith('zh-')?'?lang='+locale:'');
-  const chapterPaths=['/cases/kaikai/chapter-one/','/kaikai-final-chapter/','/child-abuse-recognition-blind-spots/','/kaikai-grandmother-rescue-barriers/'];
+  const chapterPaths=['/cases/kaikai/chapter-one/','/kaikai-final-chapter/','/court-comics/episode-05/','/kaikai-grandmother-rescue-barriers/'];
+  const chapterCovers=['/assets/art/chair-bound-child-paper-art-20260811.webp','/assets/kaikai-chapters/kaikai-gate-corridor.webp','/assets/art/kaikai-puppet-stage-20260828.webp','/assets/art/kaikai-delayed-visit-ink-20261014.webp','/features/kaikai-grandmother-rescue-barriers/assets/grandmother-barriers-morandi-monet-autumn-20260913.webp'];
+  assert(chapterCards.length===5&&chapterCards.every((card,i)=>card.cover&&new URL(card.cover).pathname.endsWith(chapterCovers[i])),
+    `${region}/${locale}/${width}: missing or incorrect individual chapter artwork ${JSON.stringify(chapterCards)}`);
   const storyPrefix=locale==='zh-Hant'?'':locale+'/';
   assert(chapterCards[1]?.href==='https://'+host+'/child-advocacy-site/'+storyPrefix+'cases/kaikai/chapter-one/',region+' '+locale+': first chapter language route');
   assert(chapterCards.length===5 && chapterCards[0].href==='https://'+host+prologuePath &&
