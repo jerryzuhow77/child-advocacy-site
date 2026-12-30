@@ -65,3 +65,8 @@
  for(const ev of ['play','pause','ended','fullscreenchange','visibilitychange','focusin','focusout','close','toggle'])document.addEventListener(ev,()=>requestAnimationFrame(activity),true);
  sync();
 })();
+/* Community shelf */
+;(()=>{if(typeof document==='undefined'||!document.createElement||!document.head||typeof window==='undefined'||window.cpaShelfRequested)return;
+ function attach(){if(window.cpaShelfRequested)return;window.cpaShelfRequested=true;const s=document.createElement('script');s.src='/child-advocacy-site/assets/community-shelf.js?v=20261230-1';document.head.appendChild(s)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach();
+})();

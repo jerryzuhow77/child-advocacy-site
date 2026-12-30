@@ -166,7 +166,7 @@
   const messageRegion=(row)=>safeText(row.region_label||row.region||row.country||row.location)||'守護留言牆';
   const renderCurated=(rows)=>{
     if(!curatedGrid)return;
-    const selected=rows.filter(row=>row&&messageBody(row)&&!row.hidden&&!row.deleted&&!row.deletedAt&&row.approved!==false&&row.isPublic!==false&&(!row.status||['approved','published','visible','public'].includes(row.status))).slice(0,3);
+    const selected=rows.filter(row=>row&&messageBody(row)&&!row.hidden&&!row.deleted&&!row.deletedAt&&row.approved!==false&&row.isPublic!==false&&(!row.status||['approved','published','visible','public'].includes(row.status))).slice(0,12);
     if(!selected.length){
       curatedGrid.innerHTML='<div class="curated-message-empty"><span>尚無公開精選留言</span><p>留言通過審核並同意公開後，會由留言牆資料直接呈現在這裡。</p><button type="button" data-empty-wall-action>成為第一個留下觀點的人</button></div>';
       curatedGrid.querySelector('[data-empty-wall-action]')?.addEventListener('click',()=>{section='guest-message';loadWall();window.location.assign(wallUrl());});

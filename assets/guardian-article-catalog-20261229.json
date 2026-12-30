@@ -128,8 +128,10 @@
   },
   "official-cases-kaikai-features-final-24-hours-dialogues": {
     "tw": "cases/kaikai/features/final-24-hours/dialogues/",
-    "hk": "cases/kaikai/features/final-24-hours/dialogues/",
-    "title": "對話與處遇紀錄｜完整專題"
+    "hk": "cases/kaikai/features/final-24-hours/dialogues/zh-Hans/",
+    "title": "對話與處遇紀錄｜完整專題",
+    "en": "cases/kaikai/features/final-24-hours/dialogues/en/",
+    "ja": "cases/kaikai/features/final-24-hours/dialogues/ja/"
   },
   "official-cases-kaikai-features-guardian-duty-rebuttal": {
     "tw": "cases/kaikai/features/guardian-duty-rebuttal/",
@@ -800,7 +802,9 @@
   "official-features-social-observation-chen-shangjie-defense-testimony-20260924": {
     "tw": "features/social-observation/chen-shangjie-defense-testimony-20260924/",
     "hk": "features/social-observation/chen-shangjie-defense-testimony-20260924/zh-Hans/",
-    "title": "庭上有哪些替陳尚潔辯護的說法？"
+    "title": "庭上有哪些替陳尚潔辯護的說法？",
+    "en": "features/social-observation/chen-shangjie-defense-testimony-20260924/en/",
+    "ja": "features/social-observation/chen-shangjie-defense-testimony-20260924/ja/"
   },
   "official-features-social-observation-child-family-support-administration-20261020": {
     "tw": "features/social-observation/child-family-support-administration-20261020/",
@@ -854,12 +858,16 @@
   "official-features-social-observation-kaikai-warning-signals-review-20260922": {
     "tw": "features/social-observation/kaikai-warning-signals-review-20260922/",
     "hk": "features/social-observation/kaikai-warning-signals-review-20260922/zh-Hans/",
-    "title": "是被騙，還是沒有查核？"
+    "title": "是被騙，還是沒有查核？",
+    "en": "features/social-observation/kaikai-warning-signals-review-20260922/en/",
+    "ja": "features/social-observation/kaikai-warning-signals-review-20260922/ja/"
   },
   "official-features-social-observation-taiwan-child-placement-history-20260923": {
     "tw": "features/social-observation/taiwan-child-placement-history-20260923/",
     "hk": "features/social-observation/taiwan-child-placement-history-20260923/zh-Hans/",
-    "title": "從「法不入家門」到家外安置｜台灣兒少保護制度史"
+    "title": "從「法不入家門」到家外安置｜台灣兒少保護制度史",
+    "en": "features/social-observation/taiwan-child-placement-history-20260923/en/",
+    "ja": "features/social-observation/taiwan-child-placement-history-20260923/ja/"
   },
   "official-features-social-observation-upcoming-hearings-20261113": {
     "tw": "features/social-observation/upcoming-hearings-20261113/",
@@ -878,7 +886,9 @@
   "official-hearing-records-chen-shangjie-prep-hearing-20260917": {
     "tw": "hearing-records/chen-shangjie-prep-hearing-20260917/",
     "hk": "hearing-records/chen-shangjie-prep-hearing-20260917/zh-Hans/",
-    "title": "9/17 陳尚潔案二審第一次準備庭｜完整旁聽紀錄"
+    "title": "9/17 陳尚潔案二審第一次準備庭｜完整旁聽紀錄",
+    "en": "hearing-records/chen-shangjie-prep-hearing-20260917/en/",
+    "ja": "hearing-records/chen-shangjie-prep-hearing-20260917/ja/"
   },
   "official-hearing-records-liu-ruolin-lin-child-20260713": {
     "tw": "hearing-records/liu-ruolin-lin-child-20260713/",
@@ -1257,9 +1267,11 @@
     "ja": "news/kaikai-mother-20261215/ja/"
   },
   "official-news-kaikai-multiview-report": {
-    "tw": "news/kaikai-multiview-report/zh-Hans/",
+    "tw": "news/kaikai-multiview-report/",
     "hk": "news/kaikai-multiview-report/zh-Hans/",
-    "title": "那些没被接住的求救信号｜多元观察・香港区"
+    "title": "那些没被接住的求救信号｜多元观察・香港区",
+    "en": "news/kaikai-multiview-report/en/",
+    "ja": "news/kaikai-multiview-report/ja/"
   },
   "official-news-kaikai-rainbow-20261220": {
     "tw": "news/kaikai-rainbow-20261220/",
