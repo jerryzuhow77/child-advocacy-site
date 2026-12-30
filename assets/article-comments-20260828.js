@@ -14,7 +14,8 @@
   const indexRoutes = new Set(["", "about", "social", "news", "cases", "hearing-records", "activity-records", "activity-records/albums", "court-comics", "global-protection-wall"]);
   const articleRoute = /^(?:cases|hearing-records|activity-records|features|historical-cases|news|court-comics)\//.test(neutralPath);
   const articleMetadata = document.querySelector('meta[property="og:type"][content="article"],script[type="application/ld+json"]');
-  if (indexRoutes.has(neutralPath) || (!articleRoute && !articleMetadata)) return;
+  const wallMount=neutralPath==='global-protection-wall' && document.getElementById('wallOriginal');
+  if (!wallMount && (indexRoutes.has(neutralPath) || (!articleRoute && !articleMetadata))) return;
 
   const words = {
     "zh-Hant": { eyebrow: "ARTICLE COMMENTS · 文章留言", title: "留下你的想法", intro: "歡迎留下祝福、觀點或制度建議。為保護當事人與兒少隱私，留言經人工審核後公開。", list: "已公開留言", loading: "讀取留言中…", empty: "目前尚無公開留言，歡迎留下第一則訊息。", unavailable: "留言暫時無法讀取，請稍後再試。", name: "顯示名稱", visitor: "訪客", content: "留言內容", placeholder: "請輸入想留下的話……", note: "請勿留下電話、地址、兒少姓名等敏感個資。", submit: "送交審核", submitting: "送出中…", success: "已送交審核；通過後會顯示在本頁。", error: "目前暫時無法送出，請稍後再試。" },
@@ -170,7 +171,7 @@
 
   function mount() {
     const views = document.querySelector("[data-rainbow-views]");
-    recordView(views ? showViews : null);
+    if(!wallMount)recordView(views ? showViews : null);
     if (document.querySelector("[data-article-comments]")) return;
     const section = document.createElement("section");
     section.className = "cpa-article-comments";
@@ -179,7 +180,7 @@
     section.innerHTML = `<div class="cpa-article-comments__inner"><header><small>${words.eyebrow}</small><h2 id="articleCommentsTitle">${words.title}</h2><p>${words.intro}</p></header><div class="cpa-article-comments__layout"><section class="cpa-comment-list" aria-labelledby="publishedCommentsTitle"><div class="cpa-comment-list__heading"><h3 id="publishedCommentsTitle">${words.list}</h3><span data-comment-count>—</span></div><div class="cpa-comment-list__items" data-comment-list aria-live="polite"><p class="cpa-comment-state">${words.loading}</p></div></section><form class="cpa-comment-form"><label><span>${words.name}</span><input name="nickname" maxlength="24" autocomplete="nickname" placeholder="${words.visitor}"></label><label><span>${words.content}</span><textarea name="content" minlength="2" maxlength="500" rows="5" placeholder="${words.placeholder}" required></textarea></label><label class="cpa-comment-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p class="cpa-comment-note"><span aria-hidden="true">♡</span>${words.note}</p><button type="submit">${words.submit}<span aria-hidden="true">→</span></button><output aria-live="polite"></output></form></div></div>`;
     // Open the wall with the same language, region and article as the comment form.
     const heading=section.querySelector('.cpa-article-comments__inner > header');
-    if(heading){
+    if(wallMount){heading.querySelector("small").textContent=document.getElementById("wallAppTitle").textContent}else if(heading){
       const target=new URL('/child-advocacy-site/global-protection-wall/',location.origin);
       target.searchParams.set('region',location.hostname==='cn.globalprotectionwall.com'?'hk':'tw');
       target.searchParams.set('lang',locale);
@@ -197,7 +198,7 @@
     // inside a timeline or evidence section.
     const pageFooters = document.querySelectorAll("footer");
     const footer = document.querySelector("body > footer") || pageFooters[pageFooters.length - 1];
-    if (footer) footer.before(section); else document.body.appendChild(section);
+    if(wallMount)wallMount.append(section);else if (footer) footer.before(section); else document.body.appendChild(section);
 
     const list = section.querySelector("[data-comment-list]");
     const count = section.querySelector("[data-comment-count]");

@@ -16,7 +16,7 @@
   <link rel="icon" href="../assets/brand/favicon.jpg">
   <link rel="stylesheet" href="../assets/global-protection-wall-portal.css?v=20261105-kaikai-ink-1">
   <link rel="stylesheet" href="../assets/guardian-article-wall-20261229.css?v=integrated-1">
-</head>
+<style>#wallOriginal{height:auto;min-height:0;box-sizing:border-box}#wallLaunchPanel{scroll-margin-top:calc(var(--wall-head,80px) + 16px)}#wallOriginal .cpa-article-comments{margin:0;width:100%}</style></head>
 <body>
   <a class="portal-skip" href="#wallLaunchPanel" data-i18n="skip">跳至留言牆內容</a>
   <header class="portal-header">
@@ -58,6 +58,14 @@
     <a href="https://cn.globalprotectionwall.com/admin?region=tw" data-wall-review data-w="admin">審核中心</a>
   </nav>
   <main class="portal-main">
+    <section class="wall-native" id="wallLaunchPanel" aria-labelledby="wallAppTitle">
+      <div class="wall-bar">
+        <h2 id="wallAppTitle" data-w="full">原版留言牆</h2>
+        <a href="https://global-protection.jerryzuhow77.chatgpt.site/" data-launch-wall target="_blank" rel="noopener noreferrer" data-w="open">在新分頁開啟原站</a>
+      </div>
+      
+      <div id="wallOriginal"></div>
+    </section>
     <section class="curated-wall-hero" aria-labelledby="curatedWallTitle">
       <div class="curated-wall-copy">
         <span class="curated-wall-kicker">CURATED GUARDIAN VOICES · 精選守護留言牆</span>
@@ -120,14 +128,7 @@
       <div class="portal-purpose-pair" aria-hidden="true"><span data-i18n="facts">官網・事實</span><i>×</i><span data-i18n="voices">留言牆・聲音</span></div>
       <small data-i18n="fallbackHint">若登入或投稿受瀏覽器限制，可使用右上方「獨立開啟」。</small>
     </section>
-    <section class="wall-native" id="wallLaunchPanel" aria-labelledby="wallAppTitle">
-      <div class="wall-bar">
-        <h2 id="wallAppTitle" data-w="full">原版留言牆</h2>
-        <a href="https://global-protection.jerryzuhow77.chatgpt.site/" data-launch-wall target="_blank" rel="noopener noreferrer" data-w="open">在新分頁開啟原站</a>
-      </div>
-      <p data-w="info">可在下方瀏覽原留言牆。若登入或投稿受瀏覽器限制，請在新分頁開啟原站。</p>
-      <iframe id="wallOriginal" title="原版留言牆" loading="lazy" referrerpolicy="strict-origin" src="https://global-protection.jerryzuhow77.chatgpt.site/?region=tw"></iframe>
-    </section>
+
   </main>
   <dialog id="wallReview" aria-labelledby="wallReviewLabel">
     <div class="wall-bar">
@@ -140,7 +141,8 @@
   <noscript><p class="portal-noscript">請啟用 JavaScript，或直接前往 <a href="https://global-protection.jerryzuhow77.chatgpt.site/">全球守護留言牆</a>。</p></noscript>
   <script src="../assets/vendor/gsap-3.13.0.min.js"></script>
   <script src="../assets/global-protection-wall-motion-20260908.js?v=20260908-1"></script>
-  <script src="../assets/global-protection-wall-portal.js?v=20261229-integrated-1"></script>
+  <script src="../assets/global-protection-wall-portal.js?v=1230c"></script>
+<script src="../assets/article-comments-20260828.js?v=wall1230c"></script>
 <script data-cpa-legal-notice-script src="/child-advocacy-site/assets/legal-notice.js?v=20260901-legal-1"></script>
   <script src="../assets/guardian-article-wall-20261229.js?v=integrated-1"></script>
 </body>

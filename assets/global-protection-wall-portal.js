@@ -69,7 +69,7 @@
   const reviewUrl=(withArticle=false)=>{
     const url=new URL('admin',mainlandWallBase);
     url.searchParams.set('region',region);
-    const key=document.getElementById('avSelect')?.value;
+    const key=document.getElementById('avSelect')?.value;if(!withArticle)url.searchParams.set('article','official-global-protection-wall');
     if(withArticle&&/^official-[a-z0-9_-]{1,255}$/.test(key||''))url.searchParams.set('article',key);
     return url
   };
@@ -79,12 +79,10 @@
     document.querySelectorAll('[data-w-label]').forEach(el=>el.setAttribute('aria-label',strings[el.dataset.wLabel]));
     document.querySelectorAll('[data-wall-review]').forEach(el=>el.href=reviewUrl(el.hasAttribute('data-context-article')).href);
     if(nativeWall){
-      const src=new URL(wallBase);
-      src.searchParams.set('region',region);
-      src.searchParams.set('lang',locale);
-      if(nativeWall.src!==src.href)nativeWall.src=src.href;
-      nativeWall.title=strings.full;
-      launchWall.href=src.href;
+      launchWall.href=wallUrl();
+      document.querySelectorAll('[data-w="full"]').forEach(el=>el.textContent=copy[locale].guest);
+      launchWall.textContent=copy[locale].openSeparate;
+      document.querySelectorAll('[data-i18n="fallbackHint"]').forEach(el=>el.hidden=true);
     }
   }
   function showReview(link){
@@ -109,13 +107,14 @@
   const wallUrl=()=>{
     // Taiwan and Hong Kong share the primary application, while the selected
     // region controls the wall content and submission context.
-    const regionalBase=wallBase;
+    const local=section==='guest-message'||section==='home';
+    const regionalBase=local?location.origin+location.pathname:wallBase;
     const path=section==='member-submit'?'submit/':section==='guidelines'?'guidelines/':'';
     const target=new URL(path,regionalBase);
     target.searchParams.set('region',region);
     if(locale!=='zh-Hant')target.searchParams.set('lang',locale);
     if(section==='bulletins')target.hash='bulletins';
-    if(section==='guest-message')target.hash='guest-message';
+    if(local){target.searchParams.set('section','guest-message');target.hash='wallLaunchPanel'}
     return target.toString();
   };
 
@@ -169,7 +168,7 @@
     const selected=rows.filter(row=>row&&messageBody(row)&&!row.hidden&&!row.deleted&&!row.deletedAt&&row.approved!==false&&row.isPublic!==false&&(!row.status||['approved','published','visible','public'].includes(row.status))).slice(0,12);
     if(!selected.length){
       curatedGrid.innerHTML='<div class="curated-message-empty"><span>尚無公開精選留言</span><p>留言通過審核並同意公開後，會由留言牆資料直接呈現在這裡。</p><button type="button" data-empty-wall-action>成為第一個留下觀點的人</button></div>';
-      curatedGrid.querySelector('[data-empty-wall-action]')?.addEventListener('click',()=>{section='guest-message';loadWall();window.location.assign(wallUrl());});
+      curatedGrid.querySelector('[data-empty-wall-action]')?.addEventListener('click',()=>{section='guest-message';loadWall();if(section==='guest-message')document.getElementById('wallLaunchPanel').scrollIntoView();else window.location.assign(wallUrl());});
       return;
     }
     curatedGrid.innerHTML=selected.map((row,index)=>'<article class="curated-message-card"><span>0'+(index+1)+'</span><blockquote>「'+messageBody(row).replace(/[<>&]/g,char=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[char]))+'」</blockquote><footer><strong>'+messageAuthor(row).replace(/[<>&]/g,char=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[char]))+'</strong><small>'+messageRegion(row).replace(/[<>&]/g,char=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[char]))+'</small></footer></article>').join('');
@@ -196,14 +195,12 @@
     if(section==='home'&&nativeWall){
       location.hash='wallLaunchPanel';
       document.getElementById('wallLaunchPanel').scrollIntoView({block:'start'});
-    }else window.location.assign(wallUrl());
+    }else if(section==='guest-message')document.getElementById('wallLaunchPanel').scrollIntoView();else window.location.assign(wallUrl());
   }));
   document.querySelectorAll('[data-wall-region]').forEach(button=>button.addEventListener('click',()=>{
-    region=button.dataset.wallRegion;
-    loadWall();
-    loadCurated();
+    region=button.dataset.wallRegion;syncParentUrl();location.reload();
   }));
-  language.addEventListener('change',()=>{locale=language.value;loadWall();loadCurated();});
+  language.addEventListener('change',()=>{locale=language.value;syncParentUrl();location.reload();});
   window.addEventListener('popstate',()=>{
     const params=new URLSearchParams(location.search);
     locale=supported.includes(params.get('lang'))?params.get('lang'):'zh-Hant';
