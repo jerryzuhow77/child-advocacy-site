@@ -29,15 +29,36 @@ case "${1:-}" in
   *) fail 'invalid mode' ;;
 esac
 
+# Validate the complete profile before touching disk or connecting. Report only
+# configuration names. Never substitute the retired VM address or learn a pin online.
 host=${HK_HOST:-}
 user=${HK_USER:-}
 port=${HK_PORT:-}
-# No IP, user or port fallback. This profile accepts a DNS name or IPv4.
-[[ $host =~ ^[a-z0-9][a-z0-9.-]*$ && $host != *..* && $host != *. ]] || fail 'host missing or invalid'
-[[ $user =~ ^[a-z_][a-z0-9_-]*$ ]] || fail 'user missing or invalid'
-[[ $port =~ ^[1-9][0-9]{0,4}$ ]] && (( port <= 65535 )) || fail 'port missing or invalid'
 key=${HK_KEY_A:-${HK_KEY_B:-${HK_KEY_C:-}}}
-[[ -n $key ]] || fail 'client identity missing'
+missing=()
+[[ -n $host ]] || missing+=(TENCENT_SSH_HOST)
+[[ -n $user ]] || missing+=(TENCENT_SSH_USER)
+[[ -n $port ]] || missing+=(TENCENT_SSH_PORT)
+[[ -n $key ]] || missing+=('TENCENT_SSH_PRIVATE_KEY (or configured client identity)')
+[[ -n ${HK_KNOWN_HOSTS:-} ]] || missing+=(TENCENT_SSH_KNOWN_HOSTS)
+if (( ${#missing[@]} )); then
+  printf -v fields '%s, ' "${missing[@]}"
+  fail "required configuration not supplied to $mode: ${fields%, }. Check repository Actions secrets and their scope. No connection attempted."
+fi
+# Normalize CRLF and edge whitespace in copied single-line settings. Keep
+# interior whitespace invalid and require exact host-key/port agreement.
+trim_setting() {
+  local value=$1
+  value="${value#"${value%%[![:space:]]*}"}"
+  printf '%s' "${value%"${value##*[![:space:]]}"}"
+}
+host=$(trim_setting "$host")
+host=${host,,}
+user=$(trim_setting "$user")
+port=$(trim_setting "$port")
+[[ $host =~ ^[a-z0-9][a-z0-9.-]*$ && $host != *..* && $host != *. ]] || fail 'invalid TENCENT_SSH_HOST: use only the confirmed IPv4 address or DNS name without scheme, user, path or port'
+[[ $user =~ ^[a-z_][a-z0-9_-]*$ ]] || fail 'invalid TENCENT_SSH_USER'
+[[ $port =~ ^[1-9][0-9]{0,4}$ ]] && (( port <= 65535 )) || fail 'invalid TENCENT_SSH_PORT: expected 1-65535'
 mkdir -m 700 "$dir" || fail 'cannot create isolated directory'
 printf '%s\n' "$key" > "$dir/key"
 unset key HK_KEY_A HK_KEY_B HK_KEY_C
@@ -48,9 +69,10 @@ endpoint=$host
 if [[ $port != 22 ]]; then endpoint="[$host]:$port"; fi
 pin=${HK_KNOWN_HOSTS:-}
 pin=${pin%$'\n'}
+pin=${pin%$'\r'}
 [[ $pin != *$'\n'* && $pin != *$'\r'* ]] || fail 'expected one host key record'
 read -r name type pub rest <<< "$pin"
-[[ $name == "$endpoint" && $type =~ ^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)|ssh-rsa)$ &&
+[[ ${name,,} == "$endpoint" && $type =~ ^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)|ssh-rsa)$ &&
    $pub =~ ^[A-Za-z0-9+/]+=*$ && -z $rest ]] || fail 'missing pin or host/port/key format mismatch'
 printf '%s\n' "$pin" > "$dir/known_hosts"
 ssh-keygen -l -f "$dir/known_hosts" >/dev/null 2>&1 || fail 'invalid host public key'
