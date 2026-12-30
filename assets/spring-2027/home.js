@@ -46,6 +46,10 @@
  const motion = matchMedia('(prefers-reduced-motion: reduce)');
  const stage = gs.timeline({paused:true,defaults:{ease:'sine.inOut'}});
  const repeat = {yoyo:true,repeat:-1};
+ const sun = document.createElement('span');
+ sun.className='folio-dawn';
+ hero.querySelector('.ny-pan').append(sun);
+ stage.fromTo(sun,{opacity:.3,scale:.92},{opacity:.87,scale:1.1,duration:5.6,...repeat},0);
  const oscillate=(target,start,end,duration,origin)=>{
    stage.fromTo(target,{rotation:start,svgOrigin:origin},{rotation:end,duration,...repeat},0);
  };
@@ -63,8 +67,10 @@
   .to('#ny-head',{rotation:0,svgOrigin:'1664 527',duration:1.45},1.77);
  stage.add(lamb,1.8);
  const intro=gs.timeline({paused:true});
- intro.fromTo('.ny-glyph',{clipPath:'polygon(0 0,0 0,0 0,0 0)',y:5},{clipPath:'polygon(0 0,110% 0,110% 110%,0 110%)',y:0,ease:'power2.out',duration:.78,stagger:.2,clearProps:'clipPath,transform'})
- .fromTo('#home-title i',{opacity:0,scale:1.8,rotation:-13},{opacity:1,scale:1,rotation:5,ease:'back.out(2)',duration:.44},1.33);
+ intro.fromTo('.ny-pan',{clipPath:'ellipse(53% 99% at 81% 45%)',opacity:.78},{opacity:1,clipPath:'ellipse(111% 137% at 81% 45%)',clearProps:'clipPath,opacity',duration:1.6,ease:'power2.out'},0)
+ .fromTo('.ny-glyph',{clipPath:'polygon(0 0,0 0,0 0,0 0)',y:5},{clipPath:'polygon(0 0,110% 0,110% 110%,0 110%)',y:0,ease:'power2.out',duration:.56,stagger:{amount:.83},clearProps:'clipPath,transform'},.06)
+ .fromTo('#home-title i',{opacity:0,scale:1.8,rotation:-13},{opacity:1,scale:1,rotation:5,ease:'back.out(2)',duration:.42},1.24)
+ .fromTo('#ny-calendar .ny-row',{opacity:.7,y:6},{opacity:1,y:0,clearProps:'opacity,transform',duration:.44,stagger:.08},.48);
  let paused=true, inView=true, started=false, reading=false;
  const reveals=new Set();
  function update(){

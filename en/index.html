@@ -161,7 +161,7 @@ h1,h2,h3,.brand strong{font-family:"Noto Serif TC","Noto Serif SC","Songti TC","
 <script defer src="/child-advocacy-site/assets/caixuan-20261229/player.js"></script>
 <script defer src="/child-advocacy-site/assets/vendor/gsap-3.13.0.min.js"></script>
 <link rel="stylesheet" href="/child-advocacy-site/assets/spring-2027/home.css?v=2">
-<script defer src="/child-advocacy-site/assets/spring-2027/home.js?v=4-journal"></script>
+<script defer src="/child-advocacy-site/assets/spring-2027/home.js?v=5-folio"></script>
 <script defer data-ny-petals src="/child-advocacy-site/assets/spring-2027/petals.js"></script>
 <style id="tom-bear-two-links">
 .history-grid .history-card[data-tom-bear-choices]{display:flex;flex-direction:column;min-width:0;overflow:hidden}
@@ -175,6 +175,8 @@ h1,h2,h3,.brand strong{font-family:"Noto Serif TC","Noto Serif SC","Songti TC","
 </style>
 <link rel="stylesheet" href="/child-advocacy-site/assets/spring-2027/journal.css?v=2">
 <link rel="stylesheet" href="/child-advocacy-site/assets/spring-2027/reading.css?v=1">
+<link rel="stylesheet" href="/child-advocacy-site/assets/spring-2027/folio.css?v=1">
+<script defer src="/child-advocacy-site/assets/spring-2027/folio.js?v=1"></script>
 <script defer src="/child-advocacy-site/assets/spring-2027/journal.js?v=1"></script>
 <link rel="alternate" hreflang="en" href="https://jerryzuhow77.github.io/child-advocacy-site/en/">
 <link rel="alternate" hreflang="ja" href="https://jerryzuhow77.github.io/child-advocacy-site/ja/">
@@ -204,9 +206,8 @@ h1,h2,h3,.brand strong{font-family:"Noto Serif TC","Noto Serif SC","Songti TC","
 <use href="#ny-pieces" clip-path="url(#ny-sheep)"/>
 <g id="ny-head"><use href="#ny-pieces" clip-path="url(#ny-nod)"/><g id="ny-flap"><use href="#ny-pieces" clip-path="url(#ny-ear)"/></g></g>
 </svg></div>
-<div class="ny-copy"><div class="ny-year"><span>2027</span><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(288 12 12)"/><circle cx="12" cy="12" r="2.5" fill="#efc36a"/></g></svg>Year of the Sheep</div>
-<h1 id="home-title"><span class="ny-glyph">Happy</span> <span class="ny-glyph">Lunar</span> <span class="ny-glyph">New Year</span><i aria-hidden="true">平安</i></h1>
-<p>May every child grow up safe and loved.</p>
+<div class="ny-copy"><div class="ny-year"><span>2027</span><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(0 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6" rx="4.35" ry="5.2" transform="rotate(288 12 12)"/><circle cx="12" cy="12" r="2.5" fill="#efc36a"/></g></svg>Happy Lunar New Year</div>
+<h1 id="home-title"><span class="wish-line"><span class="ny-glyph">May</span> <span class="ny-glyph">every</span> <span class="ny-glyph">child</span></span> <span class="wish-line"><span class="ny-glyph">grow</span> <span class="ny-glyph">up</span> <span class="ny-glyph">safe</span> <span class="ny-glyph">and</span> <span class="ny-glyph">loved.</span></span><i aria-hidden="true">平安</i></h1>
 <div class="ny-actions"><a href="#ny-calendar"><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h.3M8 17h1m3 0h1"/></svg>Hearings</a><a data-ny-wall href="https://global-protection.jerryzuhow77.chatgpt.site/?region=tw&amp;lang=en#guest-message"><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.3 5.8a5 5 0 0 0-7.2 0L12 7l-1.1-1.2a5.05 5.05 0 0 0-7.2 7.1L12 21l8.3-8.1a5 5 0 0 0 0-7.1Z"/></svg>Send wishes</a></div></div>
 <button type="button" hidden id="ny-motion" aria-label="Pause motion"><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 4 19 12 6.5 20Z" fill="currentColor"/></svg></button>
 </section>
@@ -226,9 +227,13 @@ h1,h2,h3,.brand strong{font-family:"Noto Serif TC","Noto Serif SC","Songti TC","
 <p class="ny-note">Taiwan time, 2027. Jan 8 announced. Confirm other dates with the court.</p>
 <p hidden class="ny-empty">No further dates listed. See the hearing records.</p>
 </div></div>
-<div id="ny-memory"><h2>Remembering Kai Kai</h2><a href="/child-advocacy-site/en/cases/kaikai/" class="ny-more">Case archive<svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div>
+<div id="ny-memory"><h2>In remembrance</h2><a href="/child-advocacy-site/en/cases/kaikai/" class="ny-more">Case archive<svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div>
 <section id="mother-feature" data-daily-brief="kaikai-mother-20261215" data-daily-date="2026-12-15"><a href="/child-advocacy-site/news/kaikai-mother-20261215/en/"><img width="1536" height="1024" src="/child-advocacy-site/assets/images/kaikai-mother-20261215.webp?v=a955e8b" alt=""><div><div class="mf-date"><small>Special feature</small> <time datetime="2026-12-15">2026.12.15</time></div><h2>How can we bear what we cannot change?</h2><b>“It’s not that Mommy doesn’t want you. Mommy will come see you.”</b><p>From Kai-Kai’s little blanket to the questions his mother hopes to ask in court.</p><strong>Read her story</strong></div></a></section>
-<section id="eve-letter"><a href="/child-advocacy-site/news/kaikai-letter-20261224/en/"><picture><img src="/child-advocacy-site/assets/spring-2027/letter.webp" alt="" width="820" height="328"></picture><div ><div class="mf-date"><small>Christmas Eve</small> 2026.12.24</div><h2>A Letter to Kai-Kai</h2><p><span>Three years have passed.</span> <span>I wonder how you’re doing now.</span></p><strong>Open the letter</strong></div></a></section>
+<section id="eve-letter" aria-labelledby="folio-letter-title">
+<div class="quiet-art" aria-hidden="true"><img loading="lazy" decoding="async" src="/child-advocacy-site/assets/spring-2027/winter-window.webp" alt="" width="2172" height="724"><span class="window-light"></span><span class="quiet-stars"></span></div>
+<div class="quiet-copy"><h2 id="folio-letter-title">Remembering Kai Kai</h2><p>A Letter to Kai-Kai</p>
+<div class="quiet-actions"><a href="/child-advocacy-site/news/kaikai-letter-20261224/en/">Open the letter <span aria-hidden="true">→</span></a><a href="#kaikai-film"><svg class="ny-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18l14-9Z"/></svg>Memorial film</a></div></div>
+</section>
 <section id="kaikai-film" aria-labelledby="kf-title">
 <div class="kf-stage">
 <video controls playsinline preload="none" width="960" height="540" poster="/child-advocacy-site/news/kaikai-memorial-film-20261224/cover.webp" data-memorial aria-labelledby="kf-title"></video>
