@@ -46,3 +46,15 @@
 @media(min-width:1100px) {
   #spring27 #main-content #kaikai-chapters .chapter-prologue .collection-copy {justify-content:flex-start!important}
 }
+
+/* Five individually illustrated reading entries, without atlas cropping. */
+#spring27 #main-content #kaikai-chapters .chapter-card{min-width:0;overflow:hidden}
+#spring27 #main-content #kaikai-chapters .chapter-card .ink-vignette{position:relative;overflow:hidden;aspect-ratio:4/3;background:#e7dfcd}
+#spring27 #main-content #kaikai-chapters .chapter-card .ink-vignette>.ink-standalone{position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important}
+#spring27 #main-content #kaikai-chapters .chapter-card .collection-copy{gap:.5rem;min-width:0;padding:14px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important}
+#spring27 #main-content #kaikai-chapters .chapter-card h3{font-size:clamp(1rem,1.22vw,1.22rem)!important;line-height:1.45!important;overflow-wrap:anywhere;margin:0!important}
+#kaikai-chapters .chapter-note{font-size:.88rem;line-height:1.55;color:#544a3d;overflow-wrap:anywhere}
+#kaikai-chapters .card-action{margin-top:auto;min-height:30px;display:flex;align-items:center}
+#kaikai-chapters .chapter-prologue .ink-vignette>.ink-standalone{object-position:center 65%!important}
+@media(max-width:379px){#spring27 #main-content #case-reading #kaikai-chapters .chapter-card .ink-vignette{aspect-ratio:auto!important}}
+@media(prefers-reduced-motion:reduce){#kaikai-chapters .chapter-card,#kaikai-chapters .chapter-card *{transition:none!important;animation:none!important}}

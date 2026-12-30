@@ -186,9 +186,10 @@
   const prologuePageLayers = prologueOverlay
     ? [...document.body.children].filter((element) => element !== prologueOverlay && element.tagName !== 'NOSCRIPT')
     : [];
-  let prologueClosed = false;
+  let prologueClosed = true;
   let prologueFailsafeTimer = 0;
   let prologueHideTimer = 0;
+  let prologueTrigger = null;
 
   const setProloguePageState = (active) => {
     document.body.classList.toggle('prologue-active', active);
@@ -206,7 +207,7 @@
   };
 
   const showProloguePlayPrompt = ({ audioBlocked = false } = {}) => {
-    if (!prologueOverlay || !prologuePlay) return;
+    if (!prologueOverlay || !prologuePlay || prologueClosed) return;
     if (audioBlocked) prologueAudioBlocked = true;
     prologueOverlay.classList.add('is-blocked');
     prologueOverlay.classList.toggle('is-audio-blocked', prologueAudioBlocked);
@@ -249,6 +250,7 @@
     window.clearTimeout(prologueFailsafeTimer);
     window.clearTimeout(prologueHideTimer);
     prologueVideo?.pause();
+    prologueAudio?.pause();
     prologueOverlay.classList.remove('is-blocked');
     if (prologuePlay) prologuePlay.hidden = true;
     prologueOverlay.classList.add('is-closing');
@@ -257,7 +259,8 @@
       prologueOverlay.hidden = true;
       prologueOverlay.setAttribute('aria-hidden', 'true');
       prologueOverlay.classList.remove('is-closing');
-      if (focusMain) {
+      if (prologueTrigger?.isConnected) prologueTrigger.focus({ preventScroll: true });
+      else if (focusMain) {
         const main = document.querySelector('#main');
         main?.setAttribute('tabindex', '-1');
         main?.focus({ preventScroll: true });
@@ -276,15 +279,14 @@
     prologueOverlay.hidden = false;
     prologueOverlay.removeAttribute('aria-hidden');
     prologueOverlay.classList.remove('is-closing', 'is-blocked', 'is-audio-blocked');
-    if (prologuePlay) prologuePlay.hidden = true;
+    if (prologuePlay) prologuePlay.hidden = false;
     prologueAudioBlocked = false;
     setProloguePageState(true);
     prologueSkip?.focus({preventScroll:true});
     prologueVideo.muted = true;
-    prologueVideo.currentTime = 0;
+    try { prologueVideo.currentTime = 0; } catch (_) {}
     if (prologueProgress) prologueProgress.style.transform = 'scaleX(0)';
 
-    void startPrologueAudio({ restart: true });
     const playAttempt = prologueVideo.play();
     playAttempt?.catch(() => showProloguePlayPrompt());
     prologueFailsafeTimer = window.setTimeout(() => {
@@ -305,6 +307,7 @@
       ?.then(() => true)
       .catch(() => false) || Promise.resolve(false);
     Promise.all([videoAttempt, startPrologueAudio({ restart: true })]).then(([videoStarted, audioStarted]) => {
+      if (prologueClosed) { prologueAudio?.pause(); return; }
       if (videoStarted && audioStarted) {
         prologueOverlay?.classList.remove('is-blocked', 'is-audio-blocked');
         if (prologuePlay) prologuePlay.hidden = true;
@@ -328,6 +331,7 @@
   prologueReplayLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
       event.preventDefault();
+      prologueTrigger = link;
       playPrologue();
     });
   });
@@ -340,9 +344,9 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !prologueOverlay || prologueOverlay.hidden || prologueClosed) return;
     prologueVideo?.play().catch(() => showProloguePlayPrompt());
-    void startPrologueAudio({ restart: false });
+
   });
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || (location.hash && location.hash !== "#prologue-film")) { closePrologue(); } else { requestAnimationFrame(playPrologue); }
+  // The opening is opt-in, including for reduced-motion readers.
 
   const totalLabel = locale === 'zh-Hans' ? "件の人生の節目" : "件の人生の節目";
   const resultLabel = locale === 'zh-Hans' ? "件の一致する節目" : "件の一致する節目";

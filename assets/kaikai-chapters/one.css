@@ -282,3 +282,23 @@ a:focus-visible,summary:focus-visible,select:focus-visible,button:focus-visible{
 
 /* Keep the seasonal control in the reading flow on narrow screens. */
 @media screen and (max-width:1100px){body #ny-petal-toggle{position:static!important;margin:16px auto calc(20px + env(safe-area-inset-bottom))!important;width:44px!important;height:44px!important}}
+
+/* Paper stage, distinct speaker treatment and optional accessible reading controls. */
+#kk-head h1{font-size:clamp(34px,5vw,70px)}
+#kk-screen{border:1px solid #b9945d}
+#kk-caption{min-height:166px;padding:16px clamp(14px,2vw,25px);background:linear-gradient(115deg,#33272d,#162e2a 70%)}
+#kk-caption[data-speaker=male]{background:linear-gradient(115deg,#163b3c,#142b2e)}
+#kk-caption[data-speaker=both]{background:#3a3022;border-color:#dfb66e}
+#kk-caption[data-speaker=both] strong{color:#ffdc9d}
+#kk-line{font-size:clamp(20px,1.75vw,24px);line-height:1.75;overflow-wrap:anywhere}
+.kk-preferences{display:flex;flex-wrap:wrap;gap:7px;padding:5px 14px 12px}
+.kk-preferences button{min-height:44px;border:1px solid #879d95;color:#f7efde;background:#25423d;border-radius:7px;padding:7px 10px;font-size:14px;font-weight:650;flex:1 1 100px}
+.kk-preferences button[aria-pressed=true]{background:#ffdfad;color:#213531;border-color:#ffdfad}
+.kk-reading-large #kk-line{font-size:clamp(23px,2.35vw,29px);line-height:1.78}
+.kk-reading-large .kk-text{font-size:21px}
+.kk-text .kk-quote{padding:16px 20px;background:#f9f0e4;border:1px solid #d4b7a4;border-inline-start:4px solid #914958;max-width:92%;color:#3b2d2f}
+.kk-text .kk-response{background:#eaf3ed;border-color:#b4ccc1;border-inline-start:1px solid #b4ccc1;border-inline-end:4px solid #34625b;margin-inline-start:auto;color:#263e36}
+.kk-text .kk-quote strong{font-size:1em}
+.kk-reading-still *, .kk-reading-still *::before,.kk-reading-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:620px){.kk-lead,.kk-text,.kk-index{width:calc(100% - 24px)}#kk-caption{min-height:154px}#kk-line{font-size:19px}#kk-caption:lang(en){min-height:170px}.kk-tools{display:grid;grid-template-columns:minmax(0,1fr) auto}.kk-tools .kk-buttons{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.kk-buttons button{justify-content:center;min-width:0;padding:8px 4px;overflow-wrap:anywhere}.kk-tools a{text-align:end}.kk-preferences{padding:6px 10px 10px;gap:5px}.kk-preferences button{font-size:13px;flex:1 1 28%;padding:6px 3px;overflow-wrap:anywhere}.kk-reading-large .kk-text{font-size:20px}.kk-text .kk-quote{max-width:100%;padding:14px}.kk-reading-large #kk-line{font-size:23px}.kk-scene{height:clamp(148px,43vw,228px)}}
+@media(prefers-reduced-motion:reduce){#kk-screen *, .kk-text *{animation:none!important;transition:none!important}}

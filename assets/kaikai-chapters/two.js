@@ -32,8 +32,18 @@ function phrases(text,english) {
   if(left)out.push(left);
   return out;
 }
+ const prefsKey='kaikai-view-preferences-v1';
+ let prefs={slow:false,large:false,still:false};try{Object.assign(prefs,JSON.parse(localStorage.getItem(prefsKey)||'{}'))}catch{}
+ const viewLabels=({'zh-Hant':['慢速閱讀','放大字幕','靜態模式','閱讀設定'],'zh-Hans':['慢速阅读','放大字幕','静态模式','阅读设置'],en:['Slower pace','Larger text','Still mode','Reading settings'],ja:['ゆっくり読む','字幕を拡大','静止モード','読書設定']})[lang]||['Slower pace','Larger text','Still mode','Reading settings'];
+ const settings=document.createElement('div');settings.className='kk-preferences';settings.setAttribute('role','group');settings.setAttribute('aria-label',viewLabels[3]);
+ const prefButtons={};const isStill=()=>mm.matches||prefs.still;
+ for(const [i,name] of ['slow','large','still'].entries()){const button=document.createElement('button');button.type='button';button.textContent=viewLabels[i];settings.append(button);prefButtons[name]=button;
+ button.addEventListener('click',()=>{prefs[name]=!prefs[name];try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{};syncPrefs();if(name==='still'){const n=index;setup();if(n>=0)step(n-index)}else if(name==='slow')timeline?.timeScale(prefs.slow ? .65 : 1)})}
+ function syncPrefs(){document.body.classList.toggle('kk-reading-large',!!prefs.large);document.body.classList.toggle('kk-reading-still',!!isStill());
+ for(const name of ['slow','large','still'])prefButtons[name].setAttribute('aria-pressed',String(name==='still'?isStill():!!prefs[name]));
+ prefButtons.still.disabled=mm.matches}
  let mutedByReader=false;
- const controls=q('.puppet-controls'), sound=document.createElement('button');
+ const controls=q('.puppet-controls'), sound=document.createElement('button');controls.after(settings);syncPrefs();
  if(audio){
    const sync=()=>{sound.textContent='♫ '+({'zh-Hant':'配樂','zh-Hans':'配乐',en:'Music',ja:'音楽'}[lang]||'Music')+(audio.paused?' −':' ＋');sound.setAttribute('aria-pressed',String(!audio.paused))};
    sound.type='button';sound.className='kk-sound';sync();audio.addEventListener('play',sync);audio.addEventListener('pause',sync);
@@ -44,7 +54,7 @@ function phrases(text,english) {
   const role=li.dataset.speaker||'';
   return phrases(li.querySelector('p').textContent,en).map(text=>({
     text,row,role:role.includes('同')?'both':role==='女'?'female':'male',
-    name:li.querySelector('b').textContent.trim(),duration:Math.max(4,Math.min(7,en?text.split(/\s+/).length*.39+1:text.length*.20+1))
+    name:li.querySelector('b').textContent.trim(),duration:Math.max(5,Math.min(10,en?text.split(/\s+/).length*.47+1.7:text.length*.25+1.8))
   }));
  });
  if(!parts.length)return;
@@ -66,7 +76,7 @@ function phrases(text,english) {
  }
  function setup(){
    stop();timeline?.kill();timeline=null;index=-1;ended=false;
-   const still=mm.matches||!gs;
+   const still=isStill()||!gs;syncPrefs();
    theatre.dataset.animated=String(!still);
    for(const k of ['play','pause','replay'])$(k).hidden=still;
    if(still){
@@ -111,7 +121,7 @@ function phrases(text,english) {
    });
    timeline.to([a,b],{yPercent:2.6,duration:.7},end)
     .to([left,right],{xPercent:0,duration:1.6,ease:'power3.inOut'},end+.38);
-   state(false);
+   timeline.timeScale(prefs.slow ? .65 : 1);state(false);
  }
  function start(reset){
    if(!timeline)return;
@@ -120,12 +130,7 @@ function phrases(text,english) {
     label.textContent=words[0];copy.textContent=document.getElementById('puppetTheatreTitle').textContent.split('｜')[0];
     count.textContent='0 / '+parts.length;timeline.restart();
    }else timeline.play();
-   if(!mutedByReader&&audio?.paused)startAudio(reset||audio?.ended);state(true);
-   const bounds=theatre.getBoundingClientRect();
-   if(bounds.top<72||bounds.bottom>innerHeight-8){
-      const top=innerHeight-bounds.height>80?72+(innerHeight-bounds.height-80)/2:innerHeight-bounds.height-8;
-      window.scrollBy({top:bounds.top-top,behavior:'instant'});
-   }
+   state(true);
  }
  function step(dir){
   stop();const n=Math.max(0,Math.min(parts.length-1,index+dir));theatre.dataset.curtain='open';
@@ -135,7 +140,7 @@ function phrases(text,english) {
  $('play').onclick=()=>start(false);$('replay').onclick=()=>start(true);$('pause').onclick=stop;
  $('skip').addEventListener('click',()=>{stop();if(notes)notes.open=true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
- window.addEventListener('pagehide',stop);mm.addEventListener('change',setup);setup();
+ window.addEventListener('pagehide',stop);mm.addEventListener('change',()=>{const n=index;setup();if(n>=0)step(n+1)});setup();
  if('IntersectionObserver' in window)new IntersectionObserver(es=>{if(!es[0].isIntersecting&&timeline?.isActive())stop()}).observe(theatre);
 };
 (()=>{
@@ -145,7 +150,7 @@ function phrases(text,english) {
  if(!window.gsap||reduce.matches||!('IntersectionObserver' in window))return;
  const obs=new IntersectionObserver((es,o)=>es.forEach(e=>{
   if(!e.isIntersecting)return;o.unobserve(e.target);
-  if(!reduce.matches)window.gsap.fromTo(e.target.querySelectorAll('.speech'),{y:9,opacity:.68},{y:0,opacity:1,stagger:.13,duration:.5,ease:'power2.out'});
+  if(!reduce.matches&&!document.body.classList.contains('kk-reading-still'))window.gsap.fromTo(e.target.querySelectorAll('.speech'),{y:9,opacity:.68},{y:0,opacity:1,stagger:.13,duration:.5,ease:'power2.out'});
  }),{threshold:.06});
  document.querySelectorAll('.dialogue-case').forEach(e=>{if(e.querySelector('.speech'))obs.observe(e)});
 })();
