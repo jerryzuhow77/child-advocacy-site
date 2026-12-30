@@ -1,0 +1,48 @@
+/* The prologue and four numbered chapters share a single reading order. */
+#kaikai-chapters {scroll-margin-top: 7rem}
+#spring27 #main-content #case-reading #kaikai-chapters .chapter-grid {
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+#kaikai-chapters .chapter-grid::before,
+#kaikai-chapters .chapter-card::before {display:none}
+#kaikai-chapters .chapter-card:focus-visible {outline:3px solid #96502e;outline-offset:3px}
+#kaikai-chapters .chapter-card .collection-copy {flex:1}
+#kaikai-chapters .chapter-card h3 {text-wrap:balance}
+#kaikai-chapters .chapter-prologue .ink-vignette>img {
+  inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;
+  object-position:50% 71%;transform:none;
+}
+#spring27 #main-content #kaikai-chapters .chapter-prologue .collection-copy {
+  background:#fbf1dc!important;
+}
+#spring27 #main-content #kaikai-chapters .chapter-prologue h3 {color:#823d27!important}
+#kaikai-chapters .chapter-note {font:500 .875rem/1.55 system-ui,sans-serif;color:#685340}
+@media(max-width:1099px) {
+  #spring27 #main-content #case-reading #kaikai-chapters .chapter-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #spring27 #main-content #case-reading #kaikai-chapters .chapter-prologue {
+    display:grid!important;grid-column:1/-1!important;
+    grid-template-columns: minmax(100px,31%) minmax(0,1fr)!important;
+    align-items:stretch!important;
+  }
+  #spring27 #main-content #kaikai-chapters .chapter-prologue .ink-vignette {
+    height:100%!important;min-height:100px;aspect-ratio:auto!important;
+  }
+  #kaikai-chapters .chapter-prologue .collection-copy {border-top:0;border-left:3px solid #caa466}
+}
+@media(max-width:379px) {
+  #spring27 #main-content #case-reading #kaikai-chapters .chapter-grid {grid-template-columns:minmax(0,1fr)!important}
+  #spring27 #main-content #case-reading #kaikai-chapters .chapter-card {
+    display:grid!important;grid-template-columns:30% minmax(0,1fr)!important;align-items:stretch!important;
+  }
+  #spring27 #main-content #case-reading #kaikai-chapters .chapter-card .ink-vignette {height:100%!important;aspect-ratio:auto!important;min-height:76px}
+}
+@media(min-width:380px) {
+  #spring27 #main-content #kaikai-chapters .chapter-card:not(.chapter-prologue) .collection-copy {
+    justify-content:flex-start!important;
+  }
+}
+@media(min-width:1100px) {
+  #spring27 #main-content #kaikai-chapters .chapter-prologue .collection-copy {justify-content:flex-start!important}
+}
