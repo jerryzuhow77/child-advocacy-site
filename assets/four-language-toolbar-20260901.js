@@ -145,6 +145,11 @@
   function validCount(n){return /^\d+$/.test(String(n)) && Number.isSafeInteger(Number(n))}
   // Suppress only the published QA fixture while central moderation is pending.
   function publicMetrics(key, data) {
+    if (key === "official-news-september-26-visit-20261230" && Array.isArray(data.comments)) {
+      const comments = data.comments.filter(c => c.id !== "38db52e5-ea20-4bc0-800f-9460cff8cbcb");
+      const removed = data.comments.length - comments.length;
+      return { ...data, comments, commentCount: Math.max(comments.length, (Number(data.commentCount) || 0) - removed) };
+    }
     if (key !== "official-news-kaikai-mother-20261215" || !Array.isArray(data.comments)) return data;
     const comments = data.comments.filter(c => !(c.nickname === "官網功能測試" && c.content === "功能測試，請勿公開"));
     const removed = data.comments.length - comments.length;
