@@ -1,0 +1,24 @@
+/* Media inquiries stay separate from the public, moderated message form. */
+#spring27 #main-content #ny-focus #press-line{
+ grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;
+ padding:16px clamp(14px,2vw,28px);border:1px solid #d4dfce;border-left:4px solid #1a6650;
+ border-radius:8px;background:linear-gradient(108deg,#f0f5e9,#fffdf6);box-sizing:border-box;min-width:0;
+}
+#press-line .press-main{flex:1 1 360px;min-width:0}
+#spring27 #main-content #press-line #press-title{font:700 20px/1.4 var(--ny-type,serif);color:#16473e;letter-spacing:.02em;margin:0 0 4px}
+#spring27 #main-content #press-line p{font:500 15px/1.62 system-ui,sans-serif;margin:0;color:#38574d;overflow-wrap:anywhere}
+#press-line .press-actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;min-width:0;position:relative}
+#spring27 #main-content #press-line strong{color:#134f43;font:650 17px/1.35 system-ui,sans-serif;user-select:all;letter-spacing:.005em;overflow-wrap:anywhere}
+#spring27 #main-content #press-line :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 15px;
+ font:650 15px/1.45 system-ui,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer;border-radius:7px;
+ border:1px solid #1f654f;color:#fff!important;background:#116249;box-sizing:border-box;margin:0}
+#spring27 #main-content #press-line button{color:#245441!important;background:transparent}
+#spring27 #main-content #press-line button[hidden]{display:none!important}
+#spring27 #main-content #press-line :is(button,a):is(:hover,:focus-visible){outline:2px solid #b28c49;outline-offset:2px}
+#press-line .press-feedback:not(:empty){position:absolute;z-index:6;bottom:100%;right:0;background:#153f39;color:#fffdf1;font:500 14px/1.5 system-ui;padding:6px 10px;border-radius:6px}
+#spring27 #ny-close .press-footer{color:#165447!important;text-decoration:underline;text-underline-offset:4px;font:600 15px/1.5 system-ui}
+@media(max-width:600px){
+ #press-line .press-actions{width:100%}
+ #press-line .press-actions strong{flex-basis:100%}
+ #press-line .press-actions :is(a,button){flex:1 1 auto;padding-inline:7px!important}
+}
