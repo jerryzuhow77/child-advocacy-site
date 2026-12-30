@@ -27,12 +27,28 @@ export default {
     for (const [name,value] of Object.entries({nickname,publicNickname:nickname,contactEmail:'',
       title,content,language,theme:'listen',customTheme:'',color:'moon',regionConsent:'false',
       photoSafetyConfirmed:'false',photoMetadata:'[]'})) form.set(name,value);
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),18000);
+    const fail=(status,reason)=>reply(status,{ok:false,reason});
     try {
-      const upstream=await fetch(target,{method:'POST',body:form,redirect:'error',signal:AbortSignal.timeout(16000)});
-      if(!upstream.ok) return reply([400,413,422,429].includes(upstream.status)?upstream.status:502);
-      const {accessCode}=await upstream.json();
-      if(typeof accessCode!=='string'||!accessCode.trim()) return reply(502);
-      return reply(200,{ok:true,accessCode});
-    } catch {return reply(502)}
+      // The browser's Origin is validated at the edge above. The backend is a
+      // public guest client, with no browser session, cookies or user identity.
+      const response=await fetch(target,{
+        method:'POST',headers:{Accept:'application/json'},
+        body:form,redirect:'manual',signal:controller.signal
+      });
+      if(!response.ok) {
+        const code=response.status;
+        return fail([400,413,422,429].includes(code)?code:502,'wall-'+code);
+      }
+      const result=await response.json().catch(()=>null);
+      if(!result) return fail(502,'unexpected-response');
+      if(typeof result.accessCode!=='string'||!result.accessCode.trim())return fail(502,'receipt-missing');
+      return reply(200,{ok:true,accessCode:result.accessCode});
+    } catch {
+      return fail(502,controller.signal.aborted?'time-limit':'delivery-unconfirmed');
+    } finally {
+      clearTimeout(timer);
+    }
   }
 };
