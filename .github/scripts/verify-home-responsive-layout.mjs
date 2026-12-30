@@ -231,7 +231,9 @@ try{
       title.scrollHeight<=title.clientHeight+2 && box.width>0 && box.height>0 && box.left>=-1 && box.right<=innerWidth+1) };
   }));
   const prologuePath='/child-advocacy-site/'+(['en','ja'].includes(locale)?locale+'/':'')+'cases/kaikai/features/chair-bound-child/'+(locale.startsWith('zh-')?'?lang='+locale:'');
-  const chapterPaths=['/Justice-For-Kaikai/','/kaikai-final-chapter/','/child-abuse-recognition-blind-spots/','/kaikai-grandmother-rescue-barriers/'];
+  const chapterPaths=['/cases/kaikai/chapter-one/','/kaikai-final-chapter/','/child-abuse-recognition-blind-spots/','/kaikai-grandmother-rescue-barriers/'];
+  const storyPrefix=locale==='zh-Hant'?'':locale+'/';
+  assert(chapterCards[1]?.href==='https://'+host+'/child-advocacy-site/'+storyPrefix+'cases/kaikai/chapter-one/',region+' '+locale+': first chapter language route');
   assert(chapterCards.length===5 && chapterCards[0].href==='https://'+host+prologuePath &&
     chapterCards.every((card,i)=>card.shown && card.prologue===(i===0) && (i===0 || new URL(card.href).pathname.includes(chapterPaths[i-1]))),
     `${region}/${locale}/${width}: missing or out-of-order chapter, prologue destination or cover ${JSON.stringify(chapterCards)}`);
