@@ -94,3 +94,5 @@ html body.kk-at-stage .back-to-top,html body.kk-at-stage .chapter-audio{visibili
  #prologue-film .entry-prologue__play{bottom:12px!important}
  #prologue-film .entry-prologue__video{top:50%!important;height:100dvh!important}
 }
+/* Keep the seasonal control in the reading flow on narrow screens. */
+@media screen and (max-width:1100px){body #ny-petal-toggle{position:static!important;margin:16px auto calc(20px + env(safe-area-inset-bottom))!important;width:44px!important;height:44px!important}}
