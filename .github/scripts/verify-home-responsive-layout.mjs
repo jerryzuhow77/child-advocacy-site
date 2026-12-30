@@ -74,7 +74,7 @@ try{
   if(source.includes('data-home-ink-edition="20261013-scroll-v1"')){
    const ink=await page.evaluate(()=>({edition:document.body.dataset.homeInkEdition,hero:document.querySelector('.ink-hero-image')?.naturalWidth,portals:document.querySelectorAll('#home-sections .ink-vignette').length,chapters:document.querySelectorAll('.chapter-grid .ink-vignette').length,atlas:document.querySelector('#home-sections .ink-vignette img').currentSrc,film:!!document.querySelector('#home-film .cinema-loop'),heroHasLoop:!!document.querySelector('.ink-scroll-hero .cinema-loop')}));
    const portalArt=await page.locator('#home-sections .ink-vignette img').evaluateAll(imgs=>imgs.map(i=>({src:i.currentSrc,width:i.naturalWidth,height:i.naturalHeight})));
-   assert(ink.edition==='20261013-scroll-v1'&&ink.hero>0&&ink.portals===8&&ink.chapters===4&&new Set(portalArt.map(i=>i.src)).size===8&&portalArt.every(i=>/home-ink-[a-z]+-20261013-v2\.webp/.test(i.src)&&i.width>0&&i.height>0)&&ink.film&&!ink.heroHasLoop,`${region}/${locale}/${width}: watercolor imagery or preserved film section missing ${JSON.stringify(ink)}`);
+   assert(ink.edition==='20261013-scroll-v1'&&ink.hero>0&&ink.portals===8&&ink.chapters===5&&new Set(portalArt.map(i=>i.src)).size===8&&portalArt.every(i=>/home-ink-[a-z]+-20261013-v2\.webp/.test(i.src)&&i.width>0&&i.height>0)&&ink.film&&!ink.heroHasLoop,`${region}/${locale}/${width}: watercolor imagery or preserved film section missing ${JSON.stringify(ink)}`);
   }
   // A nested 360px hero column once squeezed a feature's text to zero width.
   // Verify readable text columns and complete slider copy, independently of height budgets.
@@ -221,8 +221,22 @@ try{
   const newEditorialAllowance=editorial.seriesHeight+editorial.added*(width<=760?65:40);
   const heightBudget=baseline?baseline.coreHeight*translationScale:(width<=760?17000:12500)+newEditorialAllowance;
   assert(report.coreHeight<heightBudget,`${region}/${locale}/${width}: excessive core page height ${report.coreHeight} (budget ${Math.round(heightBudget)}), total ${report.height}`);
+  // One illustrated prologue followed by the four original chapters in reading order.
+  const chapterCards=await page.locator('#kaikai-chapters .chapter-grid > .chapter-card').evaluateAll(cards=>cards.map(card=>{
+   const img=card.querySelector('img');
+   const title=card.querySelector('h3');
+   const box=card.getBoundingClientRect();
+   return { href:card.href, prologue:card.classList.contains('chapter-prologue'),
+    shown:!!(img?.naturalWidth && img.offsetWidth && img.offsetHeight && title?.innerText.trim() &&
+      title.scrollHeight<=title.clientHeight+2 && box.width>0 && box.height>0 && box.left>=-1 && box.right<=innerWidth+1) };
+  }));
+  const prologuePath='/child-advocacy-site/'+(['en','ja'].includes(locale)?locale+'/':'')+'cases/kaikai/features/chair-bound-child/'+(locale.startsWith('zh-')?'?lang='+locale:'');
+  const chapterPaths=['/Justice-For-Kaikai/','/kaikai-final-chapter/','/child-abuse-recognition-blind-spots/','/kaikai-grandmother-rescue-barriers/'];
+  assert(chapterCards.length===5 && chapterCards[0].href==='https://'+host+prologuePath &&
+    chapterCards.every((card,i)=>card.shown && card.prologue===(i===0) && (i===0 || new URL(card.href).pathname.includes(chapterPaths[i-1]))),
+    `${region}/${locale}/${width}: missing or out-of-order chapter, prologue destination or cover ${JSON.stringify(chapterCards)}`);
   const collections=await page.evaluate(()=>({portals:document.querySelectorAll('#home-sections .portal-card').length,chapters:document.querySelectorAll('.chapter-grid .chapter-card').length,topics:document.querySelectorAll('#observation-directory a').length,history:document.querySelectorAll('#home-historical-cases .history-card').length,cases:document.querySelectorAll('#home-social-cases a').length,comics:document.querySelectorAll('#home-court-comics .comic-card').length,hidden:['home-sections','case-reading','home-special-features','home-social-cases','home-historical-cases','home-court-comics','home-memorial','social'].filter(id=>{const e=document.getElementById(id);return !e||e.closest('details:not([open])')||getComputedStyle(e).display==='none'||e.getBoundingClientRect().height===0;})}));
-  assert(collections.portals===8&&collections.chapters===4&&collections.topics>=19&&collections.history>=8&&collections.cases>=9&&collections.comics===3&&!collections.hidden.length,`${region}/${locale}/${width}: restored collection missing or hidden ${JSON.stringify(collections)}`);
+  assert(collections.portals===8&&collections.chapters===5&&collections.topics>=19&&collections.history>=8&&collections.cases>=9&&collections.comics===3&&!collections.hidden.length,`${region}/${locale}/${width}: restored collection missing or hidden ${JSON.stringify(collections)}`);
   // Only the explicitly selected Traditional edition has cross-host links
   // to the news desk and weekend digest. Verify the exact local counterpart.
   const traditionalNav=locale==='zh-Hant' ? await page.locator('#weekend-20261213-link,a[data-hans-href="./news/zh-Hans/"]').evaluateAll(nodes=>nodes.map(a=>a.href)) : [];
