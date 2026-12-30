@@ -8,7 +8,7 @@
   const pdfImage=pdfFigure?.querySelector('img');
   const pdfCaption=pdfFigure?.querySelector('figcaption');
   if(pdfImage){
-    pdfImage.src='../../../assets/source/prison-watch-day1-pdf-image-p1-20250422.png';
+    pdfImage.src='/child-advocacy-site/assets/source/prison-watch-day1-pdf-image-p1-20250422.png';
     pdfImage.alt='DAY1原始PDF第1頁所附圖片';
     pdfImage.width=740;
     pdfImage.height=477;

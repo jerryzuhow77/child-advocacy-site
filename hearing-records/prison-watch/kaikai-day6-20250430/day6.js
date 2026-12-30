@@ -6,7 +6,7 @@ const day6RecordSection=document.querySelector('#reconstructed-record');
 if(day6RecordSection&&!day6RecordSection.querySelector('.day6-pdf-source-figure')){
   const figure=document.createElement('figure');
   figure.className='day6-pdf-source-figure';
-  figure.innerHTML='<img src="../../../assets/source/prison-watch-day6-pdf-image-p1-20250430.png" alt="DAY6原始PDF第1頁所附圖片" width="740" height="680" loading="lazy" decoding="async"><figcaption>原始 PDF 圖片｜第1頁｜資料來源：監所關注小組</figcaption>';
+  figure.innerHTML='<img src="/child-advocacy-site/assets/source/prison-watch-day6-pdf-image-p1-20250430.png" alt="DAY6原始PDF第1頁所附圖片" width="740" height="680" loading="lazy" decoding="async"><figcaption>原始 PDF 圖片｜第1頁｜資料來源：監所關注小組</figcaption>';
   day6RecordSection.querySelector(':scope > header')?.after(figure);
 }
 const recordChapters=[

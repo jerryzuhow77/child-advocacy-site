@@ -1,0 +1,46 @@
+/* Adapt each legacy template only where it needs help. Keep tables and
+   in-page chapter navigation independently scrollable. */
+[data-reader-layout] .global-memorial-media {max-width:100%;overflow:clip}
+[data-reader-layout] .global-memorial-media img {max-width:100%;height:auto}
+[data-reader-layout] .cpa-global-sleigh {overflow:clip}
+[data-reader-layout] .cpa-global-sleigh__art {max-width:100%;height:auto}
+[data-reader-layout="family"] .cpa-global-sleigh {display:none}
+[data-reader-layout] :is(.global-memorial-card,.global-memorial-media) {box-sizing:border-box;max-width:100%}
+[data-reader-layout="darknet"] .hero {overflow-x:clip}
+[data-reader-layout="memorial"] .read-down {display:inline-block;margin:1rem 0;padding:.65rem 1.2rem;color:#67432e;border:1px solid currentColor;border-radius:2em;text-underline-offset:.2em}
+[data-reader-layout="memorial"] #story {scroll-margin-top:6rem}
+[data-reader-layout="memorial"] .dedication {border-top:1px solid #957b5b80;padding:2em 0 0;text-align:center;font-weight:600}
+[data-reader-layout="memorial"] .illustration-note {display:block;text-align:center;color:#65584c;font-size:1rem;line-height:1.8}
+@media (max-width: 900px) {
+  [data-reader-layout] :is(main,article,section,figure,header,nav,div,aside) {min-inline-size:0}
+  [data-reader-layout] :is(main,header,article,section) {overflow-wrap:anywhere}
+  [data-reader-layout] .cpa-four-language-actions {max-width:100%;flex-wrap:wrap;box-sizing:border-box}
+  [data-reader-layout] .cpa-four-language-nav {display:flex;flex-wrap:wrap;max-width:100%;box-sizing:border-box}
+  [data-reader-layout] :is(.wrap,.container,.shell,.grid,.reform-wrap,.table-region,.wh-table-wrap,.special-toc) {box-sizing:border-box;max-width:100%}
+  [data-reader-layout] :is(.table-region,.wh-table-wrap,.reform-wrap,.special-toc) {overflow-x:auto}
+  [data-reader-layout="poster"] .grid {grid-template-columns:minmax(0,1fr)}
+  [data-reader-layout="poster"] :is(.poster,.poster-download-card img) {max-width:100%;height:auto}
+  [data-reader-layout="poster"] .poster-download-card {box-sizing:border-box;max-width:100%}
+  [data-reader-layout="prison"] .top :is(.brand,.brand span),
+  [data-reader-layout="prison"] summary>* {white-space:normal;min-width:0;overflow-wrap:anywhere}
+  [data-reader-layout="prison"] .top .brand {max-width:calc(100vw - 110px);line-height:1.35;font-size:clamp(.8rem,3.4vw,1rem)}
+  [data-reader-layout="prison"] summary {flex-wrap:wrap}
+  [data-reader-layout="prison"] summary div {max-width:100%}
+  [data-reader-layout="prison"] :is(button,a) {max-width:100%;box-sizing:border-box;white-space:normal}
+  [data-reader-layout="qiqi"] .fq-chapter,
+  [data-reader-layout="fu"] .case-fu__stage {overflow-x:clip}
+  [data-reader-layout="chair"] :is(.container,.special-toc) {min-width:0!important}
+  [data-reader-layout="comic"] :is(.shell,.table-region) {min-width:0}
+  [data-reader-layout="comic"] .chapter-jump.embroidered {margin-inline:0;width:100%;box-sizing:border-box}
+  [data-reader-layout="prison"] .day3-chapter-jumps {max-width:100%;overflow-x:auto}
+  [data-reader-layout="prison"] :is(.day3-record-tools,.day3-toc,.day3-record-tools>*) {max-width:100%;min-width:0;box-sizing:border-box}
+  [data-reader-layout="prison"] :is(.day3-brand,.day3-brand span) {overflow-wrap:anywhere;white-space:normal;min-width:0}
+  [data-reader-layout="weekly"] .cpa-four-language-actions {grid-template-columns:minmax(0,1fr) minmax(0,auto);padding-inline-end:12px}
+  [data-reader-layout="weekly"] .cpa-language-picker {justify-self:end;max-width:100%}
+  [data-reader-layout="weekly"] .cpa-language-select {max-width:100%;box-sizing:border-box}
+  [data-reader-layout="guarantor"] :is(.hero,.ending,main,footer),
+  [data-reader-layout="fu"] :is(main,header,footer),
+  [data-reader-layout="chair"] :is(main,header,footer),
+  [data-reader-layout="qiqi"] :is(main,header,footer) {overflow-x:clip}
+  [data-reader-layout="weekly"] .cpa-four-language-nav {padding-inline:0!important}
+}

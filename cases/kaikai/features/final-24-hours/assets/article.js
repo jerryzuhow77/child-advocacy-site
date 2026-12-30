@@ -1,5 +1,5 @@
-const q = (selector, root = document) => root.querySelector(selector);
-const qa = (selector, root = document) => [...root.querySelectorAll(selector)];
+const q = (selector, root = document) => root?.querySelector(selector) ?? null;
+const qa = (selector, root = document) => root ? [...root.querySelectorAll(selector)] : [];
 const filterButtons = qa("[data-filter]");
 const events = qa(".event");
 const empty = q(".empty");

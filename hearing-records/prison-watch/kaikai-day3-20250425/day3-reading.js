@@ -10,8 +10,8 @@
   const pdfCaption = pdfFigure?.querySelector('figcaption');
   if (pdfImage) {
     pdfImage.src = isDay4
-      ? '../../../assets/source/prison-watch-day4-pdf-image-p1-20250428.png'
-      : '../../../assets/source/prison-watch-day3-pdf-image-p1-20250425.png';
+      ? '/child-advocacy-site/assets/source/prison-watch-day4-pdf-image-p1-20250428.png'
+      : '/child-advocacy-site/assets/source/prison-watch-day3-pdf-image-p1-20250425.png';
     pdfImage.alt = `${isDay4 ? 'DAY4' : 'DAY3'}原始PDF第1頁所附圖片`;
     pdfImage.width = 740;
     pdfImage.height = isDay4 ? 744 : 450;

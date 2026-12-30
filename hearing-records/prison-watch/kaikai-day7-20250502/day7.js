@@ -2,7 +2,7 @@ const day7DialogueSection=document.querySelector('#dialogue');
 if(day7DialogueSection&&!day7DialogueSection.querySelector('.day7-pdf-source-figure')){
   const figure=document.createElement('figure');
   figure.className='day7-pdf-source-figure';
-  figure.innerHTML='<img src="../../../assets/source/prison-watch-day7-special-issue-image-p52-20250502.png" alt="監所關注小組十天旁聽全紀錄特刊第52頁DAY7所附圖片" width="740" height="624" loading="lazy" decoding="async"><figcaption>原始特刊圖片｜第52頁（DAY7首頁）｜資料來源：監所關注小組</figcaption>';
+  figure.innerHTML='<img src="/child-advocacy-site/assets/source/prison-watch-day7-special-issue-image-p52-20250502.png" alt="監所關注小組十天旁聽全紀錄特刊第52頁DAY7所附圖片" width="740" height="624" loading="lazy" decoding="async"><figcaption>原始特刊圖片｜第52頁（DAY7首頁）｜資料來源：監所關注小組</figcaption>';
   day7DialogueSection.querySelector(':scope > header')?.after(figure);
 }
 
@@ -76,5 +76,5 @@ const chapters=[
 const crosscheckGrid=document.querySelector('#crosscheckGrid');if(crosscheckGrid&&!crosscheckGrid.children.length)crosscheckGrid.innerHTML=crosschecks.map((x,i)=>`<article class="cross-card"><header><b>${String(i+1).padStart(2,'0')}</b><div><h3>${x.t}</h3></div></header><div class="cross-sides"><section><strong>劉若琳當庭回答</strong>${x.a}</section><i>↔</i><section><strong>其他證述／紀錄／主張</strong>${x.b}</section></div><footer>${x.f}</footer></article>`).join('');
 const recordList=document.querySelector('#recordList');if(recordList&&!recordList.children.length)recordList.innerHTML=chapters.map((x,i)=>`<details ${i===0?'open':''}><summary>${x.title}</summary><div class="record-content">${x.html}</div></details>`).join('');
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('#recordList details').forEach(d=>d.open=b.dataset.action==='open')));
-const top=document.querySelector('.top'),menu=document.querySelector('#menu');menu.addEventListener('click',()=>{const open=top.classList.toggle('is-open');menu.setAttribute('aria-expanded',open)});document.querySelectorAll('.top nav a').forEach(a=>a.addEventListener('click',()=>top.classList.remove('is-open')));
+const day7Header=document.querySelector('.top'),menu=document.querySelector('#menu');menu.addEventListener('click',()=>{const open=day7Header.classList.toggle('is-open');menu.setAttribute('aria-expanded',open)});document.querySelectorAll('.top nav a').forEach(a=>a.addEventListener('click',()=>day7Header.classList.remove('is-open')));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver'in window){document.querySelectorAll('.section>header,.facts article,.cards article,.route article,.cross-card,.arguments article,.record details,.source-grid article').forEach(x=>x.classList.add('reveal'));const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:650,fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'});io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(x=>io.observe(x));}
