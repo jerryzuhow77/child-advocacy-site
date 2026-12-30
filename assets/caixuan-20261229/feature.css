@@ -43,3 +43,19 @@
 #caixuan-film #curtain90 .cx-tag,#caixuan-film #curtain90 .cx-ask{color:#ffdaa3}
 #caixuan-film .cx-dates{grid-column:1/-1;background:#fffaf0;padding:20px;border-radius:18px;color:#293f39}
 @media(max-width:799px){#caixuan-film{grid-template-columns:minmax(0,1fr);max-width:620px;gap:18px}#caixuan-film .dip-film{display:block;grid-row:auto}#caixuan-film .dip-player{margin:18px auto}#caixuan-film .cx-media{width:min(100%,310px,41svh)}}
+
+#spring27 #main-content #caixuan-film:has(>#curtain90){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:none!important;grid-template-rows:auto!important;gap:20px!important;padding:0!important;max-height:none!important;overflow:visible!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .dip-film{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-template-rows:subgrid!important;grid-row:span 3!important;grid-column:auto!important;gap:16px!important;width:100%!important;max-width:none!important;max-height:none!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .dip-film>:is(.cx-head,.cx-body,.dip-player){grid-area:auto!important;max-height:none!important;overflow:visible!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .dip-player{width:100%!important;max-width:320px!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .cx-media{width:min(100%,290px)!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0 auto 14px!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .cx-dates{grid-area:auto!important;grid-column:1/-1!important;max-height:none!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .dip-film p{font-size:17px!important;line-height:1.8!important;display:block!important;overflow:visible!important;max-height:none!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) #curtain90 :is(h2,p,small){color:#fff9ea!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) #curtain90 :is(.cx-tag,.cx-ask){color:#ffdaa3!important}
+@media(max-width:799px){
+#spring27 #main-content #caixuan-film:has(>#curtain90){grid-template-columns:minmax(0,1fr)!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .dip-film{display:block!important;grid-row:auto!important;padding:16px!important}
+#spring27 #main-content #caixuan-film:has(>#curtain90) .cx-media{width:min(100%,290px,41svh)!important}
+}
+

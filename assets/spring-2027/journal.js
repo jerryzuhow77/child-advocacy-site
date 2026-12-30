@@ -149,7 +149,7 @@
     limit(one('#news-flash>.grid'),':scope>.home-card',3,more);
     limit(one('#news-activity .activity-list'),':scope>.activity-card',2,more);
 
-    const extra = one('#caixuan-film .cx-body');
+    const extra = one('#caixuan-film:not(:has(.dip-film)) .cx-body');
     if(extra && all(':scope>p',extra).length>2) {
       const details=document.createElement('details');
       const summary=document.createElement('summary');
