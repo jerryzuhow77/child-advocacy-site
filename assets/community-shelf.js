@@ -14,7 +14,7 @@
  function tag(n,c,v){let x=document.createElement(n);x.className=c;if(v)x.textContent=v;return x}
  const button=(label,fn)=>{const b=tag('button','cpBtn',label);b.type='button';b.onclick=fn;return b};
  function remember(x){let m=read(meta,{});m[x.id]=x;write(meta,m)}
- const dialog=tag('dialog','cpShelf');dialog.setAttribute('aria-label',shelf);document.body.append(dialog);
+ const dialog=tag('dialog','cpShelf');dialog.id='saved';dialog.setAttribute('aria-label',shelf);document.body.append(dialog);
  let catalog={},recent=false,filter='';
  function refresh(){
  const ids=read(key);
@@ -128,5 +128,5 @@
  addEventListener('storage',refresh);
  const list=$('#cpa-latest-cards');
  if(list)new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeName==='LI'||n.nodeName==='A')))requestAnimationFrame(init)}).observe(list,{childList:true,subtree:true});
- init();[450,1600,4000,9000].forEach(ms=>setTimeout(init,ms))
+ init();if(location.hash==="#saved")open();[450,1600,4000,9000].forEach(ms=>setTimeout(init,ms))
 })();
