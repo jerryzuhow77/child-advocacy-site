@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "/child-advocacy-site/"
 HK_BASE = "https://cn.globalprotectionwall.com"
 HK_ROOT_ROUTES = {"news/child-safety-network-20260914/"}
-URL_ATTR_RE = re.compile(r"(?P<prefix>\b(?:href|src|action|poster|data-(?:src-han[ts]|traditional|simplified)(?=\s*=\s*[\"'](?:\.\./)+assets/))\s*=\s*)(?P<quote>[\"'])(?P<url>.*?)(?P=quote)", re.I | re.S)
+URL_ATTR_RE = re.compile(r"(?P<prefix>\b(?:href|src|(?<!-)action|poster|data-(?:src-han[ts]|traditional|simplified)(?=\s*=\s*[\"'](?:\.\./)+assets/))\s*=\s*)(?P<quote>[\"'])(?P<url>.*?)(?P=quote)", re.I | re.S)
 MAIN_RE = re.compile(r"<main\b[^>]*>[\s\S]*?</main>", re.I)
 # These two articles render their body into #article-root at runtime; their
 # locale-specific scripts are maintained as complete editions, not fragments
@@ -105,6 +105,14 @@ def rebase_url(raw_url: str, source: Path, target: Path, source_to_hans: dict[Pa
     resolved = resolved.resolve()
     resolved_repo = resolved.relative_to(ROOT.resolve()).as_posix()
     target_repo = target.resolve().relative_to(ROOT.resolve()).as_posix()
+    # Keep chapter navigation on the current public host. In particular, do
+    # not propagate the Traditional Chinese source's explicit language query.
+    if target_repo == "hearing-records/prison-watch/kaikai-final-chapter/zh-Hans/index.html":
+        if raw_url == BASE + "cases/kaikai/chapter-one/":
+            return BASE + "zh-Hans/cases/kaikai/chapter-one/"
+        if raw_url in (BASE + "?lang=zh-Hant#kaikai-chapters",
+                       BASE + "features/social-observation/child-abuse-recognition-blind-spots/?lang=zh-Hant"):
+            return raw_url.replace("lang=zh-Hant", "lang=zh-Hans")
     if (
         resolved_repo.startswith("assets/")
         and any(target_repo.startswith(route) for route in HK_ROOT_ROUTES)
@@ -280,6 +288,13 @@ def synchronize(check_only: bool) -> int:
             except ValueError as error:
                 errors.append(f"{route}: {error}")
                 continue
+            if route == "hearing-records/prison-watch/kaikai-final-chapter/":
+                for edition in (source_main, target_main):
+                    commands = re.findall(r'data-puppet-action="([^"]+)"', edition.group(0))
+                    if sorted(commands) != ["next", "pause", "play", "prev", "replay", "skip"]:
+                        errors.append(f"{route}: broken puppet playback command")
+                if f'href="{BASE}zh-Hans/cases/kaikai/chapter-one/"' not in target_main.group(0):
+                    errors.append(f"{route}: wrong previous chapter language")
             if not matches:
                 errors.append(f"{route}: zh-Hans main content is not structurally complete")
             if route in KAIKAI_ROUTES and "剀剀" in target_text:

@@ -149,6 +149,9 @@ def inject(path: Path, text: str) -> str:
     route_suffix = TOOLBAR_JS_ROUTE_SUFFIXES.get(route)
     js_version = TOOLBAR_JS_VERSION + (f"-{route_suffix}" if route_suffix else "")
     js_tag = f'<script {JS_MARKER} src="{BASE}assets/four-language-toolbar-20260901.js?v={js_version}"></script>'
+    if route == "cases/kaikai/chapter-one/":
+        # This reader already has four local language links in its masthead.
+        js_tag = js_tag.replace("<script ", "<script defer data-cpa-article-interactions-only ", 1)
     text = re.sub(r'<link\b[^>]*' + CSS_MARKER + r'[^>]*>', lambda _: css_tag, text, flags=re.I)
     text = re.sub(r'<script\b[^>]*' + JS_MARKER + r'[^>]*>\s*</script>', lambda _: js_tag, text, flags=re.I)
     if CSS_MARKER not in text and re.search(r"</head>", text, re.I):
