@@ -129,7 +129,7 @@ if (dialogueSearch) {
     const month = monthPicker.value;
     let visible = 0;
     rows.forEach((row) => {
-      const text = row.textContent;
+      const text = row.dataset.date + " " + row.textContent;
       
       const issueMatch =
         dialogueFilter === "all" ||
@@ -213,7 +213,7 @@ const addHighlightComment = (root, note) => {
         ? "boundary-note"
         : "dispute-note");
   const label = document.createElement("strong");
-  label.textContent = note.label + "：";
+  label.textContent = note.label + " — ";
   comment.append(label, document.createTextNode(note.text));
   root.append(comment);
 };
@@ -222,115 +222,22 @@ const findDialogueRow = (section, row) =>
     (item) => q(".row-number", item)?.textContent.trim() === row,
   );
 const dialogueHighlights = [
-  {
-    section: "chen-liu",
-    row: "100",
-    marks: [["The former nanny must have been strict and may have beaten him.", "dispute", "Unverified attribution"]],
-    note: { label: "Question", text: "This is the caregiver's speculation; there is no image attached to this message, and there is no cross-check with the previous nanny." },
-  },
-  {
-    section: "chen-liu",
-    row: "101",
-    marks: [["Maybe in a more traditional way", "dispute", "Echo the speculation"]],
-    note: { label: "Issue", text: "After unverified speculation is echoed, does it gradually become a fixed framework to explain subsequent anomalies?" },
-  },
-  {
-    section: "chen-liu",
-    row: "324",
-    marks: [["Does the fever continue? Is he doing well?", "verify", "There are inquiries but still need to be verified and dealt with"]],
-    note: { label: "Issue", tone: "verify", text: "The message shows that there is a follow-up question; it is still necessary to check whether the diagnosis, treatment and follow-up results have been obtained." },
-  },
-  {
-    section: "chen-liu",
-    row: "325",
-    marks: [
-      ["The runny nose has never stopped until now.", "signal", "persistent physical symptoms"],
-      ["It must be an allergy problem.", "dispute", "caregiver self-attribution"],
-    ],
-    note: { label: "Question", text: "Persistent symptoms are a factual report; \"allergy\" is an attribution that has yet to be medically confirmed." },
-  },
-  {
-    section: "chen-liu",
-    row: "372",
-    marks: [
-      ["All the teeth were ground down", "dispute", "The cause of tooth loss is yet to be medically verified"],
-      ["The tooth can no longer be found", "signal", "Major Dental Alert"],
-    ],
-    note: { label: "Key issue", text: "Tooth loss is a major and identifiable warning sign; whether it is caused by teeth grinding cannot be determined solely by the caregiver's statement." },
-  },
-  {
-    section: "chen-liu",
-    row: "376",
-    marks: [["It won’t grind your teeth to the point of falling out.", "signal", "The caregiver also thought the situation was abnormal"]],
-  },
-  {
-    section: "chen-liu",
-    row: "382",
-    marks: [["Maybe its teeth themselves are relatively fragile", "dispute", "Presumption without medical basis"]],
-    note: { label: "Question", text: "\"Teeth are fragile\" has no diagnosis or medical records to support it in the conversation." },
-  },
-  {
-    section: "chen-liu",
-    row: "405",
-    marks: [["You have to wait until his back molars grow in before you can do it", "verify", "Paraphrasing medical orders to be verified"]],
-    note: { label: "To be verified", tone: "verify", text: "It should be checked with the dentist’s medical records, referral recommendations and the words of the person accompanying the patient on the day, rather than just keeping a single statement." },
-  },
-  {
-    section: "chen-liu",
-    row: "406",
-    marks: [["So for now, we just have to wait.", "dispute", "Disposal stopped waiting"]],
-    note: { label: "Issue", text: "Waiting for dentures and tracking down the cause of injuries caused by a large number of teeth being lost in a short period of time are two different issues." },
-  },
-  {
-    section: "chen-liu",
-    row: "409",
-    marks: [["It may be that he has been stimulated or treated unequally before", "dispute", "A statement that differs from the dentist’s testimony"]],
-    note: { label: "Direct contradiction", text: "The dentist testified that she had explained that grinding was unlikely to cause tooth loss of this severity and had recommended a hospital examination." },
-  },
-  {
-    section: "chen-liu",
-    row: "493",
-    marks: [["I got rid of the fourth one by biting and grinding it.", "signal", "The fourth tooth fell out"]],
-    note: { label: "Issue", text: "After the first three abnormal drops are known to fall, does the fourth drop trigger immediate medical treatment, injury assessment or notification?" },
-  },
-  {
-    section: "chen-liu",
-    row: "496",
-    marks: [["I remember last month you said that the fourth one was also shaking", "verify", "Known persistent dental alerts"]],
-  },
-  {
-    section: "chen-grandmother",
-    row: "023",
-    marks: [
-      ["There is a bruise on the forehead", "signal", "Visible body warning signs"],
-      ["I bumped into it while running", "dispute", "The caregiver’s statement remains to be verified"],
-      ["Poor appetite", "signal", "Diet and Appearance Warnings"],
-      ["I want to sleep, so my expression looks innocent", "dispute", "Explanation of the photo's appearance"],
-    ],
-    note: { label: "Issue", text: "Grandma received explanations for the causes of bruises, weight loss, and changes in expression; the court's interpretation of the same set of photos listed them as detectable abnormalities." },
-  },
-  {
-    section: "chen-grandmother",
-    row: "040",
-    marks: [
-      ["Currently four teeth have fallen out.", "signal", "Major Dental Alert"],
-      ["It may be that he has been stimulated or treated unequally before", "dispute", "Causes return to anterior segment care"],
-      ["It is probably caused by these factors", "dispute", "conclusive attribution"],
-    ],
-    note: { label: "Question", text: "Grandma received a concluding statement; she did not also see the dentist’s testimony denying that grinding teeth caused severe tooth loss and recommending referral." },
-  },
-  {
-    section: "chen-grandmother",
-    row: "084",
-    marks: [["It is not appropriate to discuss this matter with the former nanny at this stage.", "verify", "Delay independent information sources"]],
-    note: { label: "Limits of the evidence", tone: "boundary", text: "This sentence alone does not prove obstruction; the issue is when the former nanny was questioned as an independent source of information." },
-  },
-  {
-    section: "chen-liu",
-    row: "541",
-    marks: [["are you ok", "verify", "Order of attention after death"]],
-    note: { label: "Limits of the evidence", tone: "boundary", text: "The sequence of greetings and contact can be discussed, but indifference, collusion or intentionality cannot be inferred from a single sentence." },
-  },
+  {"section": "chen-liu", "row": "100", "marks": [["his previous caregiver was probably strict and may have hit him", "dispute", "Unverified attribution"]], "note": {"label": "Open question", "text": "This is the caregiver’s speculation. The message includes no images and shows no check with the previous caregiver."}},
+  {"section": "chen-liu", "row": "101", "marks": [["Maybe she used more traditional methods", "dispute", "Echoing speculation"]], "note": {"label": "Issue", "text": "Did agreeing with an unverified idea gradually make it the standard explanation for later changes?"}},
+  {"section": "chen-liu", "row": "324", "marks": [["Did his fever continue? Is he all right?", "verify", "Follow-up question, action still to check"]], "note": {"label": "Issue", "tone": "verify", "text": "The question is documented. Were the diagnosis, treatment and follow-up results obtained?"}},
+  {"section": "chen-liu", "row": "325", "marks": [["his nose hasn’t stopped running since he arrived", "signal", "Persistent symptom"], ["Maybe he’s prone to allergies", "dispute", "Caregiver’s own explanation"]], "note": {"label": "Open question", "text": "The symptom was reported. The suggested allergy still needed medical confirmation."}},
+  {"section": "chen-liu", "row": "372", "marks": [["he ground his teeth right out", "dispute", "Cause requires medical verification"], ["I couldn’t find the teeth", "signal", "Serious dental warning"]], "note": {"label": "Major issue", "text": "Tooth loss is a serious, verifiable sign. The caregiver’s account alone cannot establish grinding as the cause."}},
+  {"section": "chen-liu", "row": "376", "marks": [["never enough to lose teeth", "signal", "Caregiver recognises an unusual event"]]},
+  {"section": "chen-liu", "row": "382", "marks": [["Maybe his teeth are just more fragile", "dispute", "Speculation without medical support"]], "note": {"label": "Open question", "text": "The exchange cites no diagnosis or chart supporting fragile teeth."}},
+  {"section": "chen-liu", "row": "405", "marks": [["wait until his back molars come in", "verify", "Check reported dental advice"]], "note": {"label": "To be verified", "tone": "verify", "text": "Compare the account with the dentist’s chart, referral advice and those present at the visit."}},
+  {"section": "chen-liu", "row": "406", "marks": [["So we wait for now", "dispute", "Waiting as the response"]], "note": {"label": "Issue", "text": "Waiting for dentures and investigating the injury behind rapid tooth loss are separate issues."}},
+  {"section": "chen-liu", "row": "409", "marks": [["some past distress or unequal treatment", "dispute", "Differs from the dentist’s testimony"]], "note": {"label": "Direct contradiction", "text": "The dentist testified that she had explained that grinding was unlikely to cause such severe tooth loss and had advised hospital examination."}},
+  {"section": "chen-liu", "row": "493", "marks": [["lost his fourth tooth biting and grinding", "signal", "Fourth tooth lost"]], "note": {"label": "Issue", "text": "With three abnormal losses already known, did a fourth prompt immediate treatment, injury assessment or reporting?"}},
+  {"section": "chen-liu", "row": "496", "marks": [["I remember you saying last month that the fourth one was loose too", "verify", "Earlier warning known"]]},
+  {"section": "chen-grandmother", "row": "023", "marks": [["bruise on his forehead", "signal", "Visible physical sign"], ["a bump while running", "dispute", "Caregiver’s explanation needs checking"], ["his appetite is down", "signal", "Appetite and appearance"], ["He was sleepy when I visited, so he looks very innocent", "dispute", "Interpreting the photographs"]], "note": {"label": "Issue", "text": "The grandmother received explanations for bruising, weight loss and expression. The court identified visible changes in those same photos."}},
+  {"section": "chen-grandmother", "row": "040", "marks": [["four teeth have now fallen out", "signal", "Serious dental warning"], ["past distress or unequal treatment", "dispute", "Attributed to earlier care"], ["those factors are very likely the cause", "dispute", "Conclusion about causation"]], "note": {"label": "Open question", "text": "The grandmother heard a conclusion. This account omitted the dentist’s reservations about grinding and her recommendation for referral, described in testimony."}},
+  {"section": "chen-grandmother", "row": "084", "marks": [["I don’t think this is the right time to discuss it with the previous caregiver", "verify", "Independent enquiry deferred"]], "note": {"label": "Limits of the evidence", "tone": "boundary", "text": "This alone does not prove obstruction. When was the previous caregiver consulted as an independent source?"}},
+  {"section": "chen-liu", "row": "541", "marks": [["Are you all right?", "verify", "Order of concerns after the death"]], "note": {"label": "Limits of the evidence", "tone": "boundary", "text": "The order of the greeting and request can be discussed. One sentence cannot establish indifference, collusion or intent."}},
 ];
 dialogueHighlights.forEach((item) => {
   const row = findDialogueRow(item.section, item.row);
@@ -345,21 +252,21 @@ dialogueHighlights.forEach((item) => {
   }
 });
 const treatmentHighlights = [
-  { id: "record-17", marks: [["I guess the previous nanny might have been stricter", "dispute", "Unverified prior attribution"]], note: { label: "Question", text: "This is speculation; the reading of the judgment shows that Chen Shang-jie did not see it in person, nor did he see photos or videos to support it." } },
-  { id: "record-21", marks: [["I guess the child surnamed Liu may have had insufficient activity in the past.", "dispute", "Unverified prior attribution"]], note: { label: "Question", text: "Speculation again points to past care, but the excerpt shows no forward nanny or objective record verification." } },
-  { id: "record-24", marks: [["A big bruise", "signal", "Seeing large bruises"], ["Have you experienced anything before?", "dispute", "The injury was directed to the previous experience"]], note: { label: "core issues", text: "After seeing large bruises, do you obtain photos and medical information and increase the level of visits or notifications?" } },
-  { id: "record-26", marks: [["There are no other special circumstances", "dispute", "Tension with unresolved injuries"]], note: { label: "Contradiction/tension", text: "Large bruises in September still need to be tracked, but the record in October ended with \"no other special circumstances.\"" } },
-  { id: "record-28", marks: [["Let him take a bath first and drink plenty of water to see if he can cool down naturally.", "verify", "Fever treatment to be tracked"]], note: { label: "To be verified", tone: "verify", text: "Whether to measure body temperature, urge medical treatment, and obtain diagnosis and follow-up results, the complete closed loop is not seen in the excerpt." } },
-  { id: "record-29", marks: [["The teeth are full", "signal", "Dental status on October 23"], ["Still doesn’t look very energetic", "signal", "Visible warning signs during visits"]], note: { label: "time dispute", text: "On October 23, it was still recorded that the teeth were full; on November 19, it was reported that three teeth had fallen out and another one was shaking." } },
-  { id: "record-31", marks: [["High body temperature", "signal", "Fever warning"], ["There is a pustule rash on the mouth and nose, and the throat is a little red.", "signal", "Infections and physical symptoms"], ["Not vaccinated yet", "verify", "Medical follow-up to be confirmed"]], note: { label: "To be verified", tone: "verify", text: "Are medication, follow-up visits, vaccines and diagnostic data obtained and risk assessments updated accordingly?" } },
-  { id: "record-34", marks: [["Three teeth fell out, and there was another tooth hanging next to it.", "signal", "Losing a lot of teeth in a short period of time"]], note: { label: "Key issue", text: "A large number of teeth lost in a short period of time is a warning sign of abnormal injuries; it cannot be explained by grinding teeth alone, and medical treatment and the cause of the injury should be verified immediately." } },
-  { id: "record-35", marks: [["Three teeth have been lost, and another tooth is already shaking.", "signal", "Continuous Dental Alert"], ["Not sure if it's because of what happened to the child surnamed Liu", "dispute", "Returning to past experiences again"], ["Thanks to Liu Tsai-hsuan for taking good care of me", "dispute", "Creates tension with interpretation of photo appearance"]], note: { label: "Account in question", text: "This article once again linked the abnormality such as tooth loss to past experiences, and concluded with \"careful care\"; however, the court's interpretation of the photo on the same day included thinner skin, more bruises on the forehead, and thinning hair. What is questionable is whether the interpretation and evaluation of the records fully reflect the visible warning signs, not whether they deny that the visit occurred." } },
-  { id: "record-36", marks: [["Waiting for the child surnamed Liu to grow teeth first", "verify", "Disposal stopped waiting"], ["What stimulation or unequal treatment were received?", "dispute", "Contrary to the dentist's testimony"], ["such as epilepsy", "dispute", "No diagnostic evidence found"]], note: { label: "Direct contradiction", text: "The case note attributes to the dentist a link between the tooth loss, severe grinding and earlier distress. In court, dentist Cai Hanyu expressly rejected grinding as a sufficient explanation for such severe tooth loss and testified that she had recommended a hospital examination." } },
-  { id: "record-38", marks: [["Schedule a visit in the middle of the month", "verify", "Visit postponed"]], note: { label: "Issue", tone: "verify", text: "After extensive tooth loss has occurred, is delaying the visit appropriate to the risk level at the time?" } },
-  { id: "record-39", marks: [["I lost my fourth tooth by biting and grinding it.", "signal", "The fourth tooth fell out"]], note: { label: "Key issue", text: "After the fourth tooth fell out again, records showed no immediate medical treatment, injury investigation or liability notification." } },
-  { id: "record-40", marks: [["I lost four teeth due to severe teeth grinding.", "dispute", "A concluding statement about the causes of tooth loss"], ["It may be that you have experienced special stimulation or unequal treatment.", "dispute", "The cause again points to front-end care"]], note: { label: "Question", text: "When relayed to my grandmother, the warning facts were combined with unconfirmed speculations about the cause." } },
-  { id: "record-43", marks: [["Looks like a trauma reaction", "dispute", "psychogenic hypothesis"], ["Possibility of play therapy", "verify", "Disposal turns to consultation"]], note: { label: "core issues", text: "Have the trauma hypothesis and play therapy replaced the urgent examination of serial tooth loss and physical injuries?" } },
-  { id: "record-44", marks: [["Low activity, no appetite, and almost no food or water throughout the day", "signal", "Major life warning on the day of death"], ["A bit forced to make the child surnamed Liu drink the formula milk", "signal", "Caregiver Statement Before Death"], ["When I had to change the child surnamed Liu's diaper at 12 o'clock in the evening, I found something was wrong with the child surnamed Liu.", "verify", "Time points from caregiver statements"]], note: { label: "source conflict", text: "This chronology relies chiefly on Liu Tsai-hsuan’s later account. It does not establish the medical cause of death or a complete, objective timeline. Compare it separately with the emergency records, expert findings and other statements." } },
+  {"id": "record-17", "marks": [["speculation that his previous caregiver might have been strict", "dispute", "Unverified attribution to earlier care"]], "note": {"label": "Open question", "text": "This was speculation. According to the judgment Chen neither saw it herself nor saw supporting photos or video."}},
+  {"id": "record-21", "marks": [["she wondered if he had had too little exercise", "dispute", "Unverified attribution to earlier care"]], "note": {"label": "Open question", "text": "The suggestion again concerns previous care. The excerpt shows no check with the previous caregiver or objective records."}},
+  {"id": "record-24", "marks": [["such a large bruise", "signal", "Large bruise seen directly"], ["whether something had happened to him before", "dispute", "Attention turns to earlier experiences"]], "note": {"label": "Central issue", "text": "After seeing the large bruise, did anyone obtain photos and medical records, intensify visits or escalate reporting?"}},
+  {"id": "record-26", "marks": [["nothing else unusual", "dispute", "Injury still unresolved"]], "note": {"label": "Conflicting accounts", "text": "The September bruise still needed follow-up when the October note ended with “nothing else unusual”."}},
+  {"id": "record-28", "marks": [["gave him a bath and more water to see if his temperature would come down naturally", "verify", "Follow-up on fever needed"]], "note": {"label": "To be verified", "tone": "verify", "text": "The excerpt does not establish whether anyone measured the fever, urged medical care or obtained a diagnosis and follow-up results."}},
+  {"id": "record-29", "marks": [["All his teeth had come in", "signal", "Dental status on 23 October"], ["still looked listless", "signal", "Warning sign during visit"]], "note": {"label": "Timing in dispute", "text": "All teeth were reportedly in on 23 October. On 19 November three were missing and a fourth was loose."}},
+  {"id": "record-31", "marks": [["elevated temperature", "signal", "Fever warning"], ["impetigo around his mouth and nose and a slightly red throat", "signal", "Infection and symptoms"], ["no vaccination that day", "verify", "Medical follow-up pending"]], "note": {"label": "To be verified", "tone": "verify", "text": "Were medication, follow-up, vaccination and diagnosis records obtained and used to reassess risk?"}},
+  {"id": "record-34", "marks": [["three teeth missing and another loose beside them", "signal", "Rapid loss of several teeth"]], "note": {"label": "Major issue", "text": "Rapid loss of several teeth can signal injury. Treatment and cause needed immediate verification beyond the suggestion of grinding."}},
+  {"id": "record-35", "marks": [["three teeth gone and another loose", "signal", "Continuing dental warning"], ["wondered whether he had been through something", "dispute", "Another link to earlier experience"], ["thanked Liu for her attentive care", "dispute", "Contrast with the court’s reading of the photos"]], "note": {"label": "Account in question", "text": "The entry links changes to earlier experiences and thanks Liu for attentive care. In photos from the same day the court saw further weight loss, renewed forehead bruising and thinning hair. The question is how fully the note reflected visible signs, not whether the visit took place."}},
+  {"id": "record-36", "marks": [["waiting for his teeth to come in", "verify", "Waiting as the response"], ["past distress or unequal treatment", "dispute", "Conflicts with dental testimony"], ["such as epilepsy", "dispute", "No supporting diagnosis shown"]], "note": {"label": "Direct contradiction", "text": "The note links tooth loss to grinding and earlier distress in a reported dental account. Tsai’s testimony disputed grinding as a sufficient explanation and described advice to seek hospital assessment."}},
+  {"id": "record-38", "marks": [["a visit around mid-month", "verify", "Visit deferred"]], "note": {"label": "Issue", "tone": "verify", "text": "Was deferring the visit proportionate to the risk after several teeth had been lost?"}},
+  {"id": "record-39", "marks": [["lost a fourth tooth through biting and grinding", "signal", "Fourth tooth lost"]], "note": {"label": "Major issue", "text": "After the fourth loss, the entry shows no immediate medical attention, injury enquiry or mandatory report."}},
+  {"id": "record-40", "marks": [["severe grinding had caused the loss of four teeth", "dispute", "Cause stated as a conclusion"], ["past distress or unequal treatment might explain the grinding", "dispute", "Attributed to earlier care"]], "note": {"label": "Open question", "text": "The account given to the grandmother combined a verifiable warning sign with speculation about its cause."}},
+  {"id": "record-43", "marks": [["resembled trauma responses", "dispute", "Psychological hypothesis"], ["whether play therapy was possible", "verify", "Turning to counselling"]], "note": {"label": "Central issue", "text": "Did the trauma hypothesis and possible play therapy displace urgent checks on repeated tooth loss and injuries?"}},
+  {"id": "record-44", "marks": [["listless, with no appetite and almost nothing to eat or drink all day", "signal", "Critical signs on the day of death"], ["used some force to get him to finish his formula", "signal", "Caregiver’s account of events before death"], ["At midnight she noticed something wrong while going to change his nappy", "verify", "Time given by the caregiver"]], "note": {"label": "Conflicting sources", "text": "This timeline draws mainly on Liu’s later account. It establishes neither the medical cause of death nor a complete objective chronology. Check it separately against emergency records, expert findings and other statements."}},
 ];
 treatmentHighlights.forEach((item) => {
   const entry = q("#" + item.id);
@@ -452,7 +359,8 @@ qa(".message-row,.timeline-excerpt,.record-quote,.record-body").forEach((block) 
         (citation ? citation + "\n" : "") +
           body.trim() +
           "\nSource: " +
-          location.href.split("#")[0],
+          location.href.split("#")[0] +
+          "\nTraditional Chinese original — " + document.querySelector(".translation-note a").href,
       );
       button.textContent = "Copied";
       setTimeout(() => (button.textContent = "Copy citation"), 1600);

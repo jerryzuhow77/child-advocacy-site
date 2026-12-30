@@ -64,7 +64,7 @@ const uiTranslations = {
   },
 };
 const lang = new URLSearchParams(location.search).get("lang");
-if (uiTranslations[lang] && q(".hero h1")) {
+if (uiTranslations[lang] && !q("#dialogueSearch") && q(".hero h1")) {
   const t = uiTranslations[lang];
   document.documentElement.lang = lang;
   document.title = t.title;
@@ -89,6 +89,26 @@ if (marks)
     { length: 24 },
     (_, index) => '<i title="' + String(index).padStart(2, "0") + ':00"></i>',
   ).join("");
+// Match annotation text against the published Simplified Chinese transcript.
+// Scope this small character table to the dialogue controls and annotations.
+const hansTranscript = document.documentElement.lang === "zh-Hans" && !!q("#dialogueSearch");
+const transcriptCharacters = new Map(Array.from("對話與處紀錄題動聯讀爭點訊變陳潔劉決開節讓詢問轉時間順據號記載內筆則兩組別認張證異說進釋顧歸於後續斷閉環發燒現醫療訪視沒屬見從傳無資檢個製為議實細導單憑論觀麼關紅線責測應嚴厲經驗體診蹤還嗎確請態幾傷勢齒狀況調繫過癲癇稱並詞強來報較統評價頭結歷這風險須討謀級鑑當連髮師顆遊戲顯親釐餘額長滿搖謝預約創諮溫膿嚨藥針複飲質尋邊繼幫樣給塊覺換東慾勁該囉卻適觸囑獨階撓衝層漸軸", (ch, i) =>
+  [ch, "对话与处纪录题动联读争点讯变陈洁刘决开节让询问转时间顺据号记载内笔则两组别认张证异说进释顾归于后续断闭环发烧现医疗访视没属见从传无资检个制为议实细导单凭论观么关红线责测应严厉经验体诊踪还吗确请态几伤势齿状况调系过癫痫称并词强来报较统评价头结历这风险须讨谋级鉴当连发师颗游戏显亲厘余额长满摇谢预约创咨温脓咙药针复饮质寻边继帮样给块觉换东欲劲该啰却适触嘱独阶挠冲层渐轴"[i]]
+));
+const transcriptText = (text) => hansTranscript
+  ? Array.from(text, ch => transcriptCharacters.get(ch) || ch).join("")
+  : text;
+function transcriptHighlight(item) {
+  if (!hansTranscript) return item;
+  return {
+    ...item,
+    marks: item.marks.map(([phrase, tone, title]) =>
+      [transcriptText(phrase), tone, transcriptText(title)]),
+    note: item.note && {
+      ...item.note, label: transcriptText(item.note.label), text: transcriptText(item.note.text)
+    },
+  };
+}
 const normalize = (value) =>
   value.toLocaleLowerCase("zh-Hant").replace(/\s+/g, "");
 const articleSearch = q("#articleSearch");
@@ -105,13 +125,13 @@ if (articleSearch) {
     const term = normalize(articleSearch.value);
     results.innerHTML = "";
     if (!term) {
-      status.textContent = "尚未搜尋";
+      status.textContent = transcriptText("尚未搜尋");
       return;
     }
     const matches = searchable.filter((item) =>
       normalize(item.textContent).includes(term),
     );
-    status.textContent = "找到 " + matches.length + " 個相關位置";
+    status.textContent = "找到 " + matches.length + transcriptText(" 個相關位置");
     matches.slice(0, 20).forEach((item) => {
       const a = document.createElement("a");
       a.href = "#" + item.id;
@@ -140,7 +160,7 @@ if (dialogueSearch) {
         summary.innerHTML =
           '<span class="date-group-date">' +
           item.textContent.trim() +
-          '</span><span class="date-group-count"></span><span class="date-group-hint">展開對話</span>';
+          '</span><span class="date-group-count"></span><span class="date-group-hint">' + transcriptText("展開對話") + '</span>';
         const content = document.createElement("div");
         content.className = "date-group-content";
         group.append(summary, content);
@@ -161,7 +181,7 @@ if (dialogueSearch) {
     const date = q(".date-group-date", group).textContent.trim();
     const dayRows = qa(".message-row", group);
     dayRows.forEach((row) => (row.dataset.date = date));
-    q(".date-group-count", group).textContent = dayRows.length + " 筆";
+    q(".date-group-count", group).textContent = dayRows.length + transcriptText(" 筆");
   });
   const categories = {
     warning:
@@ -171,12 +191,16 @@ if (dialogueSearch) {
     family: /外婆|嚴小姐|祖母/,
     after: /急診|急救|警察|派出所|衣物|走了|死亡|後事|告別式/,
   };
+  if (hansTranscript) {
+    for (const key of Object.keys(categories))
+      categories[key] = new RegExp(transcriptText(categories[key].source));
+  }
   const apply = () => {
     const term = normalize(dialogueSearch.value);
     const month = monthPicker.value;
     let visible = 0;
     rows.forEach((row) => {
-      const text = row.textContent;
+      const text = row.dataset.date + " " + row.textContent;
       const section = row.closest("#chen-grandmother") ? "外婆" : "";
       const issueMatch =
         dialogueFilter === "all" ||
@@ -196,11 +220,11 @@ if (dialogueSearch) {
       const shown = qa(".message-row", group).filter((row) => !row.hidden);
       group.hidden = shown.length === 0;
       q(".date-group-count", group).textContent =
-        shown.length + "／" + qa(".message-row", group).length + " 筆";
+        shown.length + "／" + qa(".message-row", group).length + transcriptText(" 筆");
       if ((term || dialogueFilter !== "all" || month !== "all") && shown.length)
         group.open = true;
     });
-    status.textContent = "目前顯示 " + visible + " 筆訊息";
+    status.textContent = transcriptText("目前顯示 ") + visible + transcriptText(" 筆訊息");
   };
   dialogueSearch.addEventListener("input", apply);
   monthPicker.addEventListener("change", apply);
@@ -379,7 +403,7 @@ const dialogueHighlights = [
     note: { label: "證據界限", tone: "boundary", text: "可討論問候與聯繫順序，但不能只憑一句話推定冷漠、共謀或故意。" },
   },
 ];
-dialogueHighlights.forEach((item) => {
+dialogueHighlights.map(transcriptHighlight).forEach((item) => {
   const row = findDialogueRow(item.section, item.row);
   if (!row) return;
   let marked = false;
@@ -400,7 +424,7 @@ const treatmentHighlights = [
   { id: "record-29", marks: [["牙齒有長滿了", "signal", "10月23日牙齒狀態"], ["看起來還是不太有精神", "signal", "訪視可見警訊"]], note: { label: "時間爭點", text: "10月23日仍記載牙齒長滿；11月19日即回報三顆掉落、另一顆搖晃。" } },
   { id: "record-31", marks: [["體溫偏高", "signal", "發燒警訊"], ["口鼻處有膿痂疹、喉嚨有點紅", "signal", "感染與身體症狀"], ["還沒有打預防針", "verify", "醫療後續待確認"]], note: { label: "待查證", tone: "verify", text: "是否取得用藥、複診、疫苗與診斷資料，並據此更新風險評估？" } },
   { id: "record-34", marks: [["三顆牙齒掉下來了，另外旁邊還有一顆牙齒也在晃", "signal", "短期大量掉牙"]], note: { label: "重大爭點", text: "短期大量掉牙屬異常傷勢警訊；不能只以磨牙解釋，應立即核實醫療與傷勢成因。" } },
-  { id: "record-35", marks: [["掉了三顆牙齒，另外還有一顆牙已經在搖了", "signal", "連續牙齒警訊"], ["不確定是否是因為劉童經歷了什麼樣的事情", "dispute", "再次歸向過往經歷"], ["感謝劉彩萱細心照顧", "dispute", "與照片外觀判讀形成張力"]], note: { label: "說法存疑", text: "本筆把掉牙等異常再次連向過往經歷，並以「細心照顧」作結；但法院對同日照片的判讀包括更削瘦、額頭再有瘀青與頭髮稀疏。存疑的是紀錄的解釋與評價是否完整反映可見警訊，不是否定訪視曾發生。" } },
+  { id: "record-35", marks: [["掉了三顆牙齒，另外還有一顆牙已經在搖了", "signal", "連續牙齒警訊"], ["不確定是否是因為劉童經歷了什麼樣的事情", "dispute", "再次歸向過往經歷"], ["感謝劉彩萱細心照顧", "dispute", "與照片外觀判讀形成張力"]], note: { label: transcriptText("說法存疑"), text: "本筆把掉牙等異常再次連向過往經歷，並以「細心照顧」作結；但法院對同日照片的判讀包括更削瘦、額頭再有瘀青與頭髮稀疏。存疑的是紀錄的解釋與評價是否完整反映可見警訊，不是否定訪視曾發生。" } },
   { id: "record-36", marks: [["先等待劉童長牙", "verify", "處置停在等待"], ["受到什麼刺激或不平等待遇", "dispute", "與牙醫證詞相反的轉述"], ["例如癲癇", "dispute", "未見診斷佐證"]], note: { label: "直接矛盾", text: "處遇紀錄轉述牙醫把掉牙連向嚴重磨牙與過往刺激；蔡函妤牙醫庭上則明確否定磨牙足以造成嚴重掉牙，並證稱曾建議轉醫院檢查。" } },
   { id: "record-38", marks: [["約月中的時間訪視", "verify", "訪視延後"]], note: { label: "爭點", tone: "verify", text: "在已出現大量掉牙後，延後訪視是否符合當時風險程度？" } },
   { id: "record-39", marks: [["把第四顆牙齒咬加磨給弄掉了", "signal", "第四顆牙齒掉落"]], note: { label: "重大爭點", text: "第四顆牙再度掉落後，紀錄未顯示立即醫療、傷勢調查或責任通報。" } },
@@ -408,7 +432,7 @@ const treatmentHighlights = [
   { id: "record-43", marks: [["看起來像是創傷反應", "dispute", "心理成因假說"], ["進行遊戲治療的可能", "verify", "處置轉向諮商"]], note: { label: "核心爭點", text: "心理創傷假說與遊戲治療，是否取代了對連續掉牙及身體傷勢的急迫查核？" } },
   { id: "record-44", marks: [["一整天活動力低、沒有食慾，幾乎沒有吃東西和喝水", "signal", "死亡當日重大生命警訊"], ["有點強迫讓劉童喝完配方奶", "signal", "死亡前照顧者陳述"], ["晚上12點要幫劉童更換尿布時發現劉童不對勁", "verify", "時間點來自照顧者陳述"]], note: { label: "來源衝突", text: "本筆時間軸主要來自劉彩萱事後陳述，不能直接視為醫療死因或完整客觀時間線；須與急救紀錄、鑑定及其他供述分開核對。" } },
 ];
-treatmentHighlights.forEach((item) => {
+treatmentHighlights.map(transcriptHighlight).forEach((item) => {
   const entry = q("#" + item.id);
   const body = q(".record-body", entry);
   if (!body) return;
@@ -419,19 +443,19 @@ treatmentHighlights.forEach((item) => {
   if (focus.length) {
     const line = document.createElement("div");
     line.className = "record-focus-line";
-    line.innerHTML = "<b>本筆重點</b>" + focus.map((label) => "<span>" + label + "</span>").join("");
+    line.innerHTML = transcriptText("<b>本筆重點</b>") + focus.map((label) => "<span>" + label + "</span>").join("");
     body.prepend(line);
   }
   if (item.note) {
     const isVerificationGap = item.note.tone === "verify";
     addHighlightComment(body, {
       ...item.note,
-      label: isVerificationGap ? "查證不足" : "說法存疑",
+      label: isVerificationGap ? transcriptText("查證不足") : transcriptText("說法存疑"),
     });
     const summary = q("summary", entry);
     const badge = document.createElement("em");
     badge.className = "record-doubt-badge" + (isVerificationGap ? " verify" : "");
-    badge.textContent = isVerificationGap ? "查證不足" : "說法存疑";
+    badge.textContent = isVerificationGap ? transcriptText("查證不足") : transcriptText("說法存疑");
     summary?.append(badge);
   }
 });
@@ -451,8 +475,8 @@ if (recordSearch) {
       }
     });
     status.textContent = term
-      ? "找到 " + visible + " 筆處遇紀錄"
-      : "目前顯示 " + visible + " 筆";
+      ? "找到 " + visible + transcriptText(" 筆處遇紀錄")
+      : transcriptText("目前顯示 ") + visible + transcriptText(" 筆");
   };
   recordSearch.addEventListener("input", apply);
   q("[data-clear-record-search]")?.addEventListener("click", () => {
@@ -474,8 +498,8 @@ qa(".message-row,.timeline-excerpt,.record-quote,.record-body").forEach((block) 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy-evidence";
-  button.textContent = "複製引用";
-  button.setAttribute("aria-label", "複製這段內容與來源位置");
+  button.textContent = transcriptText("複製引用");
+  button.setAttribute("aria-label", transcriptText("複製這段內容與來源位置"));
   button.addEventListener("click", async () => {
     const entry = block.closest(".treatment-entry");
     const row = q(".row-number", block)?.textContent;
@@ -490,7 +514,7 @@ qa(".message-row,.timeline-excerpt,.record-quote,.record-body").forEach((block) 
     const body =
       paragraphs || q("p,q,blockquote", block)?.innerText || block.innerText;
     const citation = entry
-      ? ["工作處遇紀錄序號" + serial, time].filter(Boolean).join("｜")
+      ? [transcriptText("工作處遇紀錄序號") + serial, time].filter(Boolean).join("｜")
       : [speaker, time, row ? "第" + row + "列" : ""]
           .filter(Boolean)
           .join("｜");
@@ -498,13 +522,13 @@ qa(".message-row,.timeline-excerpt,.record-quote,.record-body").forEach((block) 
       await navigator.clipboard.writeText(
         (citation ? citation + "\n" : "") +
           body.trim() +
-          "\n來源：" +
+          transcriptText("\n來源：") +
           location.href.split("#")[0],
       );
-      button.textContent = "已複製";
-      setTimeout(() => (button.textContent = "複製引用"), 1600);
+      button.textContent = transcriptText("已複製");
+      setTimeout(() => (button.textContent = transcriptText("複製引用")), 1600);
     } catch {
-      button.textContent = "請手動複製";
+      button.textContent = transcriptText("請手動複製");
     }
   });
   block.append(button);
