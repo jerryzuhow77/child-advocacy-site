@@ -16,7 +16,7 @@ ROOTS = {"news", "cases", "features", "historical-cases", "hearing-records", "ac
 LOCALES = {"en", "ja", "zh-hans", "zh-hant"}
 INDEXES = {"", "about", "social", "news", "cases", "features", "historical-cases", "hearing-records", "activity-records", "activity-records/albums", "court-comics", "global-protection-wall"}
 SKIP = {"child-advocacy-site", "child-advocacy-site-main", "source", "handoffs", "global-protection-wall", "node_modules", "_site", "mirror"}
-BESPOKE = {"court-comics/episode-05"}
+BESPOKE = {"court-comics/episode-05", "cases/kaikai/chapter-one"}
 TOOLBAR = re.compile(r'<script\b(?=[^>]*(?:data-cpa-four-language-toolbar-script|src=["\'][^"\']*four-language-toolbar-20260901\.js))[^>]*>\s*</script>', re.I)
 COMMENTS = re.compile(r'<script\b(?=[^>]*src=["\'][^"\']*article-comments-20260828\.js)[^>]*>\s*</script>', re.I)
 ENGAGEMENT_CSS = re.compile(r'<link\b[^>]*data-cpa-article-engagement-style[^>]*>', re.I)

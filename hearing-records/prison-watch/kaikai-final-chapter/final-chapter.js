@@ -181,7 +181,7 @@
   // PROLOGUE-AUDIO-AUTOSTART-20260829
   const prologueAudio = document.querySelector('#chapterBgm');
   const prologueAudioVolume = document.querySelector('[data-audio-volume]');
-  const prologueAudioPrompt = locale === 'zh-Hans' ? '播放序幕与配乐' : '播放序幕與配樂';
+  const prologueAudioPrompt = prologuePlay?.getAttribute('aria-label') || '播放序幕與配樂';
   let prologueAudioBlocked = false;
   const prologuePageLayers = prologueOverlay
     ? [...document.body.children].filter((element) => element !== prologueOverlay && element.tagName !== 'NOSCRIPT')
@@ -275,6 +275,7 @@
     }
     window.clearTimeout(prologueFailsafeTimer);
     window.clearTimeout(prologueHideTimer);
+    if (!prologueClosed) return;
     prologueClosed = false;
     prologueOverlay.hidden = false;
     prologueOverlay.removeAttribute('aria-hidden');
@@ -346,7 +347,18 @@
     prologueVideo?.play().catch(() => showProloguePlayPrompt());
 
   });
-  // The opening is opt-in, including for reduced-motion readers.
+
+  // Play the original silent entry film on ordinary arrivals, including from Chapter One.
+  // A deep link or an accessibility preference should never lose the reader's place.
+  let stillReading=false;
+  try{stillReading=!!JSON.parse(localStorage.getItem('kaikai-view-preferences-v1')||'{}').still}catch{}
+  const entryTarget=window.location.hash;
+  const startAtTop=!entryTarget||entryTarget==='#top'||entryTarget==='#prologue-film';
+  const reducedEntry=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(startAtTop&&!stillReading&&!reducedEntry&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){
+    playPrologue();
+  }
+  window.addEventListener('pagehide',()=>{if(!prologueClosed)closePrologue()});
 
   const totalLabel = locale === 'zh-Hans' ? '个生命节点' : '個生命節點';
   const resultLabel = locale === 'zh-Hans' ? '个相符节点' : '個相符節點';
