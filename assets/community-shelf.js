@@ -74,7 +74,7 @@
  if(latest){
  const top=$('#ny-hero a');
  if(top&&!$('.cpJump')){
- const jump=top.cloneNode(false);jump.href='#cpVoices';jump.removeAttribute('data-hans-href');jump.classList.add('cpJump');jump.textContent=wall;top.parentNode.append(jump)
+ const jump=top.cloneNode(false);jump.href=$('#cpVoices')?'#cpVoices':base+'&section=home#curatedMessages';jump.removeAttribute('data-hans-href');jump.classList.add('cpJump');jump.textContent=wall;top.parentNode.append(jump)
  }
 
  for(const a of all('#cpa-latest-cards > li > a')){
@@ -88,7 +88,7 @@
  const jump=$('.cpJump');if(jump)jump.href=base+'#curatedMessages'
  }
  if(cards.length&&!$('#cpVoices')){
- const section=tag('section','');section.id='cpVoices';if($('.cpJump'))$('.cpJump').href='#cpVoices';
+ const section=tag('section','');section.id='cpVoices';for(const jump of all('.cpJump,.cpWallJump'))jump.href='#cpVoices';
  const grid=tag('div','cpGrid'),links=tag('div','cpLinks');
  section.append(tag('h2','',t('全球守護留言牆 · 精選留言','全球守护留言墙 · 精选留言','Guardian Wall · Selected messages','応援メッセージ・ピックアップ')),links,grid);
  links.append(link(t('我要留言','我要留言','Write','投稿'),'&section=guest-message'),link(t('依文章看留言','按文章看留言','By article','記事別'),'#articleVoices'),link(t('更多精選','更多精选','Read more','もっと読む'),'&section=home#curatedMessages'),opener());
@@ -158,7 +158,7 @@
  }
  const nav=$('.home-footer-mobile-bar');
  if(nav&&!nav.classList.contains('cpMobile')){
- const a=tag('a','',wall);a.href='#cpVoices';const b=tag('a','',shelf);b.href='#saved';b.onclick=e=>{e.preventDefault();open()};
+ const a=tag('a','cpWallJump',wall);a.href=$('#cpVoices')?'#cpVoices':base+'&section=home#curatedMessages';const b=tag('a','',shelf);b.href='#saved';b.onclick=e=>{e.preventDefault();open()};
  nav.replaceChildren(nav.firstElementChild,nav.children[1],a,b,nav.lastElementChild);nav.classList.add('cpMobile')
  }
  for(const a of all('a[href*="global-protection.jerryzuhow77.chatgpt.site/"][href*="guest-message"]'))a.href=base+'&section=guest-message';
@@ -169,5 +169,15 @@
  addEventListener('storage',refresh);
  const list=$('#cpa-latest-cards');
  if(list)new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeName==='LI'||n.nodeName==='A')))requestAnimationFrame(init)}).observe(list,{childList:true,subtree:true});
+ // The home feed can arrive after all scheduled initialisation attempts.
+ if($('#home-latest-25-20261118')&&!$('#guardian-wall-gateway .voices article')){
+   const waitForVoices=new MutationObserver(()=>{
+     if(!$('#guardian-wall-gateway .voices article'))return;
+     waitForVoices.disconnect();init();
+   });
+   waitForVoices.observe(document.body,{childList:true,subtree:true});
+   setTimeout(()=>waitForVoices.disconnect(),45000);
+ }
+ document.addEventListener('cp-public-voices',()=>{if(!$('#cpVoices'))init()});
  init();if(location.hash==="#saved")open();[450,1600,4000,9000].forEach(ms=>setTimeout(init,ms))
 })();
