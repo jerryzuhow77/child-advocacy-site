@@ -92,28 +92,70 @@
  const grid=tag('div','cpGrid'),links=tag('div','cpLinks');
  section.append(tag('h2','',t('全球守護留言牆 · 精選留言','全球守护留言墙 · 精选留言','Guardian Wall · Selected messages','応援メッセージ・ピックアップ')),links,grid);
  links.append(link(t('我要留言','我要留言','Write','投稿'),'&section=guest-message'),link(t('依文章看留言','按文章看留言','By article','記事別'),'#articleVoices'),link(t('更多精選','更多精选','Read more','もっと読む'),'&section=home#curatedMessages'),opener());
- cards.slice(0,12).forEach((c,i)=>{const q=tag('blockquote','');q.append(tag('b','',$('small',c)?.innerText),$('p',c)?.textContent||'');q.hidden=i>=6;grid.append(q)});
- if(cards.length>6)section.append(button('+',e=>{all('blockquote',grid).forEach(q=>q.hidden=false);e.target.remove()}));
  if(hero)hero.after(section);else latest.before(section);
- const extra=button(t('展開更多留言','展开更多留言','Show more','さらに表示'),async()=>{
- extra.disabled=true;
- for(const host of ['https://cn.globalprotectionwall.com/','https://global-protection.jerryzuhow77.chatgpt.site/']){
+ const style=tag('style','',`
+ #cpVoices .cpGrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#809e91 transparent;padding:3px 0 10px;align-items:stretch}
+ #cpVoices .cpGrid blockquote{box-sizing:border-box;flex:0 0 calc((100% - 24px)/3);min-width:0;scroll-snap-align:start;white-space:pre-line}
+ #cpVoices .cpGrid:not(.expanded) blockquote{max-height:18rem;overflow:auto}
+ #cpVoices .cpGrid.expanded{display:grid;overflow:visible}
+ #cpVoices .cpControls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+ #cpVoices .cpControls button{min-width:44px;min-height:44px;padding:6px 13px;border:1px solid #58786c;border-radius:24px;background:#fffdf8;color:#16463e;font:600 15px system-ui}
+ #cpVoices .cpControls button:first-child{background:#174f45;color:white}
+ #cpVoices .cpControls span{font:600 15px system-ui;font-variant-numeric:tabular-nums}
+ @media(max-width:760px){#cpVoices .cpGrid blockquote{flex-basis:100%}}
+ `);section.append(style);
+ const seen=new Set(),norm=v=>String(v||'').replace(/\s+/g,'').normalize('NFKC');
+ function add(author,msg){
+ msg=String(msg||'').trim();
+ if(!msg||seen.size>=20||seen.has(norm(msg)))return;
+ seen.add(norm(msg));const q=tag('blockquote','');q.tabIndex=0;
+ q.append(tag('b','',author||'♡'),msg);grid.append(q)
+ }
+ cards.forEach(c=>add($('small',c)?.innerText,$('p',c)?.textContent));
+ const bar=tag('div','cpControls'),count=tag('span',''),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=reduce.matches,expanded=false,hover=false,visible=true,timer;
+ const play=button('',()=>{paused=!paused;draw();schedule()}),back=button('←',()=>move(-1)),next=button('→',()=>move(1)),expand=button('',()=>{expanded=!expanded;grid.classList.toggle('expanded',expanded);draw();schedule()});
+ back.setAttribute('aria-label',t('上一則','上一条','Previous','前へ'));next.setAttribute('aria-label',t('下一則','下一条','Next','次へ'));
+ grid.tabIndex=0;bar.append(play,back,count,next,expand);section.append(bar);
+ const step=()=>grid.children[0]?.getBoundingClientRect().width+12||1;
+ function draw(){
+ const i=Math.round(grid.scrollLeft/step()),n=seen.size,k=Math.max(1,Math.round((grid.clientWidth+12)/step()));
+ count.textContent=expanded?String(n):(i+1)+(k>1?'–'+Math.min(n,i+k):'')+' / '+n;
+ play.textContent=paused?t('▶ 播放','▶ 播放','▶ Play','▶ 再生'):t('Ⅱ 暫停','Ⅱ 暂停','Ⅱ Pause','Ⅱ 一時停止');
+ expand.textContent=expanded?t('收合','收起','Collapse','閉じる'):t('全部展開','全部展开','Show all','すべて表示');
+ expand.setAttribute('aria-expanded',String(expanded));
+ for(const b of [play,back,next])b.hidden=expanded||n<=k
+ }
+ function move(dir){
+ const end=grid.scrollWidth-grid.clientWidth,x=grid.scrollLeft;
+ grid.scrollTo({left:dir>0&&x>=end-2?0:dir<0&&x<2?end:x+dir*step(),behavior:reduce.matches||dir>0&&x>=end-2?'instant':'smooth'});schedule()
+ }
+ function schedule(){
+ clearTimeout(timer);
+ if(!paused&&!expanded&&!hover&&visible&&!document.hidden)timer=setTimeout(()=>move(1),5500)
+ }
+ grid.onscroll=()=>{draw();schedule()};
+ grid.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;schedule()}};
+ grid.onpointerleave=()=>{hover=false;schedule()};
+ grid.onfocusin=grid.onpointerdown=()=>{paused=true;draw();schedule()};
+ document.addEventListener('visibilitychange',schedule);addEventListener('resize',draw);
+ if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(grid);
+ draw();schedule();
+ (async()=>{
+ for(const host of ['https://global-protection.jerryzuhow77.chatgpt.site/','https://cn.globalprotectionwall.com/']){
  try{
- const res=await fetch(host+'api/public/messages?limit=12',{credentials:'omit',signal:AbortSignal.timeout(4000)});
+ const res=await fetch(host+'api/public/messages?limit=40',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000)});
+ if(!res.ok)continue;
  const data=await res.json(),rows=Array.isArray(data)?data:data.messages||data.items||[];
  for(const r of rows){
  if(!r||r.hidden||r.deleted||r.deletedAt||r.approved===false||r.isPublic===false||(r.status&&!['approved','published','visible','public'].includes(r.status)))continue;
- const msg=String(r.message||r.content||r.body||r.text||r.excerpt||'').trim();
- if(!msg||grid.innerText.includes(msg)||grid.children.length>=12)continue;
- const q=tag('blockquote','');q.append(tag('b','',r.display_name||r.displayName||r.nickname||'♡'),msg);grid.append(q)
+ add(r.display_name||r.displayName||r.nickname,r.message||r.content||r.body||r.text||r.excerpt)
  }
- if(grid.children.length>6)break
+ draw();if(seen.size>=20)break
  }catch{}
  }
- extra.replaceWith(link(t('到留言牆閱讀','到留言墙阅读','Open wall','一覧へ'),'#curatedMessages'))
- });
- const more=tag('div','cpLinks');more.append(extra);section.append(more);
- if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)window.gsap.from(grid.children,{y:10,duration:.45,stagger:.06});
+ })();
+
  }
  const nav=$('.home-footer-mobile-bar');
  if(nav&&!nav.classList.contains('cpMobile')){
