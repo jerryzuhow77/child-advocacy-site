@@ -141,6 +141,7 @@
  document.addEventListener('visibilitychange',schedule);addEventListener('resize',draw);
  if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(grid);
  draw();schedule();
+ if(location.hash==="#cpVoices")section.scrollIntoView({block:"center"});
  (async()=>{
  for(const host of ['https://cn.globalprotectionwall.com/','https://global-protection.jerryzuhow77.chatgpt.site/']){
  try{
@@ -151,7 +152,7 @@
  if(!r||!r.excerpt?.trim()||r.removed||r.private||r.deleted_at||r.published===false||r.is_public===false||r.hidden||r.deleted||r.deletedAt||r.approved===false||r.isPublic===false||(r.status&&!['approved','published','visible','public'].includes(r.status)))continue;
  if(!fresh){grid.replaceChildren();seen.clear();fresh=true}add(r.nickname,'「'+r.excerpt.trim()+'」')
  }
- draw();if(fresh)break
+ if(fresh){for(const [author,excerpt] of [["豆子","希望更多人关注儿童成长环境，关注剀剀小朋友。"],["守护","守护儿童健康成长"],["一位心碎的母亲","…剀剀用生命为大家敲响警钟\n完善儿童保护法迫在眉睫…"],["一盏小灯","你已经不在，但是我们会帮你发声，这一路有的云爸爸妈妈可能坚持不住，但是你无需担心，对你的爱是会传递的，一棒接着一棒…"],["一束光","台灣寄養制度亟需改革，因為現行制度常忽略兒童的心理支持與長期安置規劃。…"],["justice for KK","剴剴不是沒有人愛的小孩\n剴剴是需要被保護的小孩\n剴剴是勇敢揭開黑暗的小孩…"],["孔","保护未成年，是每个人类的责任！抵制虐童！严惩虐童！…"],["一顆小太陽","我第一次知道剴剴案，是在2024年3月。當時只是從新聞得知有孩子遭受不當對待，雖然震驚，卻沒有深入了解。…"],["Jerry Chang","孩子不一定能清楚說出自己遭遇了什麼，但他們的沉默、退縮、害怕與反常，往往都在傳遞訊息。…"]])add(author,'「'+excerpt+'」');draw();break}
  }catch{}
  }
  })();
