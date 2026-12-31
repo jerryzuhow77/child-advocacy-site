@@ -104,7 +104,7 @@
  #cpVoices .cpControls span{font:600 15px system-ui;font-variant-numeric:tabular-nums}
  @media(max-width:760px){#cpVoices .cpGrid blockquote{flex-basis:100%}}
  `);section.append(style);
- const seen=new Set(),norm=v=>String(v||'').replace(/\s+/g,'').normalize('NFKC');
+ grid.dataset.live='true';const seen=new Set(),norm=v=>String(v||'').replace(/\s+/g,'').normalize('NFKC');
  function add(author,msg){
  msg=String(msg||'').trim();
  if(!msg||seen.size>=20||seen.has(norm(msg)))return;
@@ -142,16 +142,16 @@
  if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(grid);
  draw();schedule();
  (async()=>{
- for(const host of ['https://global-protection.jerryzuhow77.chatgpt.site/','https://cn.globalprotectionwall.com/']){
+ for(const host of ['https://cn.globalprotectionwall.com/','https://global-protection.jerryzuhow77.chatgpt.site/']){
  try{
- const res=await fetch(host+'api/public/messages?limit=40',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000)});
+ const res=await fetch(host+'api/public/messages?limit=20',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000)});
  if(!res.ok)continue;
  const data=await res.json(),rows=Array.isArray(data)?data:data.messages||data.items||[];
- for(const r of rows){
- if(!r||r.hidden||r.deleted||r.deletedAt||r.approved===false||r.isPublic===false||(r.status&&!['approved','published','visible','public'].includes(r.status)))continue;
- add(r.display_name||r.displayName||r.nickname,r.message||r.content||r.body||r.text||r.excerpt)
+ let fresh=false;for(const r of rows){
+ if(!r||!r.excerpt?.trim()||r.removed||r.private||r.deleted_at||r.published===false||r.is_public===false||r.hidden||r.deleted||r.deletedAt||r.approved===false||r.isPublic===false||(r.status&&!['approved','published','visible','public'].includes(r.status)))continue;
+ if(!fresh){grid.replaceChildren();seen.clear();fresh=true}add(r.nickname,'「'+r.excerpt.trim()+'」')
  }
- draw();if(seen.size>=20)break
+ draw();if(fresh)break
  }catch{}
  }
  })();
