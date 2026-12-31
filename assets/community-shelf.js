@@ -84,16 +84,15 @@
  const b=button('☆',()=>toggle(item(a)));b.classList.add('cpStar');b.dataset.k=item(a).id;li.append(b)
  }
  const cards=all('#guardian-wall-gateway .voices article');
- if(!cards.length&&!$('#cpVoices')&&hero&&document.readyState==='complete'){
- const jump=$('.cpJump');if(jump)jump.href=base+'#curatedMessages'
- }
- if(cards.length&&!$('#cpVoices')){
+ if(!$('#cpVoices')){
  const section=tag('section','');section.id='cpVoices';for(const jump of all('.cpJump,.cpWallJump'))jump.href='#cpVoices';
  const grid=tag('div','cpGrid'),links=tag('div','cpLinks');
  section.append(tag('h2','',t('全球守護留言牆 · 精選留言','全球守护留言墙 · 精选留言','Guardian Wall · Selected messages','応援メッセージ・ピックアップ')),links,grid);
  links.append(link(t('我要留言','我要留言','Write','投稿'),'&section=guest-message'),link(t('依文章看留言','按文章看留言','By article','記事別'),'#articleVoices'),link(t('更多精選','更多精选','Read more','もっと読む'),'&section=home#curatedMessages'),opener());
  if(hero)hero.after(section);else latest.before(section);
  const style=tag('style','',`
+ #main-content>#cpVoices{order:-95!important;grid-column:1/-1!important;min-width:0;width:100%;margin:12px 0 20px;scroll-margin-top:100px;border-radius:18px;border:1px solid #d9c6a4}
+ #main-content>#cpVoices .cpControls button[hidden]{display:none!important}
  #cpVoices .cpGrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#809e91 transparent;padding:3px 0 10px;align-items:stretch}
  #cpVoices .cpGrid blockquote{box-sizing:border-box;flex:0 0 calc((100% - 24px)/3);min-width:0;scroll-snap-align:start;white-space:pre-line}
  #cpVoices .cpGrid:not(.expanded) blockquote{max-height:18rem;overflow:auto}
@@ -111,7 +110,9 @@
  seen.add(norm(msg));const q=tag('blockquote','');q.tabIndex=0;
  q.append(tag('b','',author||'♡'),msg);grid.append(q)
  }
+ function addSelections(){ for(const [author,excerpt] of [["豆子","希望更多人关注儿童成长环境，关注剀剀小朋友。"],["守护","守护儿童健康成长"],["一位心碎的母亲","…剀剀用生命为大家敲响警钟\n完善儿童保护法迫在眉睫…"],["一盏小灯","你已经不在，但是我们会帮你发声，这一路有的云爸爸妈妈可能坚持不住，但是你无需担心，对你的爱是会传递的，一棒接着一棒…"],["一束光","台灣寄養制度亟需改革，因為現行制度常忽略兒童的心理支持與長期安置規劃。…"],["justice for KK","剴剴不是沒有人愛的小孩\n剴剴是需要被保護的小孩\n剴剴是勇敢揭開黑暗的小孩…"],["孔","保护未成年，是每个人类的责任！抵制虐童！严惩虐童！…"],["一顆小太陽","我第一次知道剴剴案，是在2024年3月。當時只是從新聞得知有孩子遭受不當對待，雖然震驚，卻沒有深入了解。…"],["Jerry Chang","孩子不一定能清楚說出自己遭遇了什麼，但他們的沉默、退縮、害怕與反常，往往都在傳遞訊息。…"]])add(author,'「'+excerpt+'」'); }
  cards.forEach(c=>add($('small',c)?.innerText,$('p',c)?.textContent));
+ addSelections();
  const bar=tag('div','cpControls'),count=tag('span',''),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let paused=reduce.matches,expanded=false,hover=false,visible=true,timer;
  const play=button('',()=>{paused=!paused;draw();schedule()}),back=button('←',()=>move(-1)),next=button('→',()=>move(1)),expand=button('',()=>{expanded=!expanded;grid.classList.toggle('expanded',expanded);draw();schedule()});
@@ -149,7 +150,7 @@
  if(!publicCards.length)return;
  grid.replaceChildren();seen.clear();
  for(const c of publicCards)add($('small',c)?.textContent,$('p',c)?.textContent);
- for(const [author,excerpt] of [["豆子","希望更多人关注儿童成长环境，关注剀剀小朋友。"],["守护","守护儿童健康成长"],["一位心碎的母亲","…剀剀用生命为大家敲响警钟\n完善儿童保护法迫在眉睫…"],["一盏小灯","你已经不在，但是我们会帮你发声，这一路有的云爸爸妈妈可能坚持不住，但是你无需担心，对你的爱是会传递的，一棒接着一棒…"],["一束光","台灣寄養制度亟需改革，因為現行制度常忽略兒童的心理支持與長期安置規劃。…"],["justice for KK","剴剴不是沒有人愛的小孩\n剴剴是需要被保護的小孩\n剴剴是勇敢揭開黑暗的小孩…"],["孔","保护未成年，是每个人类的责任！抵制虐童！严惩虐童！…"],["一顆小太陽","我第一次知道剴剴案，是在2024年3月。當時只是從新聞得知有孩子遭受不當對待，雖然震驚，卻沒有深入了解。…"],["Jerry Chang","孩子不一定能清楚說出自己遭遇了什麼，但他們的沉默、退縮、害怕與反常，往往都在傳遞訊息。…"]])add(author,'「'+excerpt+'」');
+ addSelections();
  draw();schedule()
  }
  document.addEventListener('cp-public-voices',syncVoices);
