@@ -132,9 +132,9 @@
  }
  function schedule(){
  clearTimeout(timer);
- if(!paused&&!expanded&&!hover&&visible&&!document.hidden)timer=setTimeout(()=>move(1),5500)
+ if(!paused&&!expanded&&!hover&&visible&&!document.hidden)timer=setTimeout(()=>move(1),1000)
  }
- grid.onscroll=()=>{draw();schedule()};
+ grid.onscroll=draw;
  grid.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;schedule()}};
  grid.onpointerleave=()=>{hover=false;schedule()};
  grid.onfocusin=grid.onpointerdown=()=>{paused=true;draw();schedule()};
